@@ -99,6 +99,8 @@ export default function ScrollProgressComboStackScene() {
   const gradientRoomOpacity = Math.min(gradientRoomFadeIn, gradientRoomFadeOut);
   // Forest: starts fading in at 45%, fully visible by 70%
   const forestOpacity = Math.max(0, Math.min(1, (progressPercent - 45) / 25));
+  // Final glow: appears when stack completes (100%) and blanket flips up
+  const finalGlowOpacity = progressPercent >= 100 ? 1 : 0;
 
   return (
     <div
@@ -203,6 +205,54 @@ export default function ScrollProgressComboStackScene() {
             "linear-gradient(to top left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 20%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0) 65%)",
         }}
       />
+
+      {/* Final presentation glow - warm backlight effect when blanket flips up */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[4] transition-opacity duration-300"
+        style={{
+          opacity: finalGlowOpacity * 0.5,
+        }}
+      >
+        {/* Primary warm glow - positioned left, fades completely before center */}
+        <div
+          className="absolute"
+          style={{
+            top: "30%",
+            left: "10%",
+            width: "40%",
+            height: "50%",
+            background:
+              "radial-gradient(ellipse at 30% 50%, rgba(255,232,192,0.5) 0%, rgba(255,216,158,0.2) 30%, rgba(255,200,120,0.05) 50%, transparent 70%)",
+            filter: "blur(40px)",
+          }}
+        />
+        {/* Secondary softer glow - left side only */}
+        <div
+          className="absolute"
+          style={{
+            top: "20%",
+            left: "0%",
+            width: "45%",
+            height: "60%",
+            background:
+              "radial-gradient(ellipse at 20% 50%, rgba(255,245,224,0.3) 0%, rgba(255,235,200,0.1) 35%, transparent 60%)",
+            filter: "blur(60px)",
+          }}
+        />
+        {/* Left edge highlight - subtle wrap-around */}
+        <div
+          className="absolute"
+          style={{
+            top: "25%",
+            left: "0%",
+            width: "25%",
+            height: "45%",
+            background:
+              "linear-gradient(to right, rgba(255,232,192,0.35) 0%, rgba(255,232,192,0.1) 60%, transparent 100%)",
+            filter: "blur(30px)",
+          }}
+        />
+      </div>
 
       {/* Side Panel */}
       <div className="absolute right-4 top-1/2 -translate-y-1/2 w-80 pointer-events-none z-10">

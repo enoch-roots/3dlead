@@ -266,6 +266,7 @@ export default function ScrollProgressComboStack({
   const topSpotRef = useRef<SpotLight>(null);
   const keyLightRef = useRef<DirectionalLight>(null);
   const shadowMaterialRef = useRef<THREE.ShadowMaterial>(null);
+  const frontLightRef = useRef<SpotLight>(null); // For when blanket faces user
 
   const { camera } = useThree();
 
@@ -299,13 +300,23 @@ export default function ScrollProgressComboStack({
         forestProgressRef.current = forestProgress;
         setForestOpacity(forestProgress); // Update state for particle rendering
 
+        // Scale progress so stages complete at 90%, leaving 90-100% for flip
+        const stageEndProgress = 0.9; // Stages complete here
+        const stageProgress = Math.min(progress / stageEndProgress, 1); // 0-1 for stages
+
         const stageIndex = Math.min(
-          Math.floor(progress * stages.length),
+          Math.floor(stageProgress * stages.length),
           stages.length - 1
         );
 
         if (onProgressChange) {
-          onProgressChange(Math.round(progress * 100), stageIndex);
+          // Report stage progress (0-100%) not raw scroll progress
+          // Stages complete at 100%, flip animation happens after
+          const displayProgress = Math.min(
+            Math.round(stageProgress * 100),
+            100
+          );
+          onProgressChange(displayProgress, stageIndex);
         }
 
         // Camera - centered view with subtle zoom during forest reveal
@@ -313,15 +324,16 @@ export default function ScrollProgressComboStack({
         camera.position.y = 2 + forestProgress * 0.3; // Slight lift
         camera.position.x = 0;
 
-        // 6 stages, each ~16.67%
-        // Stage 0 (0-16.67%): Puck base appears
-        // Stage 1 (16.67-33.33%): Speaker descends into base
-        // Stage 2 (33.33-50%): Cap seals puck
-        // Stage 3 (50-66.67%): Puck shrinks, liner fades in
-        // Stage 4 (66.67-83.33%): Comforter covers liner
-        // Stage 5 (83.33-100%): Cover completes stack
+        // 6 stages, each ~15% (90% total), flip animation at 90-100%
+        // Stage 0 (0-15%): Puck base appears
+        // Stage 1 (15-30%): Speaker descends into base
+        // Stage 2 (30-45%): Cap seals puck
+        // Stage 3 (45-60%): Puck shrinks, liner fades in
+        // Stage 4 (60-75%): Comforter covers liner
+        // Stage 5 (75-90%): Cover completes stack
+        // Flip (90-100%): Blanket rises to face user
 
-        const step = 1 / 6;
+        const step = stageEndProgress / 6; // ~0.15 per stage
         const stage0 = Math.min(progress / step, 1);
         const stage1 = Math.min(Math.max((progress - step) / step, 0), 1);
         const stage2 = Math.min(Math.max((progress - step * 2) / step, 0), 1);
@@ -485,6 +497,46 @@ export default function ScrollProgressComboStack({
       puckBaseRef.current.visible = true;
       puckBaseRef.current.position.y = -2; // Starting position
     }
+
+    // Make puck pieces matte black, speaker silver
+    const blackColor = new Color("#1a1a1a");
+    const silverColor = new Color("#c0c0c0");
+
+    const setMatteBlack = (group: Group | null) => {
+      if (!group) return;
+      group.traverse((child: Object3D) => {
+        if ((child as Mesh).isMesh) {
+          const mesh = child as Mesh;
+          if (mesh.material) {
+            const mat = mesh.material as Material & {
+              color?: Color;
+              roughness?: number;
+              metalness?: number;
+            };
+            if (mat.color) mat.color = blackColor;
+            if (mat.roughness !== undefined) mat.roughness = 0.9; // Very rough = matte
+            if (mat.metalness !== undefined) mat.metalness = 0.1; // Low metalness = less reflective
+          }
+        }
+      });
+    };
+
+    const setSilver = (group: Group | null) => {
+      if (!group) return;
+      group.traverse((child: Object3D) => {
+        if ((child as Mesh).isMesh) {
+          const mesh = child as Mesh;
+          if (mesh.material) {
+            const mat = mesh.material as Material & { color?: Color };
+            if (mat.color) mat.color = silverColor;
+          }
+        }
+      });
+    };
+
+    setMatteBlack(puckBaseRef.current);
+    setMatteBlack(puckCapRef.current);
+    setSilver(speakerRef.current);
   }, []);
 
   useFrame((state) => {
@@ -492,8 +544,11 @@ export default function ScrollProgressComboStack({
     const progress = progressRef.current;
     const forestProgress = forestProgressRef.current;
 
+    // Stages complete at 90%, leaving 90-100% for flip animation
+    const stageEndProgress = 0.9;
+    const step = stageEndProgress / 6; // ~0.15 per stage
+
     // Calculate stage 3 progress
-    const step = 1 / 6;
     const stage3 = Math.min(Math.max((progress - step * 3) / step, 0), 1);
 
     // Puck spins - slow and steady, slightly faster when moving down
@@ -503,28 +558,84 @@ export default function ScrollProgressComboStack({
     }
 
     // Blanket starts showing side view, then begins spinning at 63% of stage 3
-    // 63% of stage 3 = ~60.5% total progress
+    // With compressed stages: 63% of stage 3 = ~54% total progress
     const spinStartProgress = step * 3 + 0.63 * step; // When to start spinning
+    // Final presentation starts at 90% progress (after all stages complete)
+    // Flip is controlled by scroll - 90% to 100% = full flip
+    const finalPresentationStart = 0.9;
+    const finalProgress = Math.max(
+      0,
+      (progress - finalPresentationStart) / (1 - finalPresentationStart)
+    );
+    const isFullyPresented = finalProgress >= 0.95;
+
     if (blanketGroupRef.current) {
       const sideViewAngle = Math.PI / 2; // 90 degrees - side view
-      if (progress > spinStartProgress) {
+
+      if (progress >= finalPresentationStart) {
+        // Final presentation: rise up and face the user
+        // Stop spinning and transition to facing user (toward camera at z+)
+        const targetYRotation = 0; // Face the camera (0 rotation = facing forward)
+        const currentSpinY =
+          sideViewAngle + (finalPresentationStart - spinStartProgress) * 15;
+
+        // Normalize current spin to find shortest path to target
+        const normalizedCurrentY = currentSpinY % (Math.PI * 2);
+
+        // Smoothly transition Y rotation to face user
+        blanketGroupRef.current.rotation.y =
+          normalizedCurrentY * (1 - finalProgress) +
+          targetYRotation * finalProgress;
+
+        // Tilt up to face user (X rotation) - bottom becomes top
+        blanketGroupRef.current.rotation.x = (Math.PI / 2.5) * finalProgress;
+
+        // Rise up base position
+        const baseY = finalProgress * 1.5;
+
+        // Mysterious hovering bob when fully presented
+        if (isFullyPresented) {
+          const bobSpeed1 = time * 0.7;
+          const bobSpeed2 = time * 1.1;
+          const bobSpeed3 = time * 0.4;
+
+          // Multi-frequency bobbing for mysterious float
+          const bob =
+            Math.sin(bobSpeed1) * 0.08 +
+            Math.sin(bobSpeed2) * 0.04 +
+            Math.cos(bobSpeed3) * 0.06;
+
+          blanketGroupRef.current.position.y = baseY + bob;
+
+          // Subtle mysterious rotation sway
+          blanketGroupRef.current.rotation.y += Math.sin(time * 0.3) * 0.015;
+          blanketGroupRef.current.rotation.z =
+            -Math.PI / 12 + Math.sin(time * 0.5) * 0.025;
+          blanketGroupRef.current.rotation.x =
+            Math.PI / 2.5 + Math.cos(time * 0.4) * 0.015;
+        } else {
+          blanketGroupRef.current.position.y = baseY;
+          // Slight Z tilt for dynamic presentation
+          blanketGroupRef.current.rotation.z = (-Math.PI / 12) * finalProgress;
+        }
+      } else if (progress > spinStartProgress) {
         // Calculate spin based on total progress, continues throughout
         const spinAmount = (progress - spinStartProgress) * 15;
         blanketGroupRef.current.rotation.y = sideViewAngle + spinAmount;
+
+        // Subtle floating motion during forest phase - like a gentle breeze
+        if (forestProgress > 0.3) {
+          const floatIntensity = (forestProgress - 0.3) * 0.15;
+          blanketGroupRef.current.position.y =
+            Math.sin(time * 0.8) * floatIntensity;
+          blanketGroupRef.current.rotation.x =
+            Math.sin(time * 0.5) * floatIntensity * 0.1;
+          blanketGroupRef.current.rotation.z =
+            Math.cos(time * 0.6) * floatIntensity * 0.05;
+        }
       } else {
         // Show side view initially - all elements stay static
         blanketGroupRef.current.rotation.y = sideViewAngle;
-      }
-
-      // Subtle floating motion during forest phase - like a gentle breeze
-      if (forestProgress > 0.3) {
-        const floatIntensity = (forestProgress - 0.3) * 0.15;
-        blanketGroupRef.current.position.y =
-          Math.sin(time * 0.8) * floatIntensity;
-        blanketGroupRef.current.rotation.x =
-          Math.sin(time * 0.5) * floatIntensity * 0.1;
-        blanketGroupRef.current.rotation.z =
-          Math.cos(time * 0.6) * floatIntensity * 0.05;
       }
     }
 
@@ -622,6 +733,12 @@ export default function ScrollProgressComboStack({
     // Shadow plane opacity - fades in with forest
     if (shadowMaterialRef.current) {
       shadowMaterialRef.current.opacity = forestProgress * 0.5;
+    }
+
+    // Front light - activates when blanket faces user
+    if (frontLightRef.current) {
+      const flipProgress = Math.max(0, (progress - 0.95) / 0.05);
+      frontLightRef.current.intensity = flipProgress * 5; // Bright when facing user
     }
   });
 
@@ -775,6 +892,17 @@ export default function ScrollProgressComboStack({
         position={[0, 2, 8]}
         intensity={1.5}
         color="#ffffff"
+      />
+
+      {/* Front spotlight - activates when blanket faces user after flip */}
+      <spotLight
+        ref={frontLightRef}
+        position={[0, 3, 10]}
+        angle={0.6}
+        penumbra={0.8}
+        intensity={0}
+        color="#fff5e8"
+        target-position={[0, 0, 0]}
       />
 
       {/* Warm bounce light from below (simulates ground reflection in forest) */}
