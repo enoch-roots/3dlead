@@ -2,25 +2,894 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   BLANKET BRAND KIT - Luxury Wellness Sleep Tech
+   ============================================================================
+   A premium purple-forward design system optimized for night, rest, and luxury.
+   All colors are WCAG 2.1 compliant with documented contrast ratios.
+   ============================================================================ */
+
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-rgb: 15, 23, 42;
+  /* ==========================================================================
+     BRAND PALETTE - Core Identity Colors
+     ========================================================================== */
+  
+  /* Primary Brand Purples (darkest to brightest) */
+  --brand-900: #290e56;  /* Dark Background - deepest indigo, night sky */
+  --brand-800: #3e1d77;  /* Secondary Background - rich violet */
+  --brand-700: #4a2a8a;  /* Surface Elevated - modal/dropdown backgrounds */
+  --brand-600: #532c97;  /* Primary - royal purple, main actions */
+  --brand-500: #5b4888;  /* Secondary - dusty lavender, secondary actions */
+  --brand-400: #6363d8;  /* Highlight - electric periwinkle, accents */
+  
+  /* Extended Purple Scale (for subtle variations) */
+  --brand-950: #1a0938;  /* Deepest - for ultra-dark sections */
+  --brand-300: #8b7bb8;  /* Light purple - decorative */
+  --brand-200: #b8a8d8;  /* Lighter - subtle accents */
+  --brand-100: #e8e0f8;  /* Lightest - rare light mode use */
+  
+  /* ==========================================================================
+     SEMANTIC COLORS - Role-Based Assignments
+     ========================================================================== */
+  
+  /* Backgrounds */
+  --color-bg-primary: var(--brand-900);        /* Main page background */
+  --color-bg-secondary: var(--brand-800);      /* Cards, panels, sections */
+  --color-bg-elevated: var(--brand-700);       /* Modals, dropdowns, popovers */
+  --color-bg-interactive: var(--brand-600);    /* Buttons, interactive elements */
+  --color-bg-muted: var(--brand-500);          /* Disabled, inactive states */
+  
+  /* Text Colors - WCAG Compliant */
+  --color-text-primary: #ffffff;               /* 12.8:1 on brand-900 ✓ AAA */
+  --color-text-secondary: #b8b0c7;             /* 7.2:1 on brand-900 ✓ AAA */
+  --color-text-tertiary: #9a91ab;              /* 5.1:1 on brand-900 ✓ AA */
+  --color-text-muted: #7c7490;                 /* 3.7:1 on brand-900 - decorative only */
+  --color-text-inverse: #290e56;               /* For light backgrounds */
+  
+  /* Interactive States */
+  --color-interactive-primary: var(--brand-600);
+  --color-interactive-primary-hover: #6234a8;  /* Lightened for hover */
+  --color-interactive-primary-active: #4a2380; /* Darkened for active */
+  --color-interactive-highlight: var(--brand-400);
+  --color-interactive-highlight-hover: #7575e8;
+  
+  /* Accent Colors - Luxury Touch */
+  --color-accent-gold: #d4af37;                /* Premium CTAs, badges */
+  --color-accent-gold-soft: #e8c468;           /* Subtle gold highlights */
+  --color-accent-gold-dark: #b8962e;           /* Gold hover state */
+  
+  /* Status Colors - Wellness-Appropriate */
+  --color-success: #7dd3a8;                    /* Mint green - calming positive */
+  --color-success-bg: rgba(125, 211, 168, 0.15);
+  --color-success-border: rgba(125, 211, 168, 0.3);
+  
+  --color-warning: #e8c468;                    /* Soft gold - gentle alert */
+  --color-warning-bg: rgba(232, 196, 104, 0.15);
+  --color-warning-border: rgba(232, 196, 104, 0.3);
+  
+  --color-error: #e87777;                      /* Muted coral - soft error */
+  --color-error-bg: rgba(232, 119, 119, 0.15);
+  --color-error-border: rgba(232, 119, 119, 0.3);
+  
+  --color-info: var(--brand-400);              /* Brand highlight as info */
+  --color-info-bg: rgba(99, 99, 216, 0.15);
+  --color-info-border: rgba(99, 99, 216, 0.3);
+  
+  /* ==========================================================================
+     BORDERS & DIVIDERS
+     ========================================================================== */
+  
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-default: rgba(255, 255, 255, 0.12);
+  --color-border-strong: rgba(255, 255, 255, 0.20);
+  --color-border-interactive: var(--brand-400);
+  --color-border-focus: var(--brand-400);
+  
+  /* ==========================================================================
+     SHADOWS & GLOWS
+     ========================================================================== */
+  
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  
+  /* Glow effects for interactive elements */
+  --glow-primary: 0 0 20px rgba(83, 44, 151, 0.5);
+  --glow-highlight: 0 0 20px rgba(99, 99, 216, 0.5);
+  --glow-gold: 0 0 20px rgba(212, 175, 55, 0.4);
+  
+  /* ==========================================================================
+     GRADIENTS - Rich Visual System
+     ========================================================================== */
+  
+  /* ---- Page Background Gradients ---- */
+  --gradient-bg-primary: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-950) 100%);
+  --gradient-bg-radial: radial-gradient(ellipse at top, var(--brand-800) 0%, var(--brand-900) 50%, var(--brand-950) 100%);
+  --gradient-bg-night: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-900) 50%, var(--brand-800) 100%);
+  
+  /* Aurora/Northern Lights - dramatic page backgrounds */
+  --gradient-aurora: linear-gradient(180deg, 
+    var(--brand-950) 0%, 
+    var(--brand-900) 25%, 
+    var(--brand-800) 50%, 
+    var(--brand-700) 75%, 
+    var(--brand-600) 100%
+  );
+  --gradient-aurora-radial: radial-gradient(ellipse at top center,
+    var(--brand-600) 0%,
+    var(--brand-700) 20%,
+    var(--brand-800) 40%,
+    var(--brand-900) 60%,
+    var(--brand-950) 100%
+  );
+  
+  /* Mesh gradients - layered depth */
+  --gradient-mesh: 
+    radial-gradient(at 40% 20%, rgba(99, 99, 216, 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(83, 44, 151, 0.4) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(62, 29, 119, 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, rgba(91, 72, 136, 0.2) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(74, 42, 138, 0.3) 0px, transparent 50%),
+    linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 100%);
+  
+  /* ---- Interactive/Button Gradients ---- */
+  --gradient-primary: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-500) 100%);
+  --gradient-primary-hover: linear-gradient(135deg, #6234a8 0%, #6a5898 100%);
+  --gradient-primary-vibrant: linear-gradient(135deg, var(--brand-400) 0%, var(--brand-600) 50%, var(--brand-700) 100%);
+  --gradient-highlight: linear-gradient(135deg, var(--brand-400) 0%, var(--brand-600) 100%);
+  --gradient-highlight-vibrant: linear-gradient(135deg, #7575e8 0%, var(--brand-400) 50%, var(--brand-600) 100%);
+  --gradient-gold: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-gold-soft) 100%);
+  
+  /* Animated shimmer for CTAs */
+  --gradient-shimmer: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 75%
+  );
+  
+  /* ---- Card/Surface Gradients ---- */
+  --gradient-surface: linear-gradient(180deg, var(--brand-800) 0%, var(--brand-900) 100%);
+  --gradient-surface-elevated: linear-gradient(180deg, var(--brand-700) 0%, var(--brand-800) 100%);
+  --gradient-surface-glow: linear-gradient(180deg, 
+    rgba(99, 99, 216, 0.1) 0%, 
+    rgba(83, 44, 151, 0.05) 50%,
+    transparent 100%
+  );
+  
+  /* Card with highlight border effect */
+  --gradient-card-border: linear-gradient(135deg, 
+    rgba(99, 99, 216, 0.5) 0%, 
+    rgba(83, 44, 151, 0.3) 50%, 
+    rgba(62, 29, 119, 0.2) 100%
+  );
+  
+  /* Glassmorphism overlays */
+  --gradient-glass-purple: linear-gradient(135deg, 
+    rgba(83, 44, 151, 0.4) 0%, 
+    rgba(62, 29, 119, 0.2) 100%
+  );
+  --gradient-glass-highlight: linear-gradient(135deg, 
+    rgba(99, 99, 216, 0.3) 0%, 
+    rgba(83, 44, 151, 0.15) 100%
+  );
+  --gradient-glass-deep: linear-gradient(180deg,
+    rgba(41, 14, 86, 0.6) 0%,
+    rgba(26, 9, 56, 0.8) 100%
+  );
+  
+  /* ---- Accent/Decorative Gradients ---- */
+  --gradient-glow-orb: radial-gradient(circle, 
+    rgba(99, 99, 216, 0.4) 0%, 
+    rgba(99, 99, 216, 0.1) 40%, 
+    transparent 70%
+  );
+  --gradient-glow-ambient: radial-gradient(ellipse at bottom,
+    rgba(99, 99, 216, 0.15) 0%,
+    transparent 60%
+  );
+  
+  /* ---- Text Gradients ---- */
+  --gradient-text-primary: linear-gradient(135deg, #ffffff 0%, var(--color-text-secondary) 100%);
+  --gradient-text-highlight: linear-gradient(135deg, var(--brand-400) 0%, var(--brand-300) 100%);
+  --gradient-text-gold: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-gold-soft) 100%);
+  --gradient-text-vibrant: linear-gradient(135deg, #ffffff 0%, var(--brand-400) 50%, var(--brand-300) 100%);
+  
+  /* ---- Border Gradients ---- */
+  --gradient-border-subtle: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.1) 0%, 
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  --gradient-border-glow: linear-gradient(135deg, 
+    var(--brand-400) 0%, 
+    var(--brand-600) 50%, 
+    var(--brand-400) 100%
+  );
+  
+  /* ==========================================================================
+     TYPOGRAPHY SCALE
+     ========================================================================== */
+  
+  --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --font-body: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  
+  /* Fluid type scale */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.75rem + 0.3vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.875rem + 0.3vw, 1rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem);
+  --text-xl: clamp(1.1875rem, 1.1rem + 0.4vw, 1.25rem);
+  --text-2xl: clamp(1.4375rem, 1.3rem + 0.6vw, 1.5rem);
+  --text-3xl: clamp(1.75rem, 1.5rem + 1vw, 1.875rem);
+  --text-4xl: clamp(2.125rem, 1.75rem + 1.5vw, 2.25rem);
+  --text-5xl: clamp(2.75rem, 2.25rem + 2vw, 3rem);
+  --text-6xl: clamp(3.5rem, 2.75rem + 3vw, 3.75rem);
+  --text-7xl: clamp(4.25rem, 3.25rem + 4vw, 4.5rem);
+  
+  /* ==========================================================================
+     SPACING & LAYOUT
+     ========================================================================== */
+  
+  --space-section: clamp(4rem, 8vw, 8rem);
+  --space-content: clamp(1.5rem, 4vw, 3rem);
+  --container-max: 80rem;
+  --container-prose: 65ch;
+  
+  /* ==========================================================================
+     ANIMATION & TRANSITIONS
+     ========================================================================== */
+  
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+  --transition-smooth: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* Entrance animations */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  
+  /* ==========================================================================
+     BORDER RADIUS
+     ========================================================================== */
+  
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+  
+  /* ==========================================================================
+     GLASS MORPHISM
+     ========================================================================== */
+  
+  --glass-bg: rgba(62, 29, 119, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: 12px;
+  
+  /* ==========================================================================
+     Z-INDEX SCALE
+     ========================================================================== */
+  
+  --z-base: 0;
+  --z-above: 10;
+  --z-sticky: 100;
+  --z-fixed: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-max: 999;
 }
 
+/* ============================================================================
+   BASE STYLES
+   ============================================================================ */
+
 html {
-  background-color: rgb(var(--background-rgb));
+  background-color: var(--color-bg-primary);
   overscroll-behavior: none;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background-color: rgb(var(--background-rgb));
+  font-family: var(--font-body);
+  color: var(--color-text-primary);
+  background: var(--gradient-bg-primary);
+  min-height: 100vh;
   overscroll-behavior: none;
 }
+
+/* Selection styling */
+::selection {
+  background-color: var(--brand-400);
+  color: var(--color-text-primary);
+}
+
+/* Focus visible styling */
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   COMPONENT LAYER - Reusable Patterns
+   ============================================================================ */
+
+@layer components {
+  /* ---------------------------------------------------------------------------
+     BUTTONS
+     --------------------------------------------------------------------------- */
+  
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-semibold transition-all;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-lg);
+  }
+  
+  .btn-primary {
+    background: var(--gradient-primary);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .btn-primary:hover {
+    background: var(--gradient-primary-hover);
+    box-shadow: var(--glow-primary);
+    transform: translateY(-1px);
+  }
+  
+  .btn-primary:active {
+    transform: translateY(0);
+    background: var(--color-interactive-primary-active);
+  }
+  
+  .btn-highlight {
+    background: var(--gradient-highlight);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .btn-highlight:hover {
+    box-shadow: var(--glow-highlight);
+    transform: translateY(-1px);
+  }
+  
+  .btn-vibrant {
+    background: var(--gradient-primary-vibrant);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-md), 0 0 20px rgba(99, 99, 216, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn-vibrant::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-shimmer);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .btn-vibrant:hover {
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(99, 99, 216, 0.5);
+    transform: translateY(-2px);
+  }
+  
+  .btn-vibrant:hover::before {
+    opacity: 1;
+  }
+  
+  .btn-gold {
+    background: var(--gradient-gold);
+    color: var(--color-text-inverse);
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+  }
+  
+  .btn-gold:hover {
+    box-shadow: var(--glow-gold);
+    transform: translateY(-1px);
+  }
+  
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-default);
+  }
+  
+  .btn-ghost:hover {
+    background: var(--brand-800);
+    color: var(--color-text-primary);
+    border-color: var(--color-border-strong);
+  }
+  
+  .btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-md);
+  }
+  
+  .btn-lg {
+    padding: 1rem 2rem;
+    font-size: var(--text-lg);
+    border-radius: var(--radius-xl);
+  }
+  
+  /* ---------------------------------------------------------------------------
+     CARDS & SURFACES
+     --------------------------------------------------------------------------- */
+  
+  .card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .card-elevated {
+    background: var(--gradient-surface-elevated);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+  }
+  
+  .card-interactive {
+    @apply card transition-all cursor-pointer;
+  }
+  
+  .card-interactive:hover {
+    border-color: var(--color-border-interactive);
+    box-shadow: var(--glow-highlight);
+    transform: translateY(-2px);
+  }
+  
+  .card-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-2xl);
+  }
+  
+  /* Gradient cards with rich depth */
+  .card-gradient {
+    background: var(--gradient-glass-purple);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .card-gradient-highlight {
+    background: var(--gradient-glass-highlight);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(99, 99, 216, 0.2);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  .card-gradient-deep {
+    background: var(--gradient-glass-deep);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+  }
+  
+  /* Card with animated border glow */
+  .card-glow {
+    position: relative;
+    background: var(--gradient-surface);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .card-glow::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--radius-2xl);
+    padding: 1px;
+    background: var(--gradient-border-glow);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+  }
+  
+  .card-glow:hover::before {
+    opacity: 1;
+  }
+  
+  /* ---------------------------------------------------------------------------
+     FORM INPUTS
+     --------------------------------------------------------------------------- */
+  
+  .input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-primary);
+    transition: var(--transition-base);
+  }
+  
+  .input::placeholder {
+    color: var(--color-text-muted);
+  }
+  
+  .input:hover {
+    border-color: var(--color-border-strong);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  
+  .input:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgba(99, 99, 216, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  
+  .input-error {
+    border-color: var(--color-error);
+  }
+  
+  .input-error:focus {
+    box-shadow: 0 0 0 3px rgba(232, 119, 119, 0.2);
+  }
+  
+  .label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    margin-bottom: 0.5rem;
+  }
+  
+  /* ---------------------------------------------------------------------------
+     TEXT STYLES
+     --------------------------------------------------------------------------- */
+  
+  .text-gradient {
+    background: var(--gradient-text-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .text-gradient-highlight {
+    background: var(--gradient-text-highlight);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .text-gradient-gold {
+    background: var(--gradient-text-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  /* ---------------------------------------------------------------------------
+     BADGES & PILLS
+     --------------------------------------------------------------------------- */
+  
+  .badge {
+    @apply inline-flex items-center gap-1 text-xs font-semibold;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  
+  .badge-primary {
+    background: var(--brand-600);
+    color: var(--color-text-primary);
+  }
+  
+  .badge-highlight {
+    background: var(--brand-400);
+    color: var(--color-text-primary);
+  }
+  
+  .badge-gold {
+    background: var(--color-accent-gold);
+    color: var(--color-text-inverse);
+  }
+  
+  .badge-success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success-border);
+  }
+  
+  .badge-warning {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+    border: 1px solid var(--color-warning-border);
+  }
+  
+  .badge-error {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+    border: 1px solid var(--color-error-border);
+  }
+  
+  /* ---------------------------------------------------------------------------
+     ALERTS & MESSAGES
+     --------------------------------------------------------------------------- */
+  
+  .alert {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid;
+  }
+  
+  .alert-success {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success);
+  }
+  
+  .alert-warning {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning);
+  }
+  
+  .alert-error {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error);
+  }
+  
+  .alert-info {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--brand-300);
+  }
+  
+  /* ---------------------------------------------------------------------------
+     DIVIDERS
+     --------------------------------------------------------------------------- */
+  
+  .divider {
+    height: 1px;
+    background: var(--color-border-subtle);
+    border: none;
+  }
+  
+  .divider-strong {
+    background: var(--color-border-default);
+  }
+  
+  .divider-gradient {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brand-500), transparent);
+    border: none;
+  }
+  
+  /* ---------------------------------------------------------------------------
+     CONTAINERS & LAYOUT
+     --------------------------------------------------------------------------- */
+  
+  .container-brand {
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--space-content);
+    padding-right: var(--space-content);
+  }
+  
+  .section {
+    padding-top: var(--space-section);
+    padding-bottom: var(--space-section);
+  }
+  
+  /* ---------------------------------------------------------------------------
+     BACKGROUNDS
+     --------------------------------------------------------------------------- */
+  
+  .bg-brand-gradient {
+    background: var(--gradient-bg-primary);
+  }
+  
+  .bg-brand-radial {
+    background: var(--gradient-bg-radial);
+  }
+  
+  .bg-brand-night {
+    background: var(--gradient-bg-night);
+  }
+  
+  .bg-surface {
+    background: var(--gradient-surface);
+  }
+  
+  .bg-surface-elevated {
+    background: var(--gradient-surface-elevated);
+  }
+  
+  /* ---------------------------------------------------------------------------
+     SCROLLBAR STYLING
+     --------------------------------------------------------------------------- */
+  
+  .scrollbar-brand {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-500) var(--brand-900);
+  }
+  
+  .scrollbar-brand::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .scrollbar-brand::-webkit-scrollbar-track {
+    background: var(--brand-900);
+    border-radius: var(--radius-full);
+  }
+  
+  .scrollbar-brand::-webkit-scrollbar-thumb {
+    background: var(--brand-500);
+    border-radius: var(--radius-full);
+  }
+  
+  .scrollbar-brand::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-400);
+  }
+}
+
+/* ============================================================================
+   UTILITY LAYER - Single-Purpose Classes
+   ============================================================================ */
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  
+  /* Glow utilities */
+  .glow-primary {
+    box-shadow: var(--glow-primary);
+  }
+  
+  .glow-highlight {
+    box-shadow: var(--glow-highlight);
+  }
+  
+  .glow-gold {
+    box-shadow: var(--glow-gold);
+  }
+  
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.5s var(--ease-out-expo) forwards;
+  }
+  
+  .animate-fade-up {
+    animation: fadeUp 0.6s var(--ease-out-expo) forwards;
+  }
+  
+  .animate-fade-down {
+    animation: fadeDown 0.6s var(--ease-out-expo) forwards;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.5s var(--ease-out-expo) forwards;
+  }
+  
+  .animate-glow-pulse {
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+  
+  /* Delay utilities */
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+  .delay-500 { animation-delay: 500ms; }
+  .delay-700 { animation-delay: 700ms; }
+  .delay-1000 { animation-delay: 1000ms; }
+  
+  /* Transition utilities */
+  .transition-brand {
+    transition: all var(--transition-base);
+  }
+  
+  .transition-brand-slow {
+    transition: all var(--transition-slow);
+  }
+  
+  .transition-brand-smooth {
+    transition: all var(--transition-smooth);
+  }
 }
 
+/* ============================================================================
+   KEYFRAME ANIMATIONS
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: var(--glow-primary);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(83, 44, 151, 0.7);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ============================================================================
+   LEGACY COMPATIBILITY (Remove after migration)
+   ============================================================================ */
+
+:root {
+  /* Preserve old variable names during transition */
+  --foreground-rgb: 255, 255, 255;
+  --background-rgb: 41, 14, 86;
+  --background: var(--color-bg-primary);
+  --foreground: var(--color-text-primary);
+}

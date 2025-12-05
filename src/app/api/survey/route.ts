@@ -14,10 +14,10 @@ const customFieldIds: Record<string, string> = {
 };
 
 interface SurveyPayload {
-  email: string;
+  email?: string;
   firstName: string;
-  lastName: string;
-  [key: string]: string | string[];
+  lastName?: string;
+  [key: string]: string | string[] | undefined;
 }
 
 export async function POST(request: NextRequest) {
@@ -25,10 +25,11 @@ export async function POST(request: NextRequest) {
     const body: SurveyPayload = await request.json();
     const { email, firstName, lastName, ...customFieldValues } = body;
 
-    // Validate required fields
-    if (!email || !firstName || !lastName) {
+    // Validate required fields - only firstName is required for VIP survey
+    // Email should already be captured in a previous step
+    if (!firstName) {
       return NextResponse.json(
-        { success: false, message: "Email, first name, and last name are required" },
+        { success: false, message: "First name is required" },
         { status: 400 }
       );
     }
@@ -53,36 +54,40 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // First, try to find existing contact by email
-    const searchResponse = await axios.get(
-      `https://services.leadconnectorhq.com/contacts/search/duplicate`,
-      {
-        params: {
-          locationId,
-          email,
-        },
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          Version: "2021-07-28",
-        },
-        timeout: 10000,
-      }
-    );
-
-    const existingContact = searchResponse.data?.contact;
-
+    let existingContact = null;
     let contactId: string;
+
+    // If email provided, try to find existing contact
+    if (email) {
+      const searchResponse = await axios.get(
+        `https://services.leadconnectorhq.com/contacts/search/duplicate`,
+        {
+          params: {
+            locationId,
+            email,
+          },
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            Version: "2021-07-28",
+          },
+          timeout: 10000,
+        }
+      );
+      existingContact = searchResponse.data?.contact;
+    }
 
     if (existingContact) {
       // Update existing contact
+      const updatePayload: Record<string, unknown> = {
+        firstName,
+        customFields,
+      };
+      if (lastName) updatePayload.lastName = lastName;
+
       const updateResponse = await axios.put(
         `https://services.leadconnectorhq.com/contacts/${existingContact.id}`,
-        {
-          firstName,
-          lastName,
-          customFields,
-        },
+        updatePayload,
         {
           headers: {
             Authorization: `Bearer ${apiKey}`,
@@ -95,17 +100,19 @@ export async function POST(request: NextRequest) {
       contactId = updateResponse.data?.contact?.id || existingContact.id;
     } else {
       // Create new contact
+      const createPayload: Record<string, unknown> = {
+        locationId,
+        firstName,
+        customFields,
+        source: "VIP Survey",
+        tags: ["vip-survey", "early-access"],
+      };
+      if (lastName) createPayload.lastName = lastName;
+      if (email) createPayload.email = email;
+
       const createResponse = await axios.post(
         `https://services.leadconnectorhq.com/contacts/`,
-        {
-          locationId,
-          firstName,
-          lastName,
-          email,
-          customFields,
-          source: "Survey Form",
-          tags: ["survey-completed"],
-        },
+        createPayload,
         {
           headers: {
             Authorization: `Bearer ${apiKey}`,
