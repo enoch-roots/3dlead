@@ -795,6 +795,18 @@ body {
     animation: glowPulse 2s ease-in-out infinite;
   }
   
+  .animate-shimmer {
+    animation: shimmer-text 3s ease-in-out infinite;
+  }
+  
+  .animate-shimmer-once {
+    animation: shimmer-once 2.5s linear 0.8s 1 forwards;
+  }
+  
+  .animate-text-glow {
+    animation: text-glow 2s ease-in-out 0.5s 1 forwards;
+  }
+  
   /* Delay utilities */
   .delay-100 { animation-delay: 100ms; }
   .delay-200 { animation-delay: 200ms; }
@@ -879,6 +891,39 @@ body {
   }
   100% {
     background-position: 200% 0;
+  }
+}
+
+@keyframes shimmer-text {
+  0% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes shimmer-once {
+  0% {
+    background-position: -50% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes text-glow {
+  0% {
+    filter: drop-shadow(0 0 0px rgba(139, 123, 184, 0)) drop-shadow(0 0 0px rgba(99, 99, 216, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(139, 123, 184, 0.8)) drop-shadow(0 0 40px rgba(99, 99, 216, 0.6)) drop-shadow(0 0 60px rgba(139, 123, 184, 0.4));
+  }
+  100% {
+    filter: drop-shadow(0 0 8px rgba(139, 123, 184, 0.3)) drop-shadow(0 0 15px rgba(99, 99, 216, 0.2));
   }
 }
 

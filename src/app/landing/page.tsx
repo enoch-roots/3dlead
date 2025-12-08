@@ -3,6 +3,8 @@
 import { useState } from "react";
 // import dynamic from "next/dynamic"; // Temporarily unused - 3D scenes hidden
 import EmailCapture from "@/components/EmailCapture";
+import FadeIn from "@/components/FadeIn";
+import ProductInspector from "@/components/ProductInspector";
 
 // 3D scenes temporarily hidden for hero video
 // const HeroPuckScene = dynamic(
@@ -31,8 +33,13 @@ export default function LandingPage() {
         {/* Desktop video (16:9) - shows on all screens until mobile video is added */}
         <iframe
           src="https://player.vimeo.com/video/1143694705?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
-          className="absolute top-1/2 left-1/2 w-[177.78dvh] min-w-[100vw] h-[56.25vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
           style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width: "max(100vw, 177.78vh)", // Always cover: wider of viewport or 16:9 based on height
+            height: "max(100vh, 56.25vw)", // Always cover: taller of viewport or 16:9 based on width
+            transform: "translate(-50%, -50%)",
             border: "none",
             pointerEvents: "none",
           }}
@@ -130,32 +137,38 @@ export default function LandingPage() {
         {/* Trigger wrapper for 3D puck animation */}
         <div id="hero-puck-trigger">
           {/* Hero Section - Full screen video background */}
-          <section className="min-h-[100vh] flex flex-col items-center justify-between px-4 pt-20 md:pt-24 pb-4">
+          <section className="min-h-[100vh] flex flex-col items-center justify-between px-4 pt-16 md:pt-24 pb-4">
             {/* Top: Headline */}
             <div className="text-center max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-                <span className="text-white">The</span>
-                <br className="md:hidden" />
-                <span className="text-white md:inline"> </span>
-                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent drop-shadow-lg">
-                  Sound Blanket
+              <h1 className="text-5xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+                <span
+                  className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent animate-text-glow"
+                  style={{
+                    filter: "drop-shadow(0 0 0px rgba(99, 99, 216, 0))",
+                  }}
+                >
+                  Sound Blanket™
                 </span>
               </h1>
-              <h2 className="text-lg md:text-2xl lg:text-3xl font-display font-medium text-white/90 mt-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                A soothing blanket with{" "}
-                <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
-                  sound
-                </em>{" "}
-                you can{" "}
-                <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
-                  feel
-                </em>
-              </h2>
-              {/* Description - Hidden on mobile */}
-              <p className="hidden md:block text-center text-white/80 text-base lg:text-lg mx-auto mt-4 whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-                Quiet the mind, ground the body, and{" "}
-                <em className="italic">fall asleep faster</em>.
-              </p>
+              <FadeIn delay={250}>
+                <h2 className="text-xl md:text-2xl lg:text-3xl font-display font-medium text-white/90 mt-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                  A soothing blanket with{" "}
+                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
+                    sound
+                  </em>{" "}
+                  you can{" "}
+                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
+                    feel
+                  </em>
+                </h2>
+              </FadeIn>
+              {/* Description */}
+              <FadeIn delay={400}>
+                <p className="text-center text-white/80 text-base md:text-base lg:text-lg mx-auto mt-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                  Quiet the mind, ground the body, and{" "}
+                  <em className="italic">fall asleep faster</em>.
+                </p>
+              </FadeIn>
             </div>
 
             {/* Bottom: CTA at fold */}
@@ -187,7 +200,7 @@ export default function LandingPage() {
           {/* Three Technologies Section - Below fold */}
           <section id="three-tech" className="py-12 md:py-16 px-4 relative">
             <div className="w-full max-w-6xl mx-auto">
-              <div className="text-center mb-8">
+              <FadeIn className="text-center mb-8">
                 <h3 className="text-xl md:text-2xl lg:text-3xl font-display font-bold mb-2">
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
                     Three Technologies,
@@ -198,89 +211,95 @@ export default function LandingPage() {
                   Each component works in harmony to create the ultimate sleep
                   environment
                 </p>
-              </div>
+              </FadeIn>
 
               <div className="grid md:grid-cols-3 gap-4 md:gap-5">
                 {/* Feature 1: Vibroacoustic */}
-                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
-                    <svg
-                      className="w-5 h-5 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                      />
-                    </svg>
+                <FadeIn delay={100}>
+                  <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300 h-full">
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
+                      <svg
+                        className="w-5 h-5 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                        />
+                      </svg>
+                    </div>
+                    <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                      Vibroacoustic
+                    </h4>
+                    <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                      Low-frequency vibrations sync with your body&apos;s
+                      rhythms for deeper relaxation.
+                    </p>
                   </div>
-                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
-                    Vibroacoustic
-                  </h4>
-                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
-                    Low-frequency vibrations sync with your body&apos;s rhythms
-                    for deeper relaxation.
-                  </p>
-                </div>
+                </FadeIn>
 
                 {/* Feature 2: Grounding */}
-                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
-                    <svg
-                      className="w-5 h-5 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
+                <FadeIn delay={200}>
+                  <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300 h-full">
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-300/30 to-transparent group-hover:via-brand-300/60 transition-all duration-300" />
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-400 to-brand-300 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(139,123,184,0.3)]">
+                      <svg
+                        className="w-5 h-5 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
+                    </div>
+                    <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                      Bio-Grounding
+                    </h4>
+                    <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                      Reconnect with Earth&apos;s natural field to restore
+                      electrical balance.
+                    </p>
                   </div>
-                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
-                    Bio-Grounding
-                  </h4>
-                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
-                    Reconnect with Earth&apos;s natural field to restore
-                    electrical balance.
-                  </p>
-                </div>
+                </FadeIn>
 
                 {/* Feature 3: EMF */}
-                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
-                    <svg
-                      className="w-5 h-5 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
+                <FadeIn delay={300}>
+                  <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-[#7dd3a8]/20 transition-all duration-300 h-full">
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#7dd3a8]/20 to-transparent group-hover:via-[#7dd3a8]/40 transition-all duration-300" />
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-300 to-[#7dd3a8] flex items-center justify-center mb-3 shadow-[0_0_15px_rgba(125,211,168,0.2)]">
+                      <svg
+                        className="w-5 h-5 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                        />
+                      </svg>
+                    </div>
+                    <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                      EMF Shielding
+                    </h4>
+                    <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                      Create a protective sanctuary from electromagnetic
+                      interference.
+                    </p>
                   </div>
-                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
-                    EMF Shielding
-                  </h4>
-                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
-                    Create a protective sanctuary from electromagnetic
-                    interference.
-                  </p>
-                </div>
+                </FadeIn>
               </div>
 
               {/* Scroll to learn more */}
@@ -311,7 +330,7 @@ export default function LandingPage() {
 
             <div className="max-w-4xl mx-auto relative z-10">
               {/* Header */}
-              <div className="text-center mb-12">
+              <FadeIn className="text-center mb-12">
                 <h2 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold mb-4 leading-tight italic">
                   <span className="text-white">
                     Does Your Mind Stay Awake Even When{" "}
@@ -325,26 +344,27 @@ export default function LandingPage() {
                   disrupt sleep — preventing recovery, repair, and cognitive
                   renewal.
                 </p>
-              </div>
+              </FadeIn>
 
               {/* Pain Point Cards */}
-              <div className="space-y-3 md:space-y-4 max-w-2xl mx-auto">
-                {[
-                  { text: "Overactive Mind at Night", delay: "0s" },
-                  {
-                    text: "Fragmented Sleep Cycles Preventing Homeostasis",
-                    delay: "0.05s",
-                  },
-                  { text: "Chronically Elevated Cortisol", delay: "0.1s" },
-                  {
-                    text: "High-EMF Sleep Environment Disrupting Circadian Rhythms",
-                    delay: "0.15s",
-                  },
-                  { text: "Tension That Won't Release", delay: "0.2s" },
-                ].map((item, index) => (
-                  <div
-                    key={index}
-                    className="group relative rounded-xl overflow-hidden
+              <FadeIn delay={200}>
+                <div className="space-y-3 md:space-y-4 max-w-2xl mx-auto">
+                  {[
+                    { text: "Overactive Mind at Night", delay: "0s" },
+                    {
+                      text: "Fragmented Sleep Cycles Preventing Homeostasis",
+                      delay: "0.05s",
+                    },
+                    { text: "Chronically Elevated Cortisol", delay: "0.1s" },
+                    {
+                      text: "High-EMF Sleep Environment Disrupting Circadian Rhythms",
+                      delay: "0.15s",
+                    },
+                    { text: "Tension That Won't Release", delay: "0.2s" },
+                  ].map((item, index) => (
+                    <div
+                      key={index}
+                      className="group relative rounded-xl overflow-hidden
                     bg-gradient-to-r from-white/[0.08] to-white/[0.03]
                     backdrop-blur-sm
                     border border-white/10
@@ -352,47 +372,51 @@ export default function LandingPage() {
                     transition-all duration-300
                     shadow-[0_4px_20px_rgba(0,0,0,0.2)]
                     hover:shadow-[0_4px_30px_rgba(99,99,216,0.15)]"
-                    style={{ animationDelay: item.delay }}
-                  >
-                    {/* Top highlight */}
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                      style={{ animationDelay: item.delay }}
+                    >
+                      {/* Top highlight */}
+                      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-                    <div className="flex items-center gap-4 px-5 py-4 md:px-6 md:py-5">
-                      {/* Icon */}
-                      <div
-                        className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full 
+                      <div className="flex items-center gap-4 px-5 py-4 md:px-6 md:py-5">
+                        {/* Icon */}
+                        <div
+                          className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full 
                       bg-gradient-to-br from-red-500/20 to-red-600/10
                       border border-red-400/30
                       flex items-center justify-center
                       group-hover:from-red-500/30 group-hover:to-red-600/20
                       transition-all duration-300"
-                      >
-                        <svg
-                          className="w-4 h-4 md:w-5 md:h-5 text-red-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M6 18L18 6M6 6l12 12"
-                          />
-                        </svg>
-                      </div>
+                          <svg
+                            className="w-4 h-4 md:w-5 md:h-5 text-red-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M6 18L18 6M6 6l12 12"
+                            />
+                          </svg>
+                        </div>
 
-                      {/* Text */}
-                      <span className="text-white font-semibold text-sm md:text-base lg:text-lg">
-                        {item.text}
-                      </span>
+                        {/* Text */}
+                        <span className="text-white font-semibold text-sm md:text-base lg:text-lg">
+                          {item.text}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </FadeIn>
 
               {/* Footer text */}
-              <div className="text-center mt-10 md:mt-12 max-w-2xl mx-auto">
+              <FadeIn
+                delay={400}
+                className="text-center mt-10 md:mt-12 max-w-2xl mx-auto"
+              >
                 <p className="text-brand-300/70 text-sm md:text-base italic">
                   These aren&apos;t voluntary habits — they&apos;re
                   physiological bottlenecks.
@@ -400,7 +424,7 @@ export default function LandingPage() {
                 <p className="text-brand-300 font-medium text-sm md:text-base mt-1">
                   And they can be corrected.
                 </p>
-              </div>
+              </FadeIn>
             </div>
           </section>
         </div>
@@ -435,7 +459,7 @@ export default function LandingPage() {
             {/* Solution Intro - Two Column Layout */}
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-16 lg:mb-24">
               {/* Left: Text Content */}
-              <div>
+              <FadeIn direction="right">
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-6 leading-tight">
                   <span className="text-white">The Ultimate Solution to </span>
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
@@ -493,10 +517,10 @@ export default function LandingPage() {
                     />
                   </svg>
                 </button>
-              </div>
+              </FadeIn>
 
               {/* Right: Image/3D Model Placeholder */}
-              <div className="relative">
+              <FadeIn direction="left" delay={200} className="relative">
                 <div
                   className="relative rounded-2xl overflow-hidden aspect-[4/3]
                     bg-gradient-to-br from-brand-800/80 to-brand-900/60
@@ -538,7 +562,7 @@ export default function LandingPage() {
                   {/* Subtle animated glow */}
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.1)_0%,transparent_70%)]" />
                 </div>
-              </div>
+              </FadeIn>
             </div>
           </div>
         </section>
@@ -551,7 +575,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto relative z-10">
             {/* Header */}
-            <div className="text-center mb-12">
+            <FadeIn className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
                 <span className="text-white">Engineered for </span>
                 <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
@@ -562,58 +586,21 @@ export default function LandingPage() {
                 Every layer serves a purpose: calm, comfort, grounding, and
                 energetic balance.
               </p>
-            </div>
+            </FadeIn>
 
             {/* Main content grid */}
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start mb-16">
-              {/* Left: 3D Model Placeholder */}
-              <div className="relative order-2 lg:order-1">
-                <div
-                  className="relative rounded-2xl overflow-hidden aspect-square
-                  bg-gradient-to-br from-brand-800/80 to-brand-900/60
-                  border border-white/10
-                  shadow-[0_8px_60px_rgba(0,0,0,0.4),0_0_60px_rgba(99,99,216,0.1)]"
-                >
-                  {/* Corner accents */}
-                  <div className="absolute top-0 left-0 w-24 h-24 border-l-2 border-t-2 border-brand-400/40 rounded-tl-2xl" />
-                  <div className="absolute bottom-0 right-0 w-24 h-24 border-r-2 border-b-2 border-brand-400/40 rounded-br-2xl" />
-
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)]" />
-
-                  {/* Placeholder content */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-8">
-                    <div
-                      className="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-600/30 to-brand-400/20 
-                      flex items-center justify-center mb-4 border border-brand-400/30
-                      shadow-[0_0_40px_rgba(99,99,216,0.3)]"
-                    >
-                      <svg
-                        className="w-10 h-10 text-brand-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"
-                        />
-                      </svg>
-                    </div>
-                    <p className="text-brand-400/70 text-sm text-center font-medium">
-                      3D Product Model
-                    </p>
-                    <p className="text-brand-400/50 text-xs text-center mt-1">
-                      Interactive visualization
-                    </p>
-                  </div>
-                </div>
-              </div>
+              {/* Left: Product Inspector with Hotspots */}
+              <FadeIn direction="right" className="relative order-2 lg:order-1">
+                <ProductInspector />
+              </FadeIn>
 
               {/* Right: Feature Cards */}
-              <div className="space-y-6 order-1 lg:order-2">
+              <FadeIn
+                direction="left"
+                delay={200}
+                className="space-y-6 order-1 lg:order-2"
+              >
                 {/* Multi-Layer Calming System */}
                 <div
                   className="relative rounded-2xl overflow-hidden
@@ -707,11 +694,11 @@ export default function LandingPage() {
                     ))}
                   </ul>
                 </div>
-              </div>
+              </FadeIn>
             </div>
 
             {/* Pricing Section */}
-            <div className="max-w-2xl mx-auto">
+            <FadeIn className="max-w-2xl mx-auto">
               <div
                 className="relative rounded-3xl overflow-hidden
                 bg-gradient-to-b from-brand-800/80 to-brand-900/70
@@ -771,7 +758,7 @@ export default function LandingPage() {
                   </svg>
                 </button>
               </div>
-            </div>
+            </FadeIn>
           </div>
         </section>
 
@@ -792,7 +779,7 @@ export default function LandingPage() {
 
           <div className="max-w-5xl mx-auto relative z-10">
             {/* Header */}
-            <div className="text-center mb-12 md:mb-16">
+            <FadeIn className="text-center mb-12 md:mb-16">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-5 leading-tight">
                 <span className="text-white">One Device.</span>
                 <br className="md:hidden" />
@@ -809,110 +796,111 @@ export default function LandingPage() {
                   The Sound Blanket integrates them all.
                 </span>
               </p>
-            </div>
+            </FadeIn>
 
             {/* Comparison Grid */}
-            <div className="flex flex-col items-center space-y-3 md:space-y-4 mb-12">
-              {[
-                {
-                  device: "Sound Beds",
-                  limitation: "Vibration",
-                  icon: "M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3",
-                },
-                {
-                  device: "Grounding Mats",
-                  limitation: "Grounding",
-                  icon: "M13 10V3L4 14h7v7l9-11h-7z",
-                },
-                {
-                  device: "EMF Canopies",
-                  limitation: "Shielding",
-                  icon: "M20.618 5.984A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
-                },
-                {
-                  device: "Weighted Blankets",
-                  limitation: "Pressure",
-                  icon: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12",
-                },
-                {
-                  device: "Noise Machines",
-                  limitation: "Sound",
-                  icon: "M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 012.728-2.728",
-                },
-                {
-                  device: "Meditation Apps",
-                  limitation: "Mind",
-                  icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
-                },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  className="group flex items-center justify-center gap-4 md:gap-8 w-full max-w-lg"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  {/* Left: Device Card */}
-                  <div className="w-[180px] md:w-[220px]">
-                    <div
-                      className="relative rounded-xl md:rounded-2xl overflow-hidden
+            <FadeIn delay={200}>
+              <div className="flex flex-col items-center space-y-3 md:space-y-4 mb-12">
+                {[
+                  {
+                    device: "Sound Beds",
+                    limitation: "Vibration",
+                    icon: "M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3",
+                  },
+                  {
+                    device: "Grounding Mats",
+                    limitation: "Grounding",
+                    icon: "M13 10V3L4 14h7v7l9-11h-7z",
+                  },
+                  {
+                    device: "EMF Canopies",
+                    limitation: "Shielding",
+                    icon: "M20.618 5.984A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+                  },
+                  {
+                    device: "Weighted Blankets",
+                    limitation: "Pressure",
+                    icon: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12",
+                  },
+                  {
+                    device: "Noise Machines",
+                    limitation: "Sound",
+                    icon: "M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 012.728-2.728",
+                  },
+                  {
+                    device: "Meditation Apps",
+                    limitation: "Mind",
+                    icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
+                  },
+                ].map((item, index) => (
+                  <div
+                    key={index}
+                    className="group flex items-center justify-center gap-4 md:gap-8 w-full max-w-lg"
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    {/* Left: Device Card */}
+                    <div className="w-[180px] md:w-[220px]">
+                      <div
+                        className="relative rounded-xl md:rounded-2xl overflow-hidden
                         bg-white/[0.03] backdrop-blur-sm
                         border border-white/10 
                         group-hover:border-white/20 group-hover:bg-white/[0.06]
                         transition-all duration-300
                         p-3 md:p-4"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-lg bg-brand-400/10 
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-lg bg-brand-400/10 
                           flex items-center justify-center group-hover:bg-brand-400/20 transition-colors"
-                        >
-                          <svg
-                            className="w-4 h-4 md:w-5 md:h-5 text-brand-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            strokeWidth={1.5}
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d={item.icon}
-                            />
-                          </svg>
+                            <svg
+                              className="w-4 h-4 md:w-5 md:h-5 text-brand-400"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                              strokeWidth={1.5}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d={item.icon}
+                              />
+                            </svg>
+                          </div>
+                          <span className="text-white/90 font-medium text-sm md:text-base">
+                            {item.device}
+                          </span>
                         </div>
-                        <span className="text-white/90 font-medium text-sm md:text-base">
-                          {item.device}
-                        </span>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Arrow */}
-                  <div className="flex-shrink-0 flex items-center justify-center w-8 md:w-12">
-                    <div className="relative">
-                      <svg
-                        className="w-5 h-5 md:w-6 md:h-6 text-brand-400/40 group-hover:text-brand-400/70 transition-colors"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M13.22 19.03a.75.75 0 01-.02-1.06L17.94 13H4.75a.75.75 0 010-1.5h13.19l-4.74-4.97a.75.75 0 011.08-1.04l6 6.25a.75.75 0 010 1.04l-6 6.25a.75.75 0 01-1.06.02z" />
-                      </svg>
-                      {/* Arrow trail effect */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    {/* Arrow */}
+                    <div className="flex-shrink-0 flex items-center justify-center w-8 md:w-12">
+                      <div className="relative">
                         <svg
-                          className="w-5 h-5 md:w-6 md:h-6 text-brand-400/30 -translate-x-2"
+                          className="w-5 h-5 md:w-6 md:h-6 text-brand-400/40 group-hover:text-brand-400/70 transition-colors"
                           fill="currentColor"
                           viewBox="0 0 24 24"
                         >
                           <path d="M13.22 19.03a.75.75 0 01-.02-1.06L17.94 13H4.75a.75.75 0 010-1.5h13.19l-4.74-4.97a.75.75 0 011.08-1.04l6 6.25a.75.75 0 010 1.04l-6 6.25a.75.75 0 01-1.06.02z" />
                         </svg>
+                        {/* Arrow trail effect */}
+                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          <svg
+                            className="w-5 h-5 md:w-6 md:h-6 text-brand-400/30 -translate-x-2"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M13.22 19.03a.75.75 0 01-.02-1.06L17.94 13H4.75a.75.75 0 010-1.5h13.19l-4.74-4.97a.75.75 0 011.08-1.04l6 6.25a.75.75 0 010 1.04l-6 6.25a.75.75 0 01-1.06.02z" />
+                          </svg>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Right: Limitation Badge */}
-                  <div className="w-[140px] md:w-[160px]">
-                    <div
-                      className="relative inline-flex items-center justify-center gap-1.5 rounded-full w-full
+                    {/* Right: Limitation Badge */}
+                    <div className="w-[140px] md:w-[160px]">
+                      <div
+                        className="relative inline-flex items-center justify-center gap-1.5 rounded-full w-full
                         bg-gradient-to-r from-brand-600/80 to-brand-500/80
                         px-4 py-2 md:px-5 md:py-2.5
                         border border-brand-400/20
@@ -920,21 +908,22 @@ export default function LandingPage() {
                         group-hover:shadow-[0_4px_30px_rgba(99,99,216,0.4)]
                         group-hover:scale-105
                         transition-all duration-300"
-                    >
-                      <span className="text-white font-semibold text-sm md:text-base tracking-wide">
-                        {item.limitation}
-                      </span>
-                      <span className="text-brand-200/70 text-xs md:text-sm font-medium">
-                        Only
-                      </span>
+                      >
+                        <span className="text-white font-semibold text-sm md:text-base tracking-wide">
+                          {item.limitation}
+                        </span>
+                        <span className="text-brand-200/70 text-xs md:text-sm font-medium">
+                          Only
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </FadeIn>
 
             {/* Sound Blanket - The Complete Solution */}
-            <div className="relative mt-8">
+            <FadeIn delay={300} className="relative mt-8">
               {/* Connecting line from above */}
               <div className="absolute left-1/2 -top-8 w-px h-8 bg-gradient-to-b from-transparent via-brand-400/40 to-brand-400" />
 
@@ -988,10 +977,10 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </FadeIn>
 
             {/* CTA Button */}
-            <div className="flex justify-center mt-10">
+            <FadeIn delay={400} className="flex justify-center mt-10">
               <button
                 onClick={() => setShowModal(true)}
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
@@ -1021,7 +1010,7 @@ export default function LandingPage() {
                   />
                 </svg>
               </button>
-            </div>
+            </FadeIn>
           </div>
         </section>
 
@@ -1036,7 +1025,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto relative z-10">
             {/* Header */}
-            <div className="text-center mb-10 md:mb-14">
+            <FadeIn className="text-center mb-10 md:mb-14">
               <p className="text-emerald-400 text-xs uppercase tracking-[0.3em] font-medium mb-4">
                 Compare & Decide
               </p>
@@ -1052,10 +1041,10 @@ export default function LandingPage() {
                 No other sleep product combines vibration therapy, grounding,
                 EMF shielding, and natural materials into one complete system.
               </p>
-            </div>
+            </FadeIn>
 
             {/* Desktop Table */}
-            <div className="hidden lg:block">
+            <FadeIn delay={200} className="hidden lg:block">
               <div
                 className="relative rounded-2xl overflow-hidden
                   bg-gradient-to-b from-white/[0.08] to-white/[0.02]
@@ -1593,10 +1582,10 @@ export default function LandingPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </FadeIn>
 
             {/* Mobile Cards */}
-            <div className="lg:hidden space-y-4">
+            <FadeIn delay={200} className="lg:hidden space-y-4">
               {/* Sound Blanket Card - Highlighted */}
               <div
                 className="relative rounded-2xl overflow-hidden
@@ -1818,10 +1807,10 @@ export default function LandingPage() {
                   </div>
                 </div>
               ))}
-            </div>
+            </FadeIn>
 
             {/* Bottom CTA */}
-            <div className="text-center mt-10">
+            <FadeIn delay={300} className="text-center mt-10">
               <p className="text-brand-300/70 text-sm mb-4">
                 The only sleep system that addresses your{" "}
                 <span className="text-emerald-400 font-medium">
@@ -1857,7 +1846,7 @@ export default function LandingPage() {
                   />
                 </svg>
               </button>
-            </div>
+            </FadeIn>
           </div>
         </section>
 
@@ -2425,7 +2414,7 @@ export default function LandingPage() {
             </div>
 
             {/* Testimonials Header */}
-            <div className="text-center mb-12">
+            <FadeIn className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
                 <span className="text-white">Genuine Relief, </span>
                 <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
@@ -2437,10 +2426,13 @@ export default function LandingPage() {
                 the Sound Blanket&apos;s calming, grounding power wash over them
                 instantly.
               </p>
-            </div>
+            </FadeIn>
 
             {/* Testimonial Video Cards */}
-            <div className="grid md:grid-cols-3 gap-5 md:gap-6 mb-12">
+            <FadeIn
+              delay={200}
+              className="grid md:grid-cols-3 gap-5 md:gap-6 mb-12"
+            >
               {[
                 {
                   quote: "It felt like my whole body finally exhaled.",
@@ -2505,7 +2497,7 @@ export default function LandingPage() {
                   </div>
                 </div>
               ))}
-            </div>
+            </FadeIn>
           </div>
         </section>
 
@@ -2528,7 +2520,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto relative z-10">
             {/* Section Header */}
-            <div className="text-center mb-12 md:mb-16">
+            <FadeIn className="text-center mb-12 md:mb-16">
               <p className="text-brand-400 text-xs uppercase tracking-[0.3em] font-medium mb-4">
                 The Visionaries
               </p>
@@ -2544,7 +2536,7 @@ export default function LandingPage() {
                 Built by sleep science researchers and wellness innovators on a
                 mission to revolutionize restorative rest.
               </p>
-            </div>
+            </FadeIn>
 
             {/* Founders Grid */}
             <div className="space-y-16 md:space-y-24">

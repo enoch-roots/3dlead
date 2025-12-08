@@ -12,6 +12,8 @@ export default function TopNav() {
     { href: "/", label: "Home" },
     { href: "/landing", label: "Landing" },
     { href: "/demo", label: "Demos" },
+    { href: "/demo/video-bg", label: "Video BG" },
+    { href: "/demo/video-native", label: "Video Native" },
     { href: "/brand", label: "Brand" },
     { href: "/survey", label: "Survey" },
   ];
