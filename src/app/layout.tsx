@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DM_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import TopNav from '@/components/TopNav'
 
 /**
  * DM Sans - Primary brand font
@@ -47,7 +48,8 @@ export default function RootLayout({
       lang="en" 
       className={`${dmSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-body antialiased">
+      <body className="font-body antialiased pt-14">
+        <TopNav />
         {children}
       </body>
     </html>

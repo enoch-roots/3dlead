@@ -1,57 +1,108 @@
 "use client";
 
 import { useState } from "react";
+// import dynamic from "next/dynamic"; // Temporarily unused - 3D scenes hidden
 import EmailCapture from "@/components/EmailCapture";
+
+// 3D scenes temporarily hidden for hero video
+// const HeroPuckScene = dynamic(
+//   () => import("@/components/ui/sections/HeroPuckScene"),
+//   { ssr: false }
+// );
+
+// const PuckAssemblyScene = dynamic(
+//   () => import("@/components/ui/sections/PuckAssemblyScene"),
+//   { ssr: false }
+// );
 
 export default function LandingPage() {
   const [showModal, setShowModal] = useState(false);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const [videoTransitioning, setVideoTransitioning] = useState(false);
 
-  const handlePlayVideo = () => {
-    setVideoTransitioning(true);
-    // Start the video after a brief delay to let animation begin
-    setTimeout(() => {
-      setVideoPlaying(true);
-    }, 300);
-    // Remove transition state after animation completes
-    setTimeout(() => {
-      setVideoTransitioning(false);
-    }, 800);
-  };
   return (
     <div className="min-h-screen relative overflow-hidden bg-brand-950">
+      {/* === FULLSCREEN HERO VIDEO BACKGROUND === */}
+      <div
+        className="fixed inset-0 w-full h-screen overflow-hidden"
+        style={{ zIndex: 0 }}
+      >
+        {/* Video overlay gradient for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-950/70 via-brand-950/50 to-brand-950 z-10 pointer-events-none" />
+
+        {/* Desktop video (16:9) - shows on all screens until mobile video is added */}
+        <iframe
+          src="https://player.vimeo.com/video/1143694705?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          className="absolute top-1/2 left-1/2 w-[177.78dvh] min-w-[100vw] h-[56.25vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
+          style={{
+            border: "none",
+            pointerEvents: "none",
+          }}
+          allow="autoplay; fullscreen"
+          title="Sound Blanket Hero Video"
+        />
+
+        {/* 
+        MOBILE VIDEO (9:16) - Uncomment and add video ID when ready
+        
+        To enable:
+        1. Upload a 9:16 vertical video to Vimeo
+        2. Replace YOUR_MOBILE_VIDEO_ID with the Vimeo video ID
+        3. Add "hidden md:block" to the desktop video above
+        4. Uncomment this block
+        
+        <iframe
+          src="https://player.vimeo.com/video/YOUR_MOBILE_VIDEO_ID?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          className="block md:hidden absolute top-1/2 left-1/2 w-[56.25dvh] min-w-[100vw] h-[177.78vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
+          style={{
+            border: "none",
+            pointerEvents: "none",
+          }}
+          allow="autoplay; fullscreen"
+          title="Sound Blanket Hero Video Mobile"
+        />
+        */}
+      </div>
+
       {/* === BACKGROUND LAYERS === */}
-      <div className="fixed inset-0 bg-gradient-to-b from-brand-900 via-brand-950 to-brand-950" />
+      <div
+        className="fixed inset-0 bg-gradient-to-b from-brand-900/30 via-brand-950/60 to-brand-950 pointer-events-none"
+        style={{ zIndex: 1 }}
+      />
 
       {/* Radial glow from top */}
       <div
         className="fixed top-0 left-1/2 -translate-x-1/2 w-[1400px] h-[800px] 
-        bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.2)_0%,rgba(83,44,151,0.1)_40%,transparent_70%)] 
+        bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.15)_0%,rgba(83,44,151,0.08)_40%,transparent_70%)] 
         pointer-events-none"
+        style={{ zIndex: 2 }}
       />
 
       {/* Side glows */}
       <div
         className="fixed top-1/4 -left-60 w-[600px] h-[800px] 
-        bg-[radial-gradient(ellipse_at_center,rgba(83,44,151,0.25)_0%,transparent_60%)] 
+        bg-[radial-gradient(ellipse_at_center,rgba(83,44,151,0.2)_0%,transparent_60%)] 
         pointer-events-none blur-3xl"
+        style={{ zIndex: 2 }}
       />
       <div
         className="fixed top-1/3 -right-60 w-[600px] h-[800px] 
-        bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)] 
+        bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.15)_0%,transparent_60%)] 
         pointer-events-none blur-3xl"
+        style={{ zIndex: 2 }}
       />
 
       {/* Bottom ambient */}
       <div
         className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] 
-        bg-[radial-gradient(ellipse_at_bottom,rgba(62,29,119,0.3)_0%,transparent_60%)] 
+        bg-[radial-gradient(ellipse_at_bottom,rgba(62,29,119,0.25)_0%,transparent_60%)] 
         pointer-events-none"
+        style={{ zIndex: 2 }}
       />
 
       {/* Animated pulse rings (decorative) */}
-      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] pointer-events-none opacity-20">
+      <div
+        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] pointer-events-none opacity-15"
+        style={{ zIndex: 2 }}
+      >
         <div
           className="absolute inset-0 rounded-full border border-brand-400/30 animate-ping"
           style={{ animationDuration: "4s" }}
@@ -66,200 +117,234 @@ export default function LandingPage() {
         />
       </div>
 
+      {/* === 3D PUCK MORPH BACKGROUND === */}
+      {/* Temporarily hidden for hero video
+      <HeroPuckScene
+        triggerId="#hero-puck-trigger"
+        fadeOutTriggerId="#solution-section"
+      />
+      */}
+
       {/* === CONTENT === */}
       <div className="relative z-10">
-        {/* Hero Section - Optimized for conversion */}
-        <section className="flex flex-col items-center justify-start px-4 pt-4 md:pt-6 pb-4">
-          {/* Main Headline - Ultra Compact */}
-          <div className="text-center max-w-4xl mx-auto mb-1">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold leading-tight">
-              <span className="text-white">Discover Your</span>
-              <br className="md:hidden" />
-              <span className="text-white md:inline"> </span>
-              <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                Sleep Sanctuary
-              </span>
-            </h1>
-            <h2 className="text-base md:text-xl lg:text-2xl font-display font-medium text-brand-200">
-              Quieting the Mind, Grounding the Body
-            </h2>
-          </div>
-
-          {/* Description - Hidden on mobile, one line on desktop */}
-          <p className="hidden md:block text-center text-brand-300/80 text-sm mx-auto mb-3 whitespace-nowrap">
-            The only sleep system uniting vibroacoustic tech, grounding & EMF
-            shielding into one nightly ritual.
-          </p>
-
-          {/* Video Section - Bigger on desktop */}
-          <div className="w-full max-w-3xl lg:max-w-4xl mx-auto mb-4">
-            <div
-              className="relative rounded-2xl overflow-hidden
-              bg-gradient-to-b from-brand-800/60 to-brand-900/40
-              border border-white/10
-              shadow-[0_8px_60px_rgba(0,0,0,0.4),0_0_40px_rgba(99,99,216,0.1)]"
-            >
-              {/* Vimeo embed with custom overlay */}
-              <div className="relative bg-black aspect-video">
-                {/* Vimeo iframe - always visible, autoplay triggered on overlay click */}
-                <iframe
-                  src={`https://player.vimeo.com/video/1143694705?badge=0&autopause=0&title=0&byline=0&portrait=0${
-                    videoPlaying ? "&autoplay=1" : ""
-                  }`}
-                  className="absolute inset-0 w-full h-full"
-                  frameBorder="0"
-                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-                  allowFullScreen
-                  title="Product Video"
-                />
-
-                {/* Custom play overlay - shows over video thumbnail */}
-                {(!videoPlaying || videoTransitioning) && (
-                  <div className="absolute inset-0 w-full h-full overflow-hidden">
-                    {/* Left curtain */}
-                    <div
-                      className={`absolute top-0 left-0 w-1/2 h-full bg-black/40 backdrop-blur-[2px] transition-transform duration-500 ease-in-out ${
-                        videoTransitioning
-                          ? "-translate-x-full"
-                          : "translate-x-0"
-                      }`}
-                    />
-                    {/* Right curtain */}
-                    <div
-                      className={`absolute top-0 right-0 w-1/2 h-full bg-black/40 backdrop-blur-[2px] transition-transform duration-500 ease-in-out ${
-                        videoTransitioning
-                          ? "translate-x-full"
-                          : "translate-x-0"
-                      }`}
-                    />
-
-                    {/* Center content - fades out */}
-                    <button
-                      onClick={handlePlayVideo}
-                      disabled={videoTransitioning}
-                      className={`absolute inset-0 w-full h-full flex flex-col items-center justify-center 
-                        group cursor-pointer transition-all duration-300
-                        ${
-                          videoTransitioning
-                            ? "opacity-0 scale-110"
-                            : "opacity-100 scale-100"
-                        }`}
-                    >
-                      {/* Play button */}
-                      <div className="relative mb-4">
-                        <div
-                          className={`w-20 h-20 md:w-24 md:h-24 rounded-full 
-                            bg-brand-500/40 backdrop-blur-md
-                            flex items-center justify-center
-                            shadow-[0_0_60px_rgba(99,99,216,0.4)]
-                            group-hover:bg-brand-500/50
-                            group-hover:shadow-[0_0_80px_rgba(99,99,216,0.6)]
-                            group-hover:scale-110
-                            transition-all duration-300
-                            border border-white/30`}
-                        >
-                          <svg
-                            className="w-8 h-8 md:w-10 md:h-10 text-white ml-1 drop-shadow-lg"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
-                        </div>
-                        {/* Pulse ring */}
-                        {!videoTransitioning && (
-                          <div
-                            className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping"
-                            style={{ animationDuration: "2s" }}
-                          />
-                        )}
-                      </div>
-
-                      {/* Text */}
-                      <p className="text-white font-bold text-lg md:text-xl mb-1 drop-shadow-lg">
-                        Watch Now
-                      </p>
-                      <p className="text-white/80 text-sm md:text-base drop-shadow-lg">
-                        Experience the Sound Blanket
-                      </p>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Email Capture Section - Primary CTA */}
-          <div id="hero-capture" className="w-full max-w-md mx-auto">
-            <EmailCapture
-              headline="Sleep Better Every Night"
-              subheadline="Join the waitlist for exclusive launch pricing"
-              buttonText="Get Early Access →"
-              badgeText="Limited Availability"
-              compact={true}
-            />
-
-            <button
-              onClick={() =>
-                document
-                  .getElementById("learn-more")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="mt-3 flex items-center justify-center gap-1 text-brand-300/70 text-xs text-center 
-                hover:text-brand-300 transition-colors cursor-pointer mx-auto group"
-            >
-              <span>↓</span>
-              <span className="group-hover:underline">
-                scroll to learn more
-              </span>
-            </button>
-          </div>
-        </section>
-
-        {/* Pain Points Section */}
-        <section id="learn-more" className="py-16 md:py-24 px-4 relative">
-          {/* Section glow */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] 
-            bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.08)_0%,transparent_60%)] pointer-events-none"
-          />
-
-          <div className="max-w-4xl mx-auto relative z-10">
-            {/* Header */}
-            <div className="text-center mb-12">
-              <h2 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold mb-4 leading-tight italic">
-                <span className="text-white">
-                  Does Your Mind Stay Awake Even When{" "}
+        {/* Trigger wrapper for 3D puck animation */}
+        <div id="hero-puck-trigger">
+          {/* Hero Section - Full screen video background */}
+          <section className="min-h-[100vh] flex flex-col items-center justify-between px-4 pt-20 md:pt-24 pb-4">
+            {/* Top: Headline */}
+            <div className="text-center max-w-4xl mx-auto">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+                <span className="text-white">The</span>
+                <br className="md:hidden" />
+                <span className="text-white md:inline"> </span>
+                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent drop-shadow-lg">
+                  Sound Blanket
                 </span>
-                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                  Your Body Is Exhausted?
-                </span>
+              </h1>
+              <h2 className="text-lg md:text-2xl lg:text-3xl font-display font-medium text-white/90 mt-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                A soothing blanket with{" "}
+                <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
+                  sound
+                </em>{" "}
+                you can{" "}
+                <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
+                  feel
+                </em>
               </h2>
-              <p className="text-brand-300/80 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
-                Chronic stress, EMF exposure, and persistent overstimulation
-                disrupt sleep — preventing recovery, repair, and cognitive
-                renewal.
+              {/* Description - Hidden on mobile */}
+              <p className="hidden md:block text-center text-white/80 text-base lg:text-lg mx-auto mt-4 whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                Quiet the mind, ground the body, and{" "}
+                <em className="italic">fall asleep faster</em>.
               </p>
             </div>
 
-            {/* Pain Point Cards */}
-            <div className="space-y-3 md:space-y-4 max-w-2xl mx-auto">
-              {[
-                { text: "Overactive Mind at Night", delay: "0s" },
-                {
-                  text: "Fragmented Sleep Cycles Preventing Homeostasis",
-                  delay: "0.05s",
-                },
-                { text: "Chronically Elevated Cortisol", delay: "0.1s" },
-                {
-                  text: "High-EMF Sleep Environment Disrupting Circadian Rhythms",
-                  delay: "0.15s",
-                },
-                { text: "Tension That Won't Release", delay: "0.2s" },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  className="group relative rounded-xl overflow-hidden
+            {/* Bottom: CTA at fold */}
+            <div id="hero-capture" className="w-full max-w-md mx-auto mb-6">
+              <EmailCapture
+                headline="Sleep Better Every Night"
+                subheadline="Join the waitlist for exclusive launch pricing."
+                tagline="No headphones. No subscriptions. Just unwind."
+                buttonText="Join Us →"
+                compact={true}
+                showMicrocopy={true}
+              />
+
+              {/* Scroll indicator */}
+              <button
+                onClick={() =>
+                  document
+                    .getElementById("three-tech")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="mt-3 flex items-center justify-center gap-1 text-brand-300/70 text-xs text-center 
+                hover:text-brand-300 transition-colors cursor-pointer mx-auto group"
+              >
+                <span>↓</span>
+              </button>
+            </div>
+          </section>
+
+          {/* Three Technologies Section - Below fold */}
+          <section id="three-tech" className="py-12 md:py-16 px-4 relative">
+            <div className="w-full max-w-6xl mx-auto">
+              <div className="text-center mb-8">
+                <h3 className="text-xl md:text-2xl lg:text-3xl font-display font-bold mb-2">
+                  <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
+                    Three Technologies,
+                  </span>{" "}
+                  <span className="text-white">One System</span>
+                </h3>
+                <p className="text-brand-300/70 text-sm md:text-base max-w-2xl mx-auto">
+                  Each component works in harmony to create the ultimate sleep
+                  environment
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-4 md:gap-5">
+                {/* Feature 1: Vibroacoustic */}
+                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                      />
+                    </svg>
+                  </div>
+                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                    Vibroacoustic
+                  </h4>
+                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                    Low-frequency vibrations sync with your body&apos;s rhythms
+                    for deeper relaxation.
+                  </p>
+                </div>
+
+                {/* Feature 2: Grounding */}
+                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M13 10V3L4 14h7v7l9-11h-7z"
+                      />
+                    </svg>
+                  </div>
+                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                    Bio-Grounding
+                  </h4>
+                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                    Reconnect with Earth&apos;s natural field to restore
+                    electrical balance.
+                  </p>
+                </div>
+
+                {/* Feature 3: EMF */}
+                <div className="relative rounded-xl overflow-hidden bg-gradient-to-b from-brand-800/60 to-brand-900/40 border border-white/10 p-5 group hover:border-brand-400/30 transition-all duration-300">
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent group-hover:via-brand-400/60 transition-all duration-300" />
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(99,99,216,0.3)]">
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      />
+                    </svg>
+                  </div>
+                  <h4 className="text-base md:text-lg font-display font-bold text-white mb-1">
+                    EMF Shielding
+                  </h4>
+                  <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
+                    Create a protective sanctuary from electromagnetic
+                    interference.
+                  </p>
+                </div>
+              </div>
+
+              {/* Scroll to learn more */}
+              <button
+                onClick={() =>
+                  document
+                    .getElementById("learn-more")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="mt-8 flex items-center justify-center gap-1 text-brand-300/70 text-xs text-center 
+                hover:text-brand-300 transition-colors cursor-pointer mx-auto group"
+              >
+                <span>↓</span>
+                <span className="group-hover:underline">
+                  scroll to learn more
+                </span>
+              </button>
+            </div>
+          </section>
+
+          {/* Pain Points Section */}
+          <section id="learn-more" className="py-16 md:py-24 px-4 relative">
+            {/* Section glow */}
+            <div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] 
+            bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.08)_0%,transparent_60%)] pointer-events-none"
+            />
+
+            <div className="max-w-4xl mx-auto relative z-10">
+              {/* Header */}
+              <div className="text-center mb-12">
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold mb-4 leading-tight italic">
+                  <span className="text-white">
+                    Does Your Mind Stay Awake Even When{" "}
+                  </span>
+                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+                    Your Body Is Exhausted?
+                  </span>
+                </h2>
+                <p className="text-brand-300/80 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
+                  Chronic stress, EMF exposure, and persistent overstimulation
+                  disrupt sleep — preventing recovery, repair, and cognitive
+                  renewal.
+                </p>
+              </div>
+
+              {/* Pain Point Cards */}
+              <div className="space-y-3 md:space-y-4 max-w-2xl mx-auto">
+                {[
+                  { text: "Overactive Mind at Night", delay: "0s" },
+                  {
+                    text: "Fragmented Sleep Cycles Preventing Homeostasis",
+                    delay: "0.05s",
+                  },
+                  { text: "Chronically Elevated Cortisol", delay: "0.1s" },
+                  {
+                    text: "High-EMF Sleep Environment Disrupting Circadian Rhythms",
+                    delay: "0.15s",
+                  },
+                  { text: "Tension That Won't Release", delay: "0.2s" },
+                ].map((item, index) => (
+                  <div
+                    key={index}
+                    className="group relative rounded-xl overflow-hidden
                     bg-gradient-to-r from-white/[0.08] to-white/[0.03]
                     backdrop-blur-sm
                     border border-white/10
@@ -267,60 +352,65 @@ export default function LandingPage() {
                     transition-all duration-300
                     shadow-[0_4px_20px_rgba(0,0,0,0.2)]
                     hover:shadow-[0_4px_30px_rgba(99,99,216,0.15)]"
-                  style={{ animationDelay: item.delay }}
-                >
-                  {/* Top highlight */}
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                    style={{ animationDelay: item.delay }}
+                  >
+                    {/* Top highlight */}
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-                  <div className="flex items-center gap-4 px-5 py-4 md:px-6 md:py-5">
-                    {/* Icon */}
-                    <div
-                      className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full 
+                    <div className="flex items-center gap-4 px-5 py-4 md:px-6 md:py-5">
+                      {/* Icon */}
+                      <div
+                        className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full 
                       bg-gradient-to-br from-red-500/20 to-red-600/10
                       border border-red-400/30
                       flex items-center justify-center
                       group-hover:from-red-500/30 group-hover:to-red-600/20
                       transition-all duration-300"
-                    >
-                      <svg
-                        className="w-4 h-4 md:w-5 md:h-5 text-red-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                        <svg
+                          className="w-4 h-4 md:w-5 md:h-5 text-red-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </div>
+
+                      {/* Text */}
+                      <span className="text-white font-semibold text-sm md:text-base lg:text-lg">
+                        {item.text}
+                      </span>
                     </div>
-
-                    {/* Text */}
-                    <span className="text-white font-semibold text-sm md:text-base lg:text-lg">
-                      {item.text}
-                    </span>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            {/* Footer text */}
-            <div className="text-center mt-10 md:mt-12 max-w-2xl mx-auto">
-              <p className="text-brand-300/70 text-sm md:text-base italic">
-                These aren&apos;t voluntary habits — they&apos;re physiological
-                bottlenecks.
-              </p>
-              <p className="text-brand-300 font-medium text-sm md:text-base mt-1">
-                And they can be corrected.
-              </p>
+              {/* Footer text */}
+              <div className="text-center mt-10 md:mt-12 max-w-2xl mx-auto">
+                <p className="text-brand-300/70 text-sm md:text-base italic">
+                  These aren&apos;t voluntary habits — they&apos;re
+                  physiological bottlenecks.
+                </p>
+                <p className="text-brand-300 font-medium text-sm md:text-base mt-1">
+                  And they can be corrected.
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
+        {/* End hero-puck-trigger */}
 
-        {/* Solution Section */}
-        <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+        {/* Solution Section with Puck Assembly */}
+        <section
+          id="solution-section"
+          className="py-12 md:py-20 px-4 relative overflow-hidden"
+        >
           {/* Background accent */}
           <div
             className="absolute top-0 left-0 w-full h-full 
@@ -331,6 +421,16 @@ export default function LandingPage() {
             bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.1)_0%,transparent_60%)] pointer-events-none"
           />
 
+          {/* 3D Puck Assembly Scene - Fixed position, doesn't affect layout */}
+          {/* Temporarily hidden for hero video
+          <div
+            className="fixed top-0 left-0 right-0 bottom-0 pointer-events-none"
+            style={{ zIndex: 1 }}
+          >
+            <PuckAssemblyScene triggerId="#solution-section" />
+          </div>
+          */}
+
           <div className="max-w-6xl mx-auto relative z-10">
             {/* Solution Intro - Two Column Layout */}
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-16 lg:mb-24">
@@ -338,7 +438,7 @@ export default function LandingPage() {
               <div>
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-6 leading-tight">
                   <span className="text-white">The Ultimate Solution to </span>
-                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
                     Life&apos;s Stressors is Here
                   </span>
                 </h2>
@@ -347,10 +447,18 @@ export default function LandingPage() {
                   Searching for something that actually calms your body — not
                   just your thoughts? The Sound Blanket creates a fully grounded
                   sleep sanctuary designed to{" "}
-                  <em className="text-brand-200">soothe</em> anxiety,{" "}
-                  <em className="text-brand-200">relax</em> your nervous system,
-                  and help you{" "}
-                  <em className="text-brand-200">fall asleep faster</em>.
+                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
+                    soothe
+                  </em>{" "}
+                  anxiety,{" "}
+                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
+                    relax
+                  </em>{" "}
+                  your nervous system, and help you{" "}
+                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
+                    fall asleep faster
+                  </em>
+                  .
                 </p>
 
                 {/* CTA Button - Opens Modal */}
@@ -430,149 +538,6 @@ export default function LandingPage() {
                   {/* Subtle animated glow */}
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.1)_0%,transparent_70%)]" />
                 </div>
-              </div>
-            </div>
-
-            {/* Three Technologies Header */}
-            <div className="text-center mb-12">
-              <h3 className="text-2xl md:text-3xl lg:text-4xl font-display font-bold mb-3">
-                <span className="text-white">Three Technologies, </span>
-                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                  One System
-                </span>
-              </h3>
-              <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
-                Each component works in harmony to create the ultimate sleep
-                environment
-              </p>
-            </div>
-
-            {/* Feature Cards */}
-            <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-              {/* Feature 1: Vibroacoustic */}
-              <div
-                className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                  border border-white/10
-                  shadow-[0_4px_40px_rgba(0,0,0,0.3)]
-                  p-6 md:p-8 group hover:border-brand-400/30 transition-all duration-300"
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent 
-                  group-hover:via-brand-400/60 transition-all duration-300"
-                />
-
-                <div
-                  className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 
-                  flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(99,99,216,0.3)]"
-                >
-                  <svg
-                    className="w-6 h-6 md:w-7 md:h-7 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                    />
-                  </svg>
-                </div>
-
-                <h4 className="text-lg md:text-xl font-display font-bold text-white mb-2">
-                  Vibroacoustic Technology
-                </h4>
-                <p className="text-brand-300/80 text-sm md:text-base leading-relaxed">
-                  Gentle, low-frequency vibrations synchronize with your
-                  body&apos;s natural rhythms, guiding you into deeper states of
-                  relaxation.
-                </p>
-              </div>
-
-              {/* Feature 2: Grounding */}
-              <div
-                className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                  border border-white/10
-                  shadow-[0_4px_40px_rgba(0,0,0,0.3)]
-                  p-6 md:p-8 group hover:border-brand-400/30 transition-all duration-300"
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent 
-                  group-hover:via-brand-400/60 transition-all duration-300"
-                />
-
-                <div
-                  className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 
-                  flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(99,99,216,0.3)]"
-                >
-                  <svg
-                    className="w-6 h-6 md:w-7 md:h-7 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                </div>
-
-                <h4 className="text-lg md:text-xl font-display font-bold text-white mb-2">
-                  Bio-Electric Grounding
-                </h4>
-                <p className="text-brand-300/80 text-sm md:text-base leading-relaxed">
-                  Reconnect with Earth&apos;s natural electrical field. Our
-                  grounding layer neutralizes static buildup and restores your
-                  body&apos;s electrical balance.
-                </p>
-              </div>
-
-              {/* Feature 3: EMF */}
-              <div
-                className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                  border border-white/10
-                  shadow-[0_4px_40px_rgba(0,0,0,0.3)]
-                  p-6 md:p-8 group hover:border-brand-400/30 transition-all duration-300"
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent 
-                  group-hover:via-brand-400/60 transition-all duration-300"
-                />
-
-                <div
-                  className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 
-                  flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(99,99,216,0.3)]"
-                >
-                  <svg
-                    className="w-6 h-6 md:w-7 md:h-7 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    />
-                  </svg>
-                </div>
-
-                <h4 className="text-lg md:text-xl font-display font-bold text-white mb-2">
-                  EMF Shielding
-                </h4>
-                <p className="text-brand-300/80 text-sm md:text-base leading-relaxed">
-                  Create a protective sanctuary from electromagnetic
-                  interference. Sleep in a cleaner electromagnetic environment
-                  every night.
-                </p>
               </div>
             </div>
           </div>
@@ -2859,11 +2824,10 @@ export default function LandingPage() {
               </button>
 
               <EmailCapture
-                headline="Sleep Better Every Night"
                 subheadline="Join the waitlist for exclusive launch pricing"
                 buttonText="Get Early Access →"
-                badgeText="Limited Availability"
                 compact={false}
+                minimal={true}
               />
             </div>
           </div>

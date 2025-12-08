@@ -22,6 +22,12 @@ interface EmailCaptureProps {
   badgeText?: string;
   /** Show in compact mode (less padding, smaller text) */
   compact?: boolean;
+  /** Minimal mode - no header, no inner box (for modals) */
+  minimal?: boolean;
+  /** Tagline text (shown below subheadline in compact mode) */
+  tagline?: string;
+  /** Show microcopy below button */
+  showMicrocopy?: boolean;
 }
 
 export default function EmailCapture({
@@ -34,12 +40,19 @@ export default function EmailCapture({
   buttonText = "Get Early Access",
   badgeText = "Limited Early Access",
   compact = false,
+  minimal = false,
+  tagline,
+  showMicrocopy = false,
 }: EmailCaptureProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  // Email validation regex
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const isValidEmail = emailRegex.test(email);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,8 +135,8 @@ export default function EmailCapture({
 
   return (
     <div className={compact ? "" : "w-full max-w-md mx-auto"}>
-      {/* Header */}
-      {!compact && (
+      {/* Header - hidden in minimal mode */}
+      {!compact && !minimal && (
         <div className="text-center mb-6">
           {badgeText && (
             <div className="mb-4">
@@ -143,6 +156,11 @@ export default function EmailCapture({
         </div>
       )}
 
+      {/* Minimal header - just subheadline */}
+      {minimal && subheadline && (
+        <p className="text-brand-200 text-center mb-4">{subheadline}</p>
+      )}
+
       {/* Compact header */}
       {compact && (
         <div className="mb-4 text-center">
@@ -150,37 +168,55 @@ export default function EmailCapture({
             <span className="text-white">Sleep Better </span>
             <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">Every Night</span>
           </h3>
-          <p className="text-sm text-brand-200">{subheadline}</p>
+          {tagline && (
+            <p className="text-sm text-white/70 font-medium tracking-wide">{tagline}</p>
+          )}
         </div>
       )}
 
       {/* Form */}
       <form onSubmit={handleSubmit}>
         <div
-          className={`relative rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800/70 to-brand-900/50 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm ${
-            compact ? "p-4" : "p-6"
+          className={`relative ${
+            minimal 
+              ? "" 
+              : "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800/70 to-brand-900/50 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm"
+          } ${
+            compact ? "p-4" : minimal ? "" : "p-6"
           }`}
         >
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
+          {!minimal && (
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(125,211,168,0.5)] to-transparent" />
+          )}
 
           <div className={compact ? "space-y-3" : "space-y-4"}>
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
-                  Email Address
-                </label>
-                {badgeText && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-brand-600/30 to-brand-400/20 border border-brand-400/40 text-brand-300 whitespace-nowrap">
-                    <span className="w-1 h-1 rounded-full bg-brand-400 animate-pulse" />
-                    {badgeText}
-                  </span>
-                )}
-              </div>
+              {compact && subheadline ? (
+                <div className="text-center mb-2">
+                  <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
+                    {subheadline}
+                  </label>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
+                    Email Address
+                  </label>
+                  {badgeText && !minimal && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[rgba(125,211,168,0.15)] border border-[rgba(125,211,168,0.4)] text-[#7dd3a8] whitespace-nowrap">
+                      <span className="w-1 h-1 rounded-full bg-[#7dd3a8] animate-pulse" />
+                      {badgeText}
+                    </span>
+                  )}
+                </div>
+              )}
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-brand-950/70 border border-white/10 text-white font-medium placeholder-brand-400/40 focus:outline-none focus:border-brand-400/50 focus:bg-brand-900/50 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-brand-950/70 border border-white/10 text-white font-medium placeholder-brand-400/40 focus:outline-none focus:border-[rgba(125,211,168,0.5)] focus:bg-brand-900/50 focus:shadow-[0_0_0_2px_rgba(125,211,168,0.15)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] transition-all"
                 placeholder="you@example.com"
                 required
                 disabled={submitting}
@@ -195,16 +231,16 @@ export default function EmailCapture({
 
             <button
               type="submit"
-              disabled={submitting || !email}
+              disabled={submitting || !isValidEmail}
               className={`w-full py-3.5 px-6 rounded-xl font-bold transition-all duration-300 relative overflow-hidden group
                 ${
-                  email && !submitting
-                    ? "bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_30px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_40px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.99]"
-                    : "bg-brand-800/50 text-brand-400/50 cursor-not-allowed"
+                  isValidEmail && !submitting
+                    ? "bg-gradient-to-r from-[#5ab88a] to-[#7dd3a8] text-brand-950 shadow-[0_4px_30px_rgba(125,211,168,0.4)] hover:shadow-[0_4px_40px_rgba(125,211,168,0.6)] hover:scale-[1.02] active:scale-[0.99]"
+                    : "bg-[#7dd3a8]/20 text-[#7dd3a8]/40 cursor-not-allowed"
                 }`}
             >
               {/* Shimmer */}
-              {email && !submitting && (
+              {isValidEmail && !submitting && (
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               )}
 
@@ -214,9 +250,31 @@ export default function EmailCapture({
                   Joining...
                 </span>
               ) : (
-                <span className="relative z-10">{buttonText}</span>
+                <span className="relative z-10 font-extrabold">{buttonText}</span>
               )}
             </button>
+
+            {/* Below button: availability + microcopy */}
+            {compact && (
+              <div className="pt-3 space-y-2">
+                {/* Availability badges */}
+                <p className="text-center text-xs">
+                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent font-medium">
+                    Limited availability
+                  </span>
+                  <span className="text-white/30 mx-2">•</span>
+                  <span className="bg-gradient-to-r from-[#5ab88a] to-[#7dd3a8] bg-clip-text text-transparent font-medium">
+                    Launching soon
+                  </span>
+                </p>
+                {/* Microcopy */}
+                {showMicrocopy && (
+                  <p className="text-center text-[11px] text-white/40">
+                    No spam. Unsubscribe anytime.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </form>
