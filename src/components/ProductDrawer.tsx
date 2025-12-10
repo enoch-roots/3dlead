@@ -2,6 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
+import { Suspense } from "react";
+
+const ModelViewer = dynamic(() => import("./ModelViewer"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full flex items-center justify-center">
+      <div className="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin" />
+    </div>
+  ),
+});
 
 interface HotspotData {
   id: string;
@@ -11,6 +22,15 @@ interface HotspotData {
   title: string;
   description: string;
   image: string;
+  model: string;
+  modelRotation?: [number, number, number];
+  spinAxis?: "x" | "y" | "z";
+  modelScale?: number;
+  modelPosition?: [number, number, number];
+  shadowY?: number;
+  matteBlack?: boolean;
+  lightColor?: string;
+  lightIntensity?: number;
 }
 
 interface ProductDrawerProps {
@@ -78,13 +98,9 @@ export default function ProductDrawer({
 
   if (!mounted || !isVisible || !hotspot) return null;
 
-  const backdropClasses = isAnimating
-    ? "opacity-100"
-    : "opacity-0";
+  const backdropClasses = isAnimating ? "opacity-100" : "opacity-0";
 
-  const drawerClasses = isAnimating
-    ? "translate-x-0"
-    : "translate-x-full";
+  const drawerClasses = isAnimating ? "translate-x-0" : "translate-x-full";
 
   const drawerContent = (
     <div className="fixed inset-0 z-[9999]">
@@ -119,19 +135,373 @@ export default function ProductDrawer({
         </button>
 
         <div className="relative w-full h-72 md:h-80 lg:h-96 bg-gradient-to-br from-brand-800 to-brand-950 overflow-hidden flex-shrink-0">
-          <div
-            className="absolute inset-0 bg-cover bg-center transition-opacity duration-300"
-            style={{ backgroundImage: `url(${hotspot.image})` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/20 to-transparent" />
+          {/* Base background - hidden for D which uses grass.jpeg */}
+          {hotspot.id !== "D" && (
+            <div
+              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-300 ${
+                hotspot.id === "B" ? "opacity-25" : ""
+              }`}
+              style={{ backgroundImage: `url(${hotspot.image})` }}
+            />
+          )}
+          {/* Standard darkening gradient - hidden for A and D */}
+          {hotspot.id !== "D" && hotspot.id !== "A" && (
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/80 to-transparent" />
+          )}
 
-          <div className="absolute top-4 left-4">
+          {/* Egg background for EMF Shielding Liner (C) */}
+          {hotspot.id === "C" && (
+            <div
+              className="absolute inset-0 bg-cover bg-center z-[2] opacity-50"
+              style={{
+                backgroundImage: "url(/images/egg.jpeg)",
+              }}
+            />
+          )}
+
+          {/* Darkening gradient for C - in front of background, behind model and mega-egg */}
+          {hotspot.id === "C" && (
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/40 to-transparent z-[3]" />
+          )}
+
+          {/* Grass background for grounding connection (D) - full screen */}
+          {hotspot.id === "D" && (
+            <div
+              className="absolute inset-0 bg-cover bg-center z-[2]"
+              style={{
+                backgroundImage: "url(/images/grass.jpeg)",
+              }}
+            />
+          )}
+
+          {/* Pulsing light orb for grounding connection (D) */}
+          {hotspot.id === "D" && (
+            <>
+              <div
+                className="absolute bottom-[-30%] left-1/2 -translate-x-1/2 w-32 h-32 rounded-full z-[3] pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(157,177,133,0.5) 0%, rgba(157,177,133,0.2) 20%, rgba(157,177,133,0.05) 50%, transparent 100%)",
+                  animation: "groundingOrb 2s ease-in-out infinite",
+                }}
+              />
+              <div
+                className="absolute bottom-[-30%] left-1/2 -translate-x-1/2 w-48 h-48 rounded-full z-[3] pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(157,177,133,0.25) 0%, rgba(157,177,133,0.1) 30%, rgba(157,177,133,0.02) 60%, transparent 100%)",
+                  animation: "groundingOrb 2s ease-in-out infinite 0.5s",
+                }}
+              />
+              <div
+                className="absolute bottom-[-30%] left-1/2 -translate-x-1/2 w-64 h-64 rounded-full z-[3] pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(157,177,133,0.12) 0%, rgba(157,177,133,0.04) 40%, rgba(157,177,133,0.01) 70%, transparent 100%)",
+                  animation: "groundingOrb 2s ease-in-out infinite 1s",
+                }}
+              />
+              {/* Firefly dust motes */}
+              {[
+                // Large motes near center (in front, z-[12])
+                { x: 45, y: 35, size: 6, delay: 0, duration: 4, z: 12 },
+                { x: 55, y: 40, size: 5, delay: 1.2, duration: 3.5, z: 12 },
+                { x: 48, y: 55, size: 7, delay: 0.5, duration: 4.5, z: 12 },
+                { x: 52, y: 30, size: 4, delay: 2, duration: 3.8, z: 12 },
+                { x: 58, y: 50, size: 5, delay: 0.8, duration: 4.2, z: 12 },
+                // Medium motes slightly further (behind model, z-[5])
+                { x: 35, y: 25, size: 4, delay: 1.5, duration: 5, z: 5 },
+                { x: 65, y: 35, size: 3, delay: 0.3, duration: 4.8, z: 5 },
+                { x: 40, y: 60, size: 4, delay: 2.2, duration: 5.2, z: 5 },
+                { x: 60, y: 20, size: 3, delay: 1, duration: 4.5, z: 5 },
+                { x: 30, y: 45, size: 3, delay: 1.8, duration: 5.5, z: 5 },
+                { x: 70, y: 55, size: 4, delay: 0.6, duration: 4.2, z: 5 },
+                // Small distant motes (behind, z-[3])
+                { x: 20, y: 20, size: 2, delay: 2.5, duration: 6, z: 3 },
+                { x: 80, y: 30, size: 2, delay: 1.3, duration: 5.8, z: 3 },
+                { x: 15, y: 50, size: 2, delay: 0.9, duration: 6.2, z: 3 },
+                { x: 85, y: 45, size: 1.5, delay: 2.8, duration: 5.5, z: 3 },
+                { x: 25, y: 70, size: 2, delay: 1.6, duration: 6.5, z: 3 },
+                { x: 75, y: 65, size: 1.5, delay: 0.4, duration: 5.2, z: 3 },
+                // Tiny far motes (very back, z-[2])
+                { x: 10, y: 35, size: 1, delay: 3, duration: 7, z: 2 },
+                { x: 90, y: 25, size: 1, delay: 2.1, duration: 6.8, z: 2 },
+                { x: 12, y: 65, size: 1, delay: 1.4, duration: 7.2, z: 2 },
+                { x: 88, y: 60, size: 1, delay: 2.6, duration: 6.5, z: 2 },
+              ].map((mote, i) => (
+                <div
+                  key={i}
+                  className={`absolute rounded-full pointer-events-none z-[${mote.z}]`}
+                  style={{
+                    left: `${mote.x}%`,
+                    top: `${mote.y}%`,
+                    width: `${mote.size}px`,
+                    height: `${mote.size}px`,
+                    background: `radial-gradient(circle, rgba(157,177,133,${
+                      0.9 - mote.z * 0.05
+                    }) 0%, rgba(157,177,133,0.3) 50%, transparent 100%)`,
+                    boxShadow: `0 0 ${mote.size * 2}px rgba(157,177,133,${
+                      0.6 - mote.z * 0.04
+                    })`,
+                    animation: `firefly${i % 4} ${
+                      mote.duration
+                    }s ease-in-out infinite ${mote.delay}s`,
+                    zIndex: mote.z,
+                  }}
+                />
+              ))}
+              <style jsx>{`
+                @keyframes groundingOrb {
+                  0%,
+                  100% {
+                    transform: translateX(-50%) scale(1);
+                    opacity: 0.8;
+                  }
+                  50% {
+                    transform: translateX(-50%) scale(1.15);
+                    opacity: 1;
+                  }
+                }
+                @keyframes firefly0 {
+                  0%,
+                  100% {
+                    transform: translate(0, 0);
+                    opacity: 0.4;
+                  }
+                  25% {
+                    transform: translate(8px, -12px);
+                    opacity: 0.9;
+                  }
+                  50% {
+                    transform: translate(-5px, -8px);
+                    opacity: 0.5;
+                  }
+                  75% {
+                    transform: translate(10px, 5px);
+                    opacity: 0.8;
+                  }
+                }
+                @keyframes firefly1 {
+                  0%,
+                  100% {
+                    transform: translate(0, 0);
+                    opacity: 0.6;
+                  }
+                  20% {
+                    transform: translate(-10px, 8px);
+                    opacity: 0.3;
+                  }
+                  40% {
+                    transform: translate(6px, 15px);
+                    opacity: 0.9;
+                  }
+                  60% {
+                    transform: translate(-8px, -5px);
+                    opacity: 0.5;
+                  }
+                  80% {
+                    transform: translate(12px, -10px);
+                    opacity: 0.7;
+                  }
+                }
+                @keyframes firefly2 {
+                  0%,
+                  100% {
+                    transform: translate(0, 0);
+                    opacity: 0.5;
+                  }
+                  30% {
+                    transform: translate(15px, 5px);
+                    opacity: 0.8;
+                  }
+                  50% {
+                    transform: translate(8px, -15px);
+                    opacity: 0.4;
+                  }
+                  70% {
+                    transform: translate(-12px, 10px);
+                    opacity: 0.9;
+                  }
+                }
+                @keyframes firefly3 {
+                  0%,
+                  100% {
+                    transform: translate(0, 0);
+                    opacity: 0.7;
+                  }
+                  15% {
+                    transform: translate(-6px, -10px);
+                    opacity: 0.4;
+                  }
+                  35% {
+                    transform: translate(10px, 8px);
+                    opacity: 0.8;
+                  }
+                  55% {
+                    transform: translate(-15px, -3px);
+                    opacity: 0.5;
+                  }
+                  85% {
+                    transform: translate(5px, 12px);
+                    opacity: 0.9;
+                  }
+                }
+              `}</style>
+            </>
+          )}
+
+          {/* Cotton background for Comforter (E) - soft textural layer */}
+          {hotspot.id === "E" && (
+            <div
+              className="absolute inset-0 bg-cover opacity-60 z-[2]"
+              style={{
+                backgroundImage: "url(/images/cotton.jpeg)",
+                backgroundPosition: "center",
+                // maskImage:
+                //   "radial-gradient(ellipse 80% 70% at center, black 0%, transparent 70%)",
+                // WebkitMaskImage:
+                //   "radial-gradient(ellipse 80% 70% at center, black 0%, transparent 70%)",
+              }}
+            />
+          )}
+
+          {/* Darkening gradient for E - in front of background, behind model */}
+          {hotspot.id === "E" && (
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/40 to-transparent z-[3]" />
+          )}
+
+          {/* 3D Model Viewer */}
+          <div
+            className={`absolute inset-0 z-10 ${
+              hotspot.id === "B" ? "animate-vibrate" : ""
+            }`}
+            style={
+              hotspot.id === "B"
+                ? {
+                    animation: "vibrate 2s ease-in-out infinite",
+                  }
+                : undefined
+            }
+          >
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin" />
+                </div>
+              }
+            >
+              <ModelViewer
+                modelPath={hotspot.model}
+                initialRotation={hotspot.modelRotation}
+                spinAxis={hotspot.spinAxis}
+                scale={hotspot.modelScale}
+                position={hotspot.modelPosition}
+                shadowY={hotspot.shadowY}
+                matteBlack={hotspot.matteBlack}
+                lightColor={hotspot.lightColor}
+                lightIntensity={hotspot.lightIntensity}
+              />
+            </Suspense>
+          </div>
+
+          {/* Vibration effect rings for Haptic Resonator (B) */}
+          {hotspot.id === "B" && (
+            <>
+              <div
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/20 z-[9] pointer-events-none"
+                style={{
+                  animation: "vibrateRing 2.5s ease-out infinite",
+                }}
+              />
+              <div
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/15 z-[9] pointer-events-none"
+                style={{
+                  animation: "vibrateRing 2.5s ease-out infinite 0.8s",
+                }}
+              />
+              <div
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/10 z-[9] pointer-events-none"
+                style={{
+                  animation: "vibrateRing 2.5s ease-out infinite 1.6s",
+                }}
+              />
+              <style jsx>{`
+                @keyframes vibrate {
+                  0%,
+                  100% {
+                    transform: translate(0, 0);
+                  }
+                  50% {
+                    transform: translate(1px, 0.8px);
+                  }
+                }
+                @keyframes vibrateRing {
+                  0% {
+                    transform: translate(-50%, -50%) scale(1);
+                    opacity: 0.25;
+                  }
+                  100% {
+                    transform: translate(-50%, -50%) scale(2);
+                    opacity: 0;
+                  }
+                }
+              `}</style>
+            </>
+          )}
+
+          {/* Pulsing egg-shaped rings for EMF Shielding Liner (C) */}
+          {hotspot.id === "C" && (
+            <>
+              <div
+                className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-32 rounded-[50%] border border-[#63a2a4]/30 z-[12] pointer-events-none"
+                style={{
+                  animation: "eggPulse 3s ease-out infinite",
+                }}
+              />
+              <div
+                className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-32 rounded-[50%] border border-[#63a2a4]/25 z-[12] pointer-events-none"
+                style={{
+                  animation: "eggPulse 3s ease-out infinite 1s",
+                }}
+              />
+              <div
+                className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-32 rounded-[50%] border border-[#63a2a4]/20 z-[12] pointer-events-none"
+                style={{
+                  animation: "eggPulse 3s ease-out infinite 2s",
+                }}
+              />
+              <style jsx>{`
+                @keyframes eggPulse {
+                  0% {
+                    transform: translate(-50%, -50%) scale(2.5);
+                    opacity: 0.4;
+                  }
+                  100% {
+                    transform: translate(-50%, -50%) scale(5.5);
+                    opacity: 0;
+                  }
+                }
+              `}</style>
+            </>
+          )}
+
+          {/* Mega-egg foreground for EMF Shielding Liner (C) - in front of model */}
+          {hotspot.id === "C" && (
+            <div
+              className="absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-contain bg-center bg-no-repeat opacity-50 z-[11] pointer-events-none"
+              style={{
+                backgroundImage: "url(/images/mega-egg.png)",
+              }}
+            />
+          )}
+
+          <div className="absolute top-4 left-4 z-20">
             <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white text-brand-900 font-bold text-base shadow-[0_0_20px_rgba(255,255,255,0.3)]">
               {hotspot.label}
             </span>
           </div>
 
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-32 bg-[radial-gradient(ellipse_at_bottom,rgba(99,99,216,0.3)_0%,transparent_70%)] pointer-events-none" />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-32 bg-[radial-gradient(ellipse_at_bottom,rgba(99,99,216,0.3)_0%,transparent_70%)] pointer-events-none z-10" />
         </div>
 
         <div className="flex-1 flex flex-col p-6 md:p-8 overflow-hidden">

@@ -11,6 +11,15 @@ interface HotspotData {
   title: string;
   description: string;
   image: string; // placeholder for now
+  model: string; // path to 3D model file
+  modelRotation?: [number, number, number]; // initial rotation [x, y, z] in radians
+  spinAxis?: "x" | "y" | "z"; // which axis to spin on (default: y)
+  modelScale?: number; // scale multiplier for the model (default: 1.2)
+  modelPosition?: [number, number, number]; // position offset [x, y, z]
+  shadowY?: number; // Y position of contact shadow (default: -1.5)
+  matteBlack?: boolean; // render model in matte black material
+  lightColor?: string; // custom light color for 3D model
+  lightIntensity?: number; // multiplier for all light intensities (default: 1)
 }
 
 const hotspots: HotspotData[] = [
@@ -19,10 +28,16 @@ const hotspots: HotspotData[] = [
     x: 25,
     y: 20,
     label: "A",
-    title: "Conductive Bamboo Cover",
+    title: "Duvet Cover",
     description:
       "Our premium organic bamboo cover features silver-threaded conductive fibers that ground your body naturally while you sleep. The breathable fabric wicks moisture and regulates temperature for optimal comfort.",
-    image: "/images/gradientRoom.jpg", // Placeholder A
+    image: "/images/forest-bedroom.jpeg", // Placeholder A
+    model: "/models/cover-stack.glb",
+    modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
+    spinAxis: "z", // Spin on Z axis to show front and back
+    modelPosition: [0, 0.0, 0], // Moved down 20%
+    shadowY: -1.0, // Shadow directly beneath model
+    modelScale: 1.4,
   },
   {
     id: "B",
@@ -32,7 +47,10 @@ const hotspots: HotspotData[] = [
     title: "Haptic Resonator Array",
     description:
       "18 precision-tuned haptic resonators deliver low-frequency vibrations (30-80Hz) that sync with your body's natural rhythms. Each resonator is strategically positioned to target key relaxation points.",
-    image: "/images/gradientRoom.jpg", // Placeholder B
+    image: "/images/waves.jpeg", // Placeholder B
+    model: "/models/puck-web2.glb",
+    modelScale: 2.5, // Scale up to match A, C, E size
+    matteBlack: true, // Render in matte black finish
   },
   {
     id: "C",
@@ -43,16 +61,42 @@ const hotspots: HotspotData[] = [
     description:
       "A pure-silver mesh liner creates a protective sanctuary from electromagnetic interference. Laboratory tested to block up to 99% of EMF radiation for undisturbed, restorative sleep.",
     image: "/images/gradientRoom.jpg", // Placeholder C
+    model: "/models/liner-stack.glb",
+    modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
+    spinAxis: "z", // Spin on Z axis to show front and back
+    modelPosition: [0, 0.3, 0], // Moved down more
+    shadowY: -1.0, // Shadow directly beneath model
+    lightColor: "#63a2a4", // Teal light for EMF shielding effect
   },
   {
     id: "D",
     x: 75,
     y: 75,
     label: "D",
-    title: "Smart Control Puck",
+    title: "Grounding Connection",
     description:
-      "The wireless control hub connects to the Sound Blanket app, allowing you to customize vibration patterns, intensity levels, and create personalized sleep programs tailored to your needs.",
+      "A grounding cable connects the product to a grounding point for optimal electrical balance.",
     image: "/images/gradientRoom.jpg", // Placeholder D
+    model: "/models/copper-cable.glb",
+    modelScale: 3.0, // Scale up to match A, C, E size
+    modelPosition: [0, -2.0, 0], // Move down to center in frame
+  },
+  {
+    id: "E",
+    x: 25,
+    y: 90,
+    label: "E",
+    title: "Comforter",
+    description:
+      "A warm, comfortable layer of bedding that adds extra insulation and comfort to the sleep environment.",
+    image: "/images/gradientRoom.jpg", // Placeholder E
+    model: "/models/comforter.glb",
+    modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
+    spinAxis: "z", // Spin on Z axis to show front and back
+    modelPosition: [0, 0.5, 0], // Move up to show shadow beneath
+    shadowY: -1.0, // Shadow directly beneath model
+    lightColor: "#c2ac91", // Warm cotton color to match background
+    lightIntensity: 0.25, // Dim lighting for cozy atmosphere
   },
 ];
 
@@ -184,4 +228,3 @@ export default function ProductInspector() {
     </>
   );
 }
-

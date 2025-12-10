@@ -199,7 +199,12 @@ export default function LandingPage() {
 
           {/* Three Technologies Section - Below fold */}
           <section id="three-tech" className="py-12 md:py-16 px-4 relative">
-            <div className="w-full max-w-6xl mx-auto">
+            {/* Dark background gradient */}
+            <div className="absolute inset-0 bg-gradient-to-b from-brand-950/50 via-brand-900/30 to-brand-950/50 pointer-events-none" />
+            {/* Section glow */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.06)_0%,transparent_60%)] pointer-events-none" />
+
+            <div className="w-full max-w-6xl mx-auto relative z-10">
               <FadeIn className="text-center mb-8">
                 <h3 className="text-xl md:text-2xl lg:text-3xl font-display font-bold mb-2">
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
@@ -322,11 +327,21 @@ export default function LandingPage() {
 
           {/* Pain Points Section */}
           <section id="learn-more" className="py-16 md:py-24 px-4 relative">
+            {/* Plus pattern background */}
+            <div
+              className="absolute inset-0 opacity-[0.03] pointer-events-none"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+              }}
+            />
             {/* Section glow */}
             <div
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] 
             bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.08)_0%,transparent_60%)] pointer-events-none"
             />
+            {/* Additional decorative gradients */}
+            <div className="absolute top-1/4 left-0 w-[400px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.1)_0%,transparent_70%)] pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(ellipse_at_center,rgba(83,44,151,0.1)_0%,transparent_60%)] pointer-events-none" />
 
             <div className="max-w-4xl mx-auto relative z-10">
               {/* Header */}
@@ -461,9 +476,9 @@ export default function LandingPage() {
               {/* Left: Text Content */}
               <FadeIn direction="right">
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-6 leading-tight">
-                  <span className="text-white">The Ultimate Solution to </span>
+                  <span className="text-white">The Ultimate Solution for </span>
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
-                    Life&apos;s Stressors is Here
+                    Bedtime Stress
                   </span>
                 </h2>
 
@@ -578,7 +593,7 @@ export default function LandingPage() {
             <FadeIn className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
                 <span className="text-white">Engineered for </span>
-                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
                   Restorative Outcomes
                 </span>
               </h2>
@@ -623,8 +638,8 @@ export default function LandingPage() {
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-3">
                         <div
-                          className="flex-shrink-0 w-5 h-5 rounded-full bg-gradient-to-br from-brand-500 to-brand-400 
-                          flex items-center justify-center mt-0.5 shadow-[0_0_10px_rgba(99,99,216,0.4)]"
+                          className="flex-shrink-0 w-5 h-5 rounded-full bg-gradient-to-br from-[#7dd3a8] to-[#5ab88a] 
+                          flex items-center justify-center mt-0.5 shadow-[0_0_10px_rgba(125,211,168,0.4)]"
                         >
                           <svg
                             className="w-3 h-3 text-white"
@@ -718,11 +733,11 @@ export default function LandingPage() {
                 </p>
 
                 <div className="mb-6">
-                  <p className="text-5xl md:text-6xl font-display font-bold bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent mb-2">
-                    ONLY $499
+                  <p className="text-5xl md:text-6xl font-display font-bold bg-gradient-to-r from-[#7dd3a8] to-[#4ade80] bg-clip-text text-transparent mb-2">
+                    ONLY $699
                   </p>
                   <p className="text-brand-400/60 text-lg line-through">
-                    Original Price: $997
+                    Original Price: $999
                   </p>
                 </div>
 
@@ -1150,7 +1165,7 @@ export default function LandingPage() {
                       </td>
                       <td className="p-5 text-center">
                         <span className="text-2xl font-bold text-white">
-                          $899
+                          $699
                         </span>
                       </td>
                       <td className="p-5 text-center">
