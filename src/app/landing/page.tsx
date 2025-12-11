@@ -30,9 +30,10 @@ export default function LandingPage() {
         {/* Video overlay gradient for text readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-brand-950/70 via-brand-950/50 to-brand-950 z-10 pointer-events-none" />
 
-        {/* Desktop video (16:9) - shows on all screens until mobile video is added */}
+        {/* Desktop video (16:9) - hidden on mobile */}
         <iframe
-          src="https://player.vimeo.com/video/1143694705?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          src="https://player.vimeo.com/video/1145508475?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          className="hidden md:block"
           style={{
             position: "absolute",
             top: "50%",
@@ -47,17 +48,9 @@ export default function LandingPage() {
           title="Sound Blanket Hero Video"
         />
 
-        {/* 
-        MOBILE VIDEO (9:16) - Uncomment and add video ID when ready
-        
-        To enable:
-        1. Upload a 9:16 vertical video to Vimeo
-        2. Replace YOUR_MOBILE_VIDEO_ID with the Vimeo video ID
-        3. Add "hidden md:block" to the desktop video above
-        4. Uncomment this block
-        
+        {/* Mobile video (9:16) - hidden on desktop */}
         <iframe
-          src="https://player.vimeo.com/video/YOUR_MOBILE_VIDEO_ID?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          src="https://player.vimeo.com/video/1145509274?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
           className="block md:hidden absolute top-1/2 left-1/2 w-[56.25dvh] min-w-[100vw] h-[177.78vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
           style={{
             border: "none",
@@ -66,7 +59,6 @@ export default function LandingPage() {
           allow="autoplay; fullscreen"
           title="Sound Blanket Hero Video Mobile"
         />
-        */}
       </div>
 
       {/* === BACKGROUND LAYERS === */}
