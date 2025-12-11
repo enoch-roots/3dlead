@@ -3,6 +3,7 @@
 import { useRef, useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, ContactShadows, useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
 import { Group, PointLight } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -13,8 +14,6 @@ if (typeof window !== 'undefined') {
 
 interface ScrollMorphProductProps {
   triggerId: string
-  startColor?: string
-  endColor?: string
 }
 
 /**
@@ -25,8 +24,6 @@ interface ScrollMorphProductProps {
  */
 export default function ScrollMorphProduct({
   triggerId,
-  startColor = '#0066ff',
-  endColor = '#ff6600',
 }: ScrollMorphProductProps) {
   const groupRef = useRef<Group>(null)
   const modelRef = useRef<Group>(null)
@@ -77,7 +74,7 @@ export default function ScrollMorphProduct({
         
         if (modelRef.current) {
           // Enhanced emissive intensity
-          modelRef.current.traverse((child: any) => {
+          modelRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               child.material.emissiveIntensity = 0.1 + self.progress * 0.8
               child.material.metalness = 0.3 + self.progress * 0.6

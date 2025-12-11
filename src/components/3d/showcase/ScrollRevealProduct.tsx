@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, ContactShadows, MeshReflectorMaterial, Text, useGLTF } from '@react-three/drei'
+import { Environment, MeshReflectorMaterial, useGLTF } from '@react-three/drei'
 import { Group } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -13,7 +13,6 @@ if (typeof window !== 'undefined') {
 
 interface ScrollRevealProductProps {
   triggerId: string
-  productColor?: string
   exploded?: boolean
 }
 
@@ -25,11 +24,10 @@ interface ScrollRevealProductProps {
  * <div id="product-section" className="h-screen" />
  * 
  * In Canvas:
- * <ScrollRevealProduct triggerId="#product-section" productColor="#8B5CF6" exploded />
+ * <ScrollRevealProduct triggerId="#product-section" exploded />
  */
 export default function ScrollRevealProduct({
   triggerId,
-  productColor = '#8B5CF6',
   exploded = false,
 }: ScrollRevealProductProps) {
   const groupRef = useRef<Group>(null)
@@ -97,6 +95,7 @@ export default function ScrollRevealProduct({
       <mesh rotation-x={-Math.PI / 2} position={[0, -2, 0]} receiveShadow>
         <planeGeometry args={[20, 20]} />
         <MeshReflectorMaterial
+          mirror={0}
           blur={[300, 100]}
           resolution={2048}
           mixBlur={1}

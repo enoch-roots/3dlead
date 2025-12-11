@@ -1,8 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { RigidBody, RigidBodyApi } from '@react-three/rapier'
-import { Mesh } from 'three'
+import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 
 interface PhysicsBoxProps {
   position?: [number, number, number]
@@ -24,7 +23,7 @@ export default function PhysicsBox({
   color = '#0066ff',
   mass = 1,
 }: PhysicsBoxProps) {
-  const rigidBodyRef = useRef<RigidBodyApi>(null)
+  const rigidBodyRef = useRef<RapierRigidBody>(null)
   const [hovered, setHovered] = useState(false)
 
   const handleClick = () => {

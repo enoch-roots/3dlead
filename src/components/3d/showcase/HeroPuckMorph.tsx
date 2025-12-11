@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useMemo } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { Environment, useGLTF } from '@react-three/drei'
 import { Group, PointLight, Mesh, MeshStandardMaterial } from 'three'
 import gsap from 'gsap'

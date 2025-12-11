@@ -3,6 +3,7 @@
 import { useRef, useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Float, useGLTF, Text } from '@react-three/drei'
+import * as THREE from 'three'
 import { Group, PointLight } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -55,7 +56,7 @@ export default function ScrollRevealBlanket({ triggerId }: ScrollRevealBlanketPr
 
         // Material reveal
         if (blanketRef.current) {
-          blanketRef.current.traverse((child: any) => {
+          blanketRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               // Fade in opacity
               child.material.transparent = true

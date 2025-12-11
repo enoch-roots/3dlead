@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { useFrame, ThreeEvent } from '@react-three/fiber'
+import { useState, useMemo } from 'react'
+import { ThreeEvent } from '@react-three/fiber'
 import { Float, Environment, Text, ContactShadows } from '@react-three/drei'
 import { Group } from 'three'
 import gsap from 'gsap'
@@ -38,6 +38,9 @@ export default function ComparisonShowcase({
   onProductSelect,
 }: ComparisonShowcaseProps) {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null)
+  
+  // Create refs for all products upfront (hooks must be called at top level)
+  const productRefs = useMemo(() => products.map(() => ({ current: null as Group | null })), [products])
 
   const handleProductClick = (productName: string, groupRef: React.RefObject<Group>) => {
     setSelectedProduct(productName)
@@ -62,7 +65,7 @@ export default function ComparisonShowcase({
       <Environment preset="warehouse" />
 
       {products.map((product, index) => {
-        const groupRef = useRef<Group>(null)
+        const groupRef = productRefs[index]
         const isSelected = selectedProduct === product.name
         
         return (

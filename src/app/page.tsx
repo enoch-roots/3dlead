@@ -11,7 +11,7 @@ export default function Home() {
             Get Started Today
           </h1>
           <p className="text-gray-600">
-            Fill out the form below and we'll get back to you shortly
+            Fill out the form below and we&apos;ll get back to you shortly
           </p>
         </div>
         <LeadCaptureForm />

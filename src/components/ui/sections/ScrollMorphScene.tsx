@@ -11,8 +11,6 @@ export default function ScrollMorphScene() {
       
       <ScrollMorphProduct
         triggerId="#morph-section"
-        startColor="#0066ff"
-        endColor="#ff6600"
       />
     </Canvas>
   )

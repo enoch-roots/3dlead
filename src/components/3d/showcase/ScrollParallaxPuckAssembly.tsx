@@ -26,9 +26,8 @@ export default function ScrollParallaxPuckAssembly({ triggerId }: ScrollParallax
   
   const speaker1Ref = useRef<Group>(null)
   const speaker2Ref = useRef<Group>(null)
-  const speaker3Ref = useRef<Group>(null)
   
-  const { camera } = useThree()
+  useThree() // Hook required for R3F context
   const baseModel = useGLTF('/models/puck-base.glb')
   const capModel = useGLTF('/models/puck-cap.glb')
   const speakerModel = useGLTF('/models/speaker.glb')

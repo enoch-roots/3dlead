@@ -2,7 +2,8 @@
 
 import { useRef, useEffect, useMemo, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Environment, Text, useGLTF, Html } from '@react-three/drei'
+import { Environment, useGLTF, Html } from '@react-three/drei'
+import * as THREE from 'three'
 import { Group, PointLight } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -81,7 +82,7 @@ export default function ScrollProgressProduct({
 
         // Material enhancement
         if (modelRef.current) {
-          modelRef.current.traverse((child: any) => {
+          modelRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               child.material.emissiveIntensity = 0.1 + progress * 0.7
               child.material.metalness = 0.3 + progress * 0.6

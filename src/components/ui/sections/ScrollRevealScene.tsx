@@ -11,7 +11,6 @@ export default function ScrollRevealScene() {
       
       <ScrollRevealProduct
         triggerId="#product-reveal"
-        productColor="#8B5CF6"
         exploded
       />
     </Canvas>

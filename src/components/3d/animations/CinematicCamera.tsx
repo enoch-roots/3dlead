@@ -4,7 +4,7 @@ import { useRef, useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
 import gsap from 'gsap'
-import { Camera, Vector3 } from 'three'
+import { PerspectiveCamera as ThreePerspectiveCamera, Vector3 } from 'three'
 
 interface CameraKeyframe {
   position: [number, number, number]
@@ -38,9 +38,9 @@ export default function CinematicCamera({
   autoPlay = true,
   loop = false,
 }: CinematicCameraProps) {
-  const cameraRef = useRef<Camera>(null)
+  const cameraRef = useRef<ThreePerspectiveCamera>(null)
   const lookAtTarget = useRef(new Vector3(0, 0, 0))
-  const { camera } = useThree()
+  useThree() // Hook required for R3F context
 
   useEffect(() => {
     if (!cameraRef.current || keyframes.length === 0 || !autoPlay) return

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { RigidBody, RigidBodyApi } from '@react-three/rapier'
+import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 
 interface PhysicsSphereProps {
   position?: [number, number, number]
@@ -20,7 +20,7 @@ export default function PhysicsSphere({
   color = '#ff00ff',
   mass = 1,
 }: PhysicsSphereProps) {
-  const rigidBodyRef = useRef<RigidBodyApi>(null)
+  const rigidBodyRef = useRef<RapierRigidBody>(null)
   const [hovered, setHovered] = useState(false)
 
   const handleClick = () => {
