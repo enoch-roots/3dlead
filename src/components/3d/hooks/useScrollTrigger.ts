@@ -1,5 +1,4 @@
 import { useRef, useEffect } from 'react'
-import { useFrame } from '@react-three/fiber'
 import { Group } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'

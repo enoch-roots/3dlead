@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
 import { Mesh } from 'three'
 
 interface ExampleBoxProps {
@@ -30,7 +31,7 @@ export default function ExampleBox({
 
       // Hover scale effect
       const targetScale = hovered ? 1.2 : clicked ? 0.9 : 1
-      meshRef.current.scale.lerp({ x: targetScale, y: targetScale, z: targetScale } as any, 0.1)
+      meshRef.current.scale.lerp({ x: targetScale, y: targetScale, z: targetScale } as THREE.Vector3, 0.1)
     }
   })
 

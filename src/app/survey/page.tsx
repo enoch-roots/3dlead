@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 // Survey steps configuration
@@ -103,9 +103,7 @@ type FormData = {
   [key: string]: string | string[];
 };
 
-export default function SurveyPage() {
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") || "";
+function SurveyContent({ email }: { email: string }) {
 
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<FormData>({
@@ -640,5 +638,23 @@ export default function SurveyPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function SurveyPageWrapper() {
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
+  return <SurveyContent email={email} />;
+}
+
+export default function SurveyPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-brand-950 flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <SurveyPageWrapper />
+    </Suspense>
   );
 }

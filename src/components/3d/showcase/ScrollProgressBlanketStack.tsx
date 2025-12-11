@@ -3,6 +3,7 @@
 import { useRef, useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
 import { Group, PointLight, Color } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -99,7 +100,7 @@ export default function ScrollProgressBlanketStack({
 
         // Liner - appears and stays at base
         if (linerRef.current) {
-          linerRef.current.traverse((child: any) => {
+          linerRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               child.material.transparent = true
               child.material.opacity = stage0
@@ -110,7 +111,7 @@ export default function ScrollProgressBlanketStack({
 
         // Comforter - descends from above during stage 1
         if (comforterRef.current) {
-          comforterRef.current.traverse((child: any) => {
+          comforterRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               child.material.transparent = true
               child.material.opacity = stage1
@@ -121,7 +122,7 @@ export default function ScrollProgressBlanketStack({
 
         // Cover - descends from above during stage 2
         if (coverRef.current) {
-          coverRef.current.traverse((child: any) => {
+          coverRef.current.traverse((child: THREE.Object3D & { isMesh?: boolean; material?: THREE.MeshStandardMaterial }) => {
             if (child.isMesh && child.material) {
               child.material.transparent = true
               child.material.opacity = stage2

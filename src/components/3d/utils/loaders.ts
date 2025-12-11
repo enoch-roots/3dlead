@@ -10,18 +10,11 @@ export function createLoadingManager(
 ) {
   const manager = new LoadingManager()
 
-  let itemsLoaded = 0
-  let itemsTotal = 0
-
-  manager.onStart = (url, loaded, total) => {
-    itemsLoaded = loaded
-    itemsTotal = total
+  manager.onStart = () => {
+    // Loading started
   }
 
-  manager.onProgress = (url, loaded, total) => {
-    itemsLoaded = loaded
-    itemsTotal = total
-
+  manager.onProgress = (_url, loaded, total) => {
     const progress = (loaded / total) * 100
     onProgress?.(progress)
   }

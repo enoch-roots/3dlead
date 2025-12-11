@@ -2,9 +2,19 @@
 
 import { EffectComposer, Bloom, DepthOfField, Vignette, ChromaticAberration, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
+import { useMemo } from 'react'
+import { Vector2 } from 'three'
 
 interface PostProcessingProps {
   preset?: 'default' | 'dramatic' | 'subtle' | 'cinematic' | 'dreamy'
+}
+
+interface PresetConfig {
+  bloom?: { intensity: number; luminanceThreshold: number; luminanceSmoothing: number }
+  vignette?: { offset: number; darkness: number }
+  noise?: { opacity: number }
+  chromaticAberration?: { offset: [number, number] }
+  depthOfField?: { focusDistance: number; focalLength: number; bokehScale: number }
 }
 
 /**
@@ -18,7 +28,7 @@ interface PostProcessingProps {
  * </Canvas>
  */
 export default function PostProcessing({ preset = 'default' }: PostProcessingProps) {
-  const presets = {
+  const presets: Record<string, PresetConfig> = {
     default: {
       bloom: { intensity: 0.5, luminanceThreshold: 0.9, luminanceSmoothing: 0.9 },
       vignette: { offset: 0.5, darkness: 0.5 },
@@ -50,51 +60,72 @@ export default function PostProcessing({ preset = 'default' }: PostProcessingPro
 
   const config = presets[preset]
 
-  return (
-    <EffectComposer>
-      {/* Bloom Effect */}
-      {config.bloom && (
-        <Bloom
-          intensity={config.bloom.intensity}
-          luminanceThreshold={config.bloom.luminanceThreshold}
-          luminanceSmoothing={config.bloom.luminanceSmoothing}
-          mipmapBlur
-        />
-      )}
+  // Build effects array to avoid null children issues with EffectComposer
+  const effects: JSX.Element[] = []
 
-      {/* Depth of Field */}
-      {config.depthOfField && (
-        <DepthOfField
-          focusDistance={config.depthOfField.focusDistance}
-          focalLength={config.depthOfField.focalLength}
-          bokehScale={config.depthOfField.bokehScale}
-        />
-      )}
+  if (config.bloom) {
+    effects.push(
+      <Bloom
+        key="bloom"
+        intensity={config.bloom.intensity}
+        luminanceThreshold={config.bloom.luminanceThreshold}
+        luminanceSmoothing={config.bloom.luminanceSmoothing}
+        mipmapBlur
+      />
+    )
+  }
 
-      {/* Vignette Effect */}
-      {config.vignette && (
-        <Vignette
-          offset={config.vignette.offset}
-          darkness={config.vignette.darkness}
-        />
-      )}
+  if (config.depthOfField) {
+    effects.push(
+      <DepthOfField
+        key="dof"
+        focusDistance={config.depthOfField.focusDistance}
+        focalLength={config.depthOfField.focalLength}
+        bokehScale={config.depthOfField.bokehScale}
+      />
+    )
+  }
 
-      {/* Chromatic Aberration */}
-      {config.chromaticAberration && (
-        <ChromaticAberration
-          blendFunction={BlendFunction.NORMAL}
-          offset={config.chromaticAberration.offset as [number, number]}
-        />
-      )}
+  if (config.vignette) {
+    effects.push(
+      <Vignette
+        key="vignette"
+        offset={config.vignette.offset}
+        darkness={config.vignette.darkness}
+      />
+    )
+  }
 
-      {/* Film Grain / Noise */}
-      {config.noise && (
-        <Noise
-          opacity={config.noise.opacity}
-          blendFunction={BlendFunction.OVERLAY}
-        />
-      )}
-    </EffectComposer>
-  )
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const chromaticOffset = useMemo(() => {
+    if (config.chromaticAberration) {
+      return new Vector2(config.chromaticAberration.offset[0], config.chromaticAberration.offset[1])
+    }
+    return undefined
+  }, [config.chromaticAberration])
+
+  if (config.chromaticAberration && chromaticOffset) {
+    effects.push(
+      <ChromaticAberration
+        key="ca"
+        blendFunction={BlendFunction.NORMAL}
+        offset={chromaticOffset}
+        radialModulation={false}
+        modulationOffset={0.15}
+      />
+    )
+  }
+
+  if (config.noise) {
+    effects.push(
+      <Noise
+        key="noise"
+        opacity={config.noise.opacity}
+        blendFunction={BlendFunction.OVERLAY}
+      />
+    )
+  }
+
+  return <EffectComposer>{effects}</EffectComposer>
 }
 

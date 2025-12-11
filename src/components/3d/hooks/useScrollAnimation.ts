@@ -81,7 +81,7 @@ export function useScrollOpacity(fadeInStart = 0, fadeInEnd = 0.2, fadeOutStart 
 
     ref.current.traverse((child) => {
       if ('material' in child && child.material) {
-        const material = child.material as any
+        const material = child.material as { transparent?: boolean; opacity?: number }
         if (material.transparent !== undefined) {
           material.transparent = true
           material.opacity = Math.max(0, Math.min(1, opacity))
