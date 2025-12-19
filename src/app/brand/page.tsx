@@ -118,10 +118,188 @@ export default function BrandShowcase() {
           <h3 className="text-fluid-xl font-semibold text-content-secondary mb-4">
             Text Gradients
           </h3>
-          <div className="space-y-4">
+          <div className="space-y-4 mb-12">
             <p className="text-fluid-3xl font-bold text-gradient-brand">Brand Gradient Text</p>
             <p className="text-fluid-3xl font-bold text-gradient-highlight">Highlight Gradient Text</p>
             <p className="text-fluid-3xl font-bold text-gradient-gold">Gold Gradient Text</p>
+          </div>
+
+          <h3 className="text-fluid-xl font-semibold text-content-secondary mb-4">
+            Headline Gradient Swatches
+          </h3>
+          <p className="text-content-tertiary text-sm mb-6">
+            Custom gradients used throughout headlines on the landing page
+          </p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Your Sleep, Elevated */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-brand-400 to-brand-300 mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent mb-2">
+                Your Sleep, Elevated
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-brand-400 to-brand-300
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #6363d8 → #8b7bb8
+              </code>
+            </div>
+
+            {/* Sound/Feel emphasis */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent mb-2">
+                sound you can feel
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-[#5ab88a] to-[#a8e6cf]
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #5ab88a → #a8e6cf
+              </code>
+            </div>
+
+            {/* Three Technologies / Better Sleep */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent mb-2">
+                Better Sleep
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-brand-400 via-brand-300 to-[#7dd3a8]
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #6363d8 → #8b7bb8 → #7dd3a8
+              </code>
+            </div>
+
+            {/* Optimized? */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-emerald-500 via-emerald-300 to-white mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-emerald-500 via-emerald-300 to-white bg-clip-text text-transparent mb-2">
+                Optimized?
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-emerald-500 via-emerald-300 to-white
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #10b981 → #6ee7b7 → #ffffff
+              </code>
+            </div>
+
+            {/* Maximal Recovery */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-[#7dd3a8] via-brand-300 to-brand-400 mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-[#7dd3a8] via-brand-300 to-brand-400 bg-clip-text text-transparent mb-2">
+                Maximal Recovery
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-[#7dd3a8] via-brand-300 to-brand-400
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #7dd3a8 → #8b7bb8 → #6363d8
+              </code>
+            </div>
+
+            {/* Price Gradient */}
+            <div className="card p-6">
+              <div className="h-16 rounded-lg bg-gradient-to-r from-[#7dd3a8] to-[#4ade80] mb-4" />
+              <p className="text-fluid-xl font-bold bg-gradient-to-r from-[#7dd3a8] to-[#4ade80] bg-clip-text text-transparent mb-2">
+                ONLY $699
+              </p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                from-[#7dd3a8] to-[#4ade80]
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #7dd3a8 → #4ade80
+              </code>
+            </div>
+          </div>
+
+          <h3 className="text-fluid-xl font-semibold text-content-secondary mt-12 mb-4">
+            Purple + Green Accent
+          </h3>
+          <p className="text-content-tertiary text-sm mb-6">
+            Primary purple with a splash of the primary green
+          </p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Purple to Green Corner Splash */}
+            <div className="card p-6">
+              <div 
+                className="aspect-square rounded-xl mb-4"
+                style={{
+                  background: `
+                    radial-gradient(circle at 85% 85%, #7dd3a8 0%, transparent 40%),
+                    linear-gradient(135deg, #532c97 0%, #6363d8 100%)
+                  `
+                }}
+              />
+              <p className="text-sm font-semibold text-content-primary mb-2">Corner Splash</p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                radial-gradient + linear-gradient
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #532c97 → #6363d8 + #7dd3a8
+              </code>
+            </div>
+
+            {/* Purple with Green Glow */}
+            <div className="card p-6">
+              <div 
+                className="aspect-square rounded-xl mb-4"
+                style={{
+                  background: `
+                    radial-gradient(ellipse at 70% 30%, rgba(125, 211, 168, 0.5) 0%, transparent 50%),
+                    linear-gradient(180deg, #532c97 0%, #290e56 100%)
+                  `
+                }}
+              />
+              <p className="text-sm font-semibold text-content-primary mb-2">Green Glow</p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                radial-gradient (glow) + linear
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #532c97 → #290e56 + #7dd3a8 glow
+              </code>
+            </div>
+
+            {/* Diagonal Split */}
+            <div className="card p-6">
+              <div 
+                className="aspect-square rounded-xl mb-4"
+                style={{
+                  background: `linear-gradient(135deg, #532c97 0%, #6363d8 60%, #7dd3a8 100%)`
+                }}
+              />
+              <p className="text-sm font-semibold text-content-primary mb-2">Diagonal Blend</p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                linear-gradient 135deg
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #532c97 → #6363d8 → #7dd3a8
+              </code>
+            </div>
+
+            {/* Mesh Style */}
+            <div className="card p-6">
+              <div 
+                className="aspect-square rounded-xl mb-4"
+                style={{
+                  background: `
+                    radial-gradient(at 20% 80%, rgba(125, 211, 168, 0.6) 0%, transparent 50%),
+                    radial-gradient(at 80% 20%, rgba(99, 99, 216, 0.6) 0%, transparent 50%),
+                    linear-gradient(135deg, #290e56 0%, #532c97 100%)
+                  `
+                }}
+              />
+              <p className="text-sm font-semibold text-content-primary mb-2">Mesh Blend</p>
+              <code className="text-[10px] text-content-muted font-mono block">
+                dual radial + linear base
+              </code>
+              <code className="text-[10px] text-content-muted font-mono block mt-1">
+                #290e56 → #532c97 + orbs
+              </code>
+            </div>
           </div>
         </div>
       </section>

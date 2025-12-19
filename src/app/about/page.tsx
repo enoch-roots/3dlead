@@ -1,0 +1,254 @@
+"use client";
+
+import FadeIn from "@/components/FadeIn";
+
+export default function AboutPage() {
+  return (
+    <div className="min-h-screen relative overflow-hidden bg-brand-950">
+      {/* Spacer for fixed nav */}
+      <div className="h-16" />
+
+      {/* Meet the Founders Section */}
+      <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+        {/* Background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-950 via-brand-900/20 to-brand-950 pointer-events-none" />
+
+        {/* Subtle pattern overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.02] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M0 20h40M20 0v40' stroke='%23ffffff' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        />
+
+        {/* Decorative glows */}
+        <div className="absolute top-1/4 left-0 w-64 h-64 bg-brand-400/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-6xl mx-auto relative z-10">
+          {/* Section Header */}
+          <FadeIn className="text-center mb-12 md:mb-16">
+            <p className="text-brand-400 text-xs uppercase tracking-[0.3em] font-medium mb-4">
+              The Visionaries
+            </p>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-5 leading-tight">
+              <span className="text-white">Meet the</span>
+              <br className="md:hidden" />
+              <span className="hidden md:inline"> </span>
+              <span className="bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent">
+                Founders
+              </span>
+            </h2>
+            <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
+              Built by sleep science researchers and wellness innovators on a
+              mission to revolutionize restorative rest.
+            </p>
+          </FadeIn>
+
+          {/* Founders Grid */}
+          <div className="space-y-16 md:space-y-24">
+            {/* Founder 1 */}
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+              {/* Image */}
+              <div
+                className="relative rounded-2xl overflow-hidden
+                  bg-gradient-to-br from-brand-800/60 to-brand-900/40
+                  border border-brand-400/20
+                  shadow-[0_8px_60px_rgba(0,0,0,0.4)]
+                  aspect-[4/5] md:aspect-[3/4]"
+              >
+                {/* Placeholder box */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-brand-400/10 flex items-center justify-center mb-4">
+                    <svg
+                      className="w-8 h-8 text-brand-400/40"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-brand-400/40 text-sm font-medium">
+                    Founder Image
+                  </p>
+                </div>
+                {/* Top glow */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/40 to-transparent" />
+              </div>
+
+              {/* Content */}
+              <div>
+                <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                  Hi, I&apos;m{" "}
+                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+                    [Founder Name]
+                  </span>
+                </h3>
+
+                <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
+                  We&apos;re passionate about helping you harness the power of
+                  cutting-edge sleep technology to transform your health. Our
+                  team is here to guide you every step of the way toward
+                  deeper, more restorative sleep.
+                </p>
+
+                {/* Credentials */}
+                <div className="space-y-4">
+                  {[
+                    "Pioneer in vibroacoustic sleep technology",
+                    "10+ years researching nervous system regulation",
+                    "Featured in leading wellness publications",
+                  ].map((credential, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
+                        <svg
+                          className="w-4 h-4 text-emerald-400"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <span className="text-brand-200 leading-relaxed">
+                        {credential}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Founder 2 - Reversed Layout */}
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+              {/* Content - Desktop Order First */}
+              <div className="md:order-1 order-2">
+                <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                  Hi, I&apos;m{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                    [Founder Name]
+                  </span>
+                </h3>
+
+                <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
+                  After years of witnessing the toll of sleep deprivation and
+                  chronic stress, we set out to create a science-backed
+                  solution that addresses the root causes — not just the
+                  symptoms. The Sound Blanket is our answer.
+                </p>
+
+                {/* Credentials */}
+                <div className="space-y-4">
+                  {[
+                    "Sleep neuroscience researcher and educator",
+                    "Developed EMF shielding protocols for wellness",
+                    "Advisor to leading health technology companies",
+                  ].map((credential, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
+                        <svg
+                          className="w-4 h-4 text-emerald-400"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <span className="text-brand-200 leading-relaxed">
+                        {credential}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Image - Desktop Order Second */}
+              <div
+                className="relative rounded-2xl overflow-hidden
+                  bg-gradient-to-br from-brand-800/60 to-brand-900/40
+                  border border-emerald-400/20
+                  shadow-[0_8px_60px_rgba(52,211,153,0.15)]
+                  aspect-[4/5] md:aspect-[3/4]
+                  md:order-2 order-1"
+              >
+                {/* Placeholder box */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
+                    <svg
+                      className="w-8 h-8 text-emerald-400/40"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-emerald-400/40 text-sm font-medium">
+                    Founder Image
+                  </p>
+                </div>
+                {/* Top glow */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Quote/Mission */}
+          <div className="mt-16 text-center">
+            <div
+              className="relative rounded-2xl overflow-hidden
+                bg-gradient-to-br from-brand-800/40 to-brand-900/20
+                border border-brand-400/20
+                shadow-[0_4px_40px_rgba(0,0,0,0.3)]
+                p-8 md:p-10
+                max-w-3xl mx-auto"
+            >
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
+
+              <svg
+                className="w-12 h-12 text-brand-400/20 mx-auto mb-4"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+              </svg>
+
+              <p className="text-xl md:text-2xl font-display text-white/90 italic mb-4 leading-relaxed">
+                Our mission is simple: give people the tools they need to
+                reclaim deep, restorative sleep — naturally and effectively.
+              </p>
+
+              <div className="flex items-center justify-center gap-3 text-brand-300/70">
+                <div className="h-px w-12 bg-brand-400/30" />
+                <span className="text-sm uppercase tracking-wider">
+                  The Sound Blanket Team
+                </span>
+                <div className="h-px w-12 bg-brand-400/30" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 border-t border-white/5">
+        <div className="max-w-6xl mx-auto text-center">
+          <p className="text-brand-400/50 text-sm">
+            © {new Date().getFullYear()} Sound Blanket. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+

@@ -10,10 +10,8 @@ export default function TopNav() {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/landing", label: "Landing" },
+    { href: "/about", label: "About" },
     { href: "/demo", label: "Demos" },
-    { href: "/demo/video-bg", label: "Video BG" },
-    { href: "/demo/video-native", label: "Video Native" },
     { href: "/brand", label: "Brand" },
     { href: "/survey", label: "Survey" },
   ];
@@ -30,24 +28,14 @@ export default function TopNav() {
           bg-brand-950/80 backdrop-blur-lg
           border-b border-white/5"
       >
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-2.5 flex items-center justify-between">
           {/* Logo */}
-          <a
-            href="/landing"
-            className="flex items-center gap-3 hover:opacity-80 transition-opacity"
-          >
-            <div
-              className="w-9 h-9 rounded-lg 
-                bg-gradient-to-br from-brand-500 to-brand-600
-                flex items-center justify-center"
-            >
-              <span className="text-white font-display font-bold text-base">
-                SB
-              </span>
-            </div>
-            <span className="text-white font-display font-semibold text-lg hidden sm:block">
-              Sound Blanket
-            </span>
+          <a href="/" className="hover:opacity-80 transition-opacity">
+            <img
+              src="/images/word-logo.png"
+              alt="Sound Blanket"
+              className="h-10 w-auto"
+            />
           </a>
 
           {/* Nav Links - Hidden on mobile */}
@@ -122,11 +110,16 @@ export default function TopNav() {
                 />
               </svg>
             </button>
-            <EmailCapture onSuccess={() => setShowModal(false)} />
+            <EmailCapture
+              compact={true}
+              showMicrocopy={true}
+              large={true}
+              solid={true}
+              onSuccess={() => setShowModal(false)}
+            />
           </div>
         </div>
       )}
     </>
   );
 }
-

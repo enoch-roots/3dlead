@@ -25,8 +25,8 @@ interface HotspotData {
 const hotspots: HotspotData[] = [
   {
     id: "A",
-    x: 25,
-    y: 20,
+    x: 34.5, // H7
+    y: 36.75,
     label: "A",
     title: "Duvet Cover",
     description:
@@ -41,8 +41,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "B",
-    x: 70,
-    y: 35,
+    x: 47.5, // M10
+    y: 62.5,
     label: "B",
     title: "Haptic Resonator Array",
     description:
@@ -54,8 +54,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "C",
-    x: 40,
-    y: 60,
+    x: 65, // intersection L13/L14/M13/M14
+    y: 58,
     label: "C",
     title: "EMF Shielding Liner",
     description:
@@ -70,8 +70,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "D",
-    x: 75,
-    y: 75,
+    x: 77.5, // F17
+    y: 27.5,
     label: "D",
     title: "Grounding Connection",
     description:
@@ -83,8 +83,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "E",
-    x: 25,
-    y: 90,
+    x: 75, // intersection I15/I16/J15/J16
+    y: 45,
     label: "E",
     title: "Comforter",
     description:
@@ -140,34 +140,12 @@ export default function ProductInspector() {
         {/* Glow effect */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)]" />
 
-        {/* Placeholder 3D model area */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-8">
-          <div
-            className="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-600/30 to-brand-400/20 
-            flex items-center justify-center mb-4 border border-brand-400/30
-            shadow-[0_0_40px_rgba(99,99,216,0.3)]"
-          >
-            <svg
-              className="w-10 h-10 text-brand-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"
-              />
-            </svg>
-          </div>
-          <p className="text-brand-400/70 text-sm text-center font-medium">
-            3D Product Model
-          </p>
-          <p className="text-brand-400/50 text-xs text-center mt-1">
-            Click hotspots to explore
-          </p>
-        </div>
+        {/* Product X-ray image */}
+        <img
+          src="/images/x-ray-room.png"
+          alt="Sound Blanket X-ray view"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
 
         {/* Hotspot dots */}
         {hotspots.map((hotspot) => (

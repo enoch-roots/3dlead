@@ -21,9 +21,8 @@ export default function EmailCapturePage() {
         <div className="w-full max-w-lg">
           {/* Main capture form */}
           <EmailCapture
-            headline="Sleep Better Every Night"
-            subheadline="Be first to experience the future of restorative sleep"
-            buttonText="Get Early Access"
+            compact={true}
+            showMicrocopy={true}
             redirectToSurvey={true}
           />
 
@@ -82,10 +81,10 @@ export default function EmailCapturePage() {
               </button>
 
               <EmailCapture
-                headline="Don't Miss Out"
-                subheadline="Join thousands waiting for launch"
-                buttonText="Reserve My Spot"
-                badgeText="Spots Filling Fast"
+                compact={true}
+                showMicrocopy={true}
+                large={true}
+                solid={true}
                 onSuccess={() => {
                   // Modal will close when redirecting to survey
                 }}

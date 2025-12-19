@@ -14,8 +14,6 @@ interface EmailCaptureProps {
   onError?: (error: string) => void;
   /** Custom headline */
   headline?: string;
-  /** Custom subheadline */
-  subheadline?: string;
   /** Custom button text */
   buttonText?: string;
   /** Badge text (set to empty string to hide) */
@@ -28,6 +26,10 @@ interface EmailCaptureProps {
   tagline?: string;
   /** Show microcopy below button */
   showMicrocopy?: boolean;
+  /** Large mode - bigger headline text for fullscreen modals */
+  large?: boolean;
+  /** Solid background (no transparency) for modal use */
+  solid?: boolean;
 }
 
 export default function EmailCapture({
@@ -36,14 +38,16 @@ export default function EmailCapture({
   onSuccess,
   onError,
   headline = "Sleep Better Every Night",
-  subheadline = "Join thousands discovering the future of restorative sleep",
-  buttonText = "Get Early Access",
+  buttonText = "Join Us →",
   badgeText = "Limited Early Access",
   compact = false,
   minimal = false,
   tagline,
   showMicrocopy = false,
+  large = false,
+  solid = false,
 }: EmailCaptureProps) {
+  const subheadline = "Join the waitlist for exclusive launch pricing.";
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -91,7 +95,8 @@ export default function EmailCapture({
           router.push(`/survey?email=${encodeURIComponent(email)}`);
         }
       } else {
-        const errorMsg = data.message || "Something went wrong. Please try again.";
+        const errorMsg =
+          data.message || "Something went wrong. Please try again.";
         setError(errorMsg);
         onError?.(errorMsg);
       }
@@ -138,16 +143,10 @@ export default function EmailCapture({
       {/* Header - hidden in minimal mode */}
       {!compact && !minimal && (
         <div className="text-center mb-6">
-          {badgeText && (
-            <div className="mb-4">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-brand-600/30 to-brand-400/20 border border-brand-400/40 text-brand-300 shadow-[0_0_20px_rgba(99,99,216,0.2)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
-                {badgeText}
-              </span>
-            </div>
-          )}
           <h2 className="text-fluid-3xl font-display font-bold mb-2">
-            <span className="text-white">{headline.split(" ").slice(0, -1).join(" ")}</span>{" "}
+            <span className="text-white">
+              {headline.split(" ").slice(0, -1).join(" ")}
+            </span>{" "}
             <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">
               {headline.split(" ").slice(-1)}
             </span>
@@ -164,12 +163,20 @@ export default function EmailCapture({
       {/* Compact header */}
       {compact && (
         <div className="mb-4 text-center">
-          <h3 className="text-lg font-display font-bold mb-1">
+          <h3
+            className={`font-display font-bold mb-1 ${
+              large ? "text-xl md:text-2xl" : "text-lg"
+            }`}
+          >
             <span className="text-white">Sleep Better </span>
-            <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">Every Night</span>
+            <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+              Every Night
+            </span>
           </h3>
           {tagline && (
-            <p className="text-sm text-white/70 font-medium tracking-wide">{tagline}</p>
+            <p className="text-sm text-white/70 font-medium tracking-wide">
+              {tagline}
+            </p>
           )}
         </div>
       )}
@@ -178,12 +185,12 @@ export default function EmailCapture({
       <form onSubmit={handleSubmit}>
         <div
           className={`relative ${
-            minimal 
-              ? "" 
-              : "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800/70 to-brand-900/50 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm"
-          } ${
-            compact ? "p-4" : minimal ? "" : "p-6"
-          }`}
+            minimal
+              ? ""
+              : solid
+                ? "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800 to-brand-900 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]"
+                : "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800/70 to-brand-900/50 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm"
+          } ${compact ? "p-4" : minimal ? "" : "p-6"}`}
         >
           {!minimal && (
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(125,211,168,0.5)] to-transparent" />
@@ -250,61 +257,33 @@ export default function EmailCapture({
                   Joining...
                 </span>
               ) : (
-                <span className="relative z-10 font-extrabold">{buttonText}</span>
+                <span className="relative z-10 font-extrabold">
+                  {buttonText}
+                </span>
               )}
             </button>
 
-            {/* Below button: availability + microcopy */}
-            {compact && (
-              <div className="pt-3 space-y-2">
-                {/* Availability badges */}
-                <p className="text-center text-xs">
-                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent font-medium">
-                    Limited availability
-                  </span>
-                  <span className="text-white/30 mx-2">•</span>
-                  <span className="bg-gradient-to-r from-[#5ab88a] to-[#7dd3a8] bg-clip-text text-transparent font-medium">
-                    Launching soon
-                  </span>
+            <div className="pt-3 space-y-2">
+              {/* Availability badges */}
+              <p className="text-center text-xs">
+                <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent font-medium">
+                  Limited availability
+                </span>
+                <span className="text-white/30 mx-2">•</span>
+                <span className="bg-gradient-to-r from-[#5ab88a] to-[#7dd3a8] bg-clip-text text-transparent font-medium">
+                  Launching soon
+                </span>
+              </p>
+              {/* Microcopy */}
+              {showMicrocopy && (
+                <p className="text-center text-[11px] text-white/40">
+                  No spam. Unsubscribe anytime.
                 </p>
-                {/* Microcopy */}
-                {showMicrocopy && (
-                  <p className="text-center text-[11px] text-white/40">
-                    No spam. Unsubscribe anytime.
-                  </p>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </form>
-
-      {/* Trust indicators */}
-      {!compact && (
-        <div className="mt-4 flex items-center justify-center gap-4 text-xs text-brand-400/60">
-          <span className="flex items-center gap-1">
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-            Secure
-          </span>
-          <span>•</span>
-          <span>No spam, ever</span>
-          <span>•</span>
-          <span>Unsubscribe anytime</span>
-        </div>
-      )}
     </div>
   );
 }
-
