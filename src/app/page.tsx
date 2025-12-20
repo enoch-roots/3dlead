@@ -38,7 +38,7 @@ export default function HomePage() {
 
         {/* Desktop video (16:9) - hidden on mobile */}
         <iframe
-          src="https://player.vimeo.com/video/1145508475?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          src="https://player.vimeo.com/video/1145508475?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&quality=540p&playsinline=1"
           className="hidden md:block"
           style={{
             position: "absolute",
@@ -50,19 +50,22 @@ export default function HomePage() {
             border: "none",
             pointerEvents: "none",
           }}
-          allow="autoplay; fullscreen"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
           title="Sound Blanket Hero Video"
         />
 
         {/* Mobile video (9:16) - hidden on desktop */}
         <iframe
-          src="https://player.vimeo.com/video/1145509274?background=1&autoplay=1&muted=1&loop=1&quality=1080p&dnt=1"
+          src="https://player.vimeo.com/video/1145509274?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&quality=360p&playsinline=1"
           className="block md:hidden absolute top-1/2 left-1/2 w-[56.25dvh] min-w-[100vw] h-[177.78vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
           style={{
             border: "none",
             pointerEvents: "none",
           }}
-          allow="autoplay; fullscreen"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
           title="Sound Blanket Hero Video Mobile"
         />
       </div>
@@ -2407,12 +2410,11 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* TODO: RE-ADD "WHY IT WORKS" SECTION
         {/* Why It Works Section */}
-        <section className="py-16 md:py-24 px-4 relative overflow-hidden">
-          {/* Background */}
+        {/* <section className="py-16 md:py-24 px-4 relative overflow-hidden">
           <div className="absolute inset-0 bg-brand-950 pointer-events-none" />
 
-          {/* Decorative line with icon */}
           <div className="absolute top-0 left-0 right-0">
             <div className="h-px bg-gradient-to-r from-transparent via-brand-400/40 to-transparent" />
             <div
@@ -2431,13 +2433,12 @@ export default function HomePage() {
           </div>
 
           <div className="max-w-6xl mx-auto relative z-10 pt-8">
-            {/* Header */}
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
                 <span className="text-white">Why the Sound Blanket Works</span>
                 <br />
                 <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                  When Other Tools Don&apos;t
+                  When Other Tools Don't
                 </span>
               </h2>
               <p className="text-brand-300/70 text-base md:text-lg italic">
@@ -2446,7 +2447,6 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* 4 Feature Cards Grid */}
             <div className="grid md:grid-cols-2 gap-6">
               {[
                 {
@@ -2488,20 +2488,17 @@ export default function HomePage() {
                     transition-all duration-300
                     p-6 md:p-8"
                 >
-                  {/* Top accent line */}
                   <div
                     className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-transparent 
                     group-hover:via-brand-400/60 transition-all"
                   />
 
-                  {/* Corner glow on hover */}
                   <div
                     className="absolute -top-20 -right-20 w-40 h-40 bg-brand-400/0 rounded-full blur-3xl 
                     group-hover:bg-brand-400/10 transition-all duration-500"
                   />
 
                   <div className="flex gap-4 md:gap-6">
-                    {/* Large Number */}
                     <div className="flex-shrink-0">
                       <span
                         className="text-6xl md:text-7xl font-display font-bold 
@@ -2512,7 +2509,6 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    {/* Content */}
                     <div className="pt-2">
                       <h3
                         className={`text-xl md:text-2xl font-display font-bold text-white mb-3 ${
@@ -2534,7 +2530,7 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* TODO: ADD VIDEOS
         {/* Educational Videos Section */}
@@ -2858,10 +2854,11 @@ export default function HomePage() {
           {/* Video Player - Mobile version */}
           <div className="block md:hidden w-full h-full">
             <iframe
-              src="https://player.vimeo.com/video/1145509274?autoplay=1&loop=1&quality=1080p&dnt=1"
+              src="https://player.vimeo.com/video/1145509274?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&loop=1&playsinline=1"
               className="w-full h-full"
               style={{ border: "none" }}
-              allow="autoplay; fullscreen"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               title="Sound Blanket Full Video Mobile"
             />
           </div>
