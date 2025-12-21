@@ -34,7 +34,7 @@ export default function HomePage() {
         }}
       >
         {/* Video overlay gradient for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-950/70 via-brand-950/50 to-brand-950 z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-950/60 via-brand-950/40 to-brand-950/95 z-10 pointer-events-none" />
 
         {/* Desktop video (16:9) - hidden on mobile */}
         <iframe
@@ -57,14 +57,13 @@ export default function HomePage() {
 
         {/* Mobile video (9:16) - hidden on desktop */}
         <iframe
-          src="https://player.vimeo.com/video/1145509274?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&quality=360p&playsinline=1"
+          src="https://player.vimeo.com/video/1145509274?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&quality=360p&playsinline=1&controls=1&transparent=0"
           className="block md:hidden absolute top-1/2 left-1/2 w-[56.25dvh] min-w-[100vw] h-[177.78vw] min-h-[100dvh] -translate-x-1/2 -translate-y-1/2"
           style={{
             border: "none",
             pointerEvents: "none",
           }}
-          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
+          allow="autoplay *; fullscreen *; picture-in-picture *; encrypted-media *;"
           allowFullScreen
           title="Sound Blanket Hero Video Mobile"
         />
@@ -72,14 +71,14 @@ export default function HomePage() {
 
       {/* === BACKGROUND LAYERS === */}
       <div
-        className="fixed inset-0 bg-gradient-to-b from-brand-900/30 via-brand-950/60 to-brand-950 pointer-events-none"
+        className="fixed inset-0 bg-gradient-to-b from-transparent via-brand-950/40 to-brand-950 pointer-events-none"
         style={{ zIndex: 1 }}
       />
 
       {/* Radial glow from top */}
       <div
         className="fixed top-0 left-1/2 -translate-x-1/2 w-[1400px] h-[800px] 
-        bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.15)_0%,rgba(83,44,151,0.08)_40%,transparent_70%)] 
+        bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.2)_0%,rgba(99,99,216,0.12)_40%,transparent_70%)] 
         pointer-events-none"
         style={{ zIndex: 2 }}
       />
@@ -143,44 +142,39 @@ export default function HomePage() {
             <div className="text-center max-w-4xl mx-auto">
               <h1 className="text-5xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
                 <span
-                  className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent animate-text-glow"
+                  className="bg-gradient-to-r from-[#8b5cf6] via-[#a78bfa] to-[#c4b5fd] bg-clip-text text-transparent animate-text-glow"
                   style={{
-                    filter: "drop-shadow(0 0 0px rgba(99, 99, 216, 0))",
+                    filter: "drop-shadow(0 0 30px rgba(139, 92, 246, 0.4))",
                   }}
                 >
                   Sound Blanket™
                 </span>
               </h1>
               <FadeIn delay={250}>
-                <h2 className="text-xl md:text-2xl lg:text-3xl font-display font-medium text-white/90 mt-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                  A soothing blanket with{" "}
-                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
-                    sound
-                  </em>{" "}
-                  you can{" "}
-                  <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(125,211,168,0.5)]">
-                    feel
+                <h2 className="text-xl md:text-2xl lg:text-3xl font-display font-medium text-white mt-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                  Sound You Can{" "}
+                  <em
+                    className="not-italic bg-gradient-to-r from-[#34d399] via-[#6ee7b7] to-[#a7f3d0] bg-clip-text text-transparent"
+                    style={{
+                      filter: "drop-shadow(0 0 20px rgba(52, 211, 153, 0.5))",
+                    }}
+                  >
+                    Feel
                   </em>
                 </h2>
               </FadeIn>
               {/* Description */}
               <FadeIn delay={400}>
                 <p className="text-center text-white/80 text-base md:text-base lg:text-lg mx-auto mt-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-                  Quiet the mind, ground the body, and{" "}
-                  <em className="italic">fall asleep faster</em>.
+                  Vibroacoustic sleep technology designed to quiet the mind,
+                  ground the body, and support deeper rest.
                 </p>
               </FadeIn>
             </div>
 
             {/* Bottom: CTA at fold */}
             <div id="hero-capture" className="w-full max-w-md mx-auto mb-6">
-              <EmailCapture
-                headline="Sleep Better Every Night"
-                tagline="No headphones. No subscriptions. Just unwind."
-                buttonText="Join Us →"
-                compact={true}
-                showMicrocopy={true}
-              />
+              <EmailCapture />
 
               {/* Scroll indicator */}
               <button
@@ -239,7 +233,7 @@ export default function HomePage() {
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
                     Three Technologies,
                   </span>{" "}
-                  <span className="text-white">One System</span>
+                  <span className="text-white">One Sleep System</span>
                 </h3>
                 <p className="text-brand-300/70 text-sm md:text-base max-w-2xl mx-auto">
                   Each component works in harmony to create the ultimate sleep
@@ -301,7 +295,7 @@ export default function HomePage() {
                     </h4>
                     <p className="text-brand-300/70 text-xs md:text-sm leading-relaxed">
                       Reconnect with Earth&apos;s natural field to restore
-                      electrical balance, reducing inflammation.
+                      electrical balance, supporting natural equilibrium.
                     </p>
                   </div>
                 </FadeIn>
@@ -382,9 +376,9 @@ export default function HomePage() {
                   </span>
                 </h2>
                 <p className="text-brand-300/80 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
-                  Chronic stress, EMF exposure, and persistent overstimulation
-                  disrupt sleep — preventing recovery, repair, and cognitive
-                  renewal.
+                  Chronic stress, environmental noise, and constant stimulation
+                  can quietly disrupt sleep while limiting recovery, repair, and
+                  mental clarity.
                 </p>
               </FadeIn>
 
@@ -397,7 +391,10 @@ export default function HomePage() {
                       text: "Disrupted Circadian Rhythm",
                       delay: "0.05s",
                     },
-                    { text: "Chronically Elevated Cortisol", delay: "0.1s" },
+                    {
+                      text: "Nervous System Stuck in High Alert",
+                      delay: "0.1s",
+                    },
                     {
                       text: "Unseen EMF Exposure",
                       delay: "0.15s",
@@ -504,33 +501,37 @@ export default function HomePage() {
               {/* Left: Text Content */}
               <FadeIn direction="right">
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-6 leading-tight">
-                  <span className="text-white">The Ultimate Solution for </span>
+                  <span className="text-white">A System Designed for </span>
                   <span className="bg-gradient-to-r from-brand-400 via-brand-300 to-[#7dd3a8] bg-clip-text text-transparent">
                     Better Sleep
                   </span>
                 </h2>
 
                 <p className="text-brand-300/90 text-base md:text-lg leading-relaxed mb-8">
-                  Searching for something that actually calms your body — not
-                  just your thoughts? The Sound Blanket creates a fully grounded
-                  sleep sanctuary designed to{" "}
+                  Searching for something that engages the body as deeply as the
+                  mind? Sound Blanket creates a grounded sleep environment
+                  designed to{" "}
                   <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
-                    soothe
+                    calm
                   </em>{" "}
-                  anxiety,{" "}
+                  sensory overload,{" "}
                   <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
-                    relax
+                    ease
                   </em>{" "}
-                  your nervous system, and help you{" "}
+                  physical tension, and{" "}
                   <em className="not-italic bg-gradient-to-r from-[#5ab88a] to-[#a8e6cf] bg-clip-text text-transparent">
-                    fall asleep faster
+                    support{" "}
                   </em>
-                  .
+                  a smoother transition into rest.
                 </p>
 
                 {/* CTA Button - Opens Modal */}
                 <button
-                  onClick={() => setShowModal(true)}
+                  onClick={() =>
+                    document
+                      .getElementById("how-it-works")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
                   className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base
                       bg-gradient-to-r from-brand-600 to-brand-400 text-white
                       shadow-[0_4px_30px_rgba(99,99,216,0.4)]
@@ -543,9 +544,7 @@ export default function HomePage() {
                     className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                       -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                   />
-                  <span className="relative z-10">
-                    Sleep Better Every Night
-                  </span>
+                  <span className="relative z-10">See How It Works</span>
                   <svg
                     className="w-5 h-5 relative z-10"
                     fill="none"
@@ -556,7 +555,7 @@ export default function HomePage() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth={2}
-                      d="M13 7l5 5m0 0l-5 5m5-5H6"
+                      d="M19 14l-7 7m0 0l-7-7m7 7V3"
                     />
                   </svg>
                 </button>
@@ -611,7 +610,10 @@ export default function HomePage() {
         </section>
 
         {/* Engineered Section */}
-        <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+        <section
+          id="how-it-works"
+          className="py-16 md:py-24 px-4 relative overflow-hidden"
+        >
           {/* Background effects */}
           <div className="absolute inset-0 bg-gradient-to-b from-brand-950 via-brand-900/50 to-brand-950 pointer-events-none" />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.15)_0%,transparent_60%)] pointer-events-none" />
@@ -623,13 +625,13 @@ export default function HomePage() {
                 <span className="text-white">Engineered for </span>
                 <br className="md:hidden" />
                 <span className="bg-gradient-to-r from-[#7dd3a8] via-brand-300 to-brand-400 bg-clip-text text-transparent">
-                  Maximal Recovery
+                  Deep Recovery
                 </span>
               </h2>
               <p className="text-brand-300/70 text-base md:text-lg italic">
-                Every layer serves a purpose: to guide brain rhythms, reduce
-                electromagnetic exposure, and restore your natural connection to
-                Earth.
+                Every layer serves a purpose: supporting natural rhythms,
+                reducing environmental interference, and reconnecting you to a
+                grounded sleep environment.
               </p>
             </FadeIn>
 
@@ -663,8 +665,8 @@ export default function HomePage() {
                   <ul className="space-y-3">
                     {[
                       "18 precision haptic resonators delivering full spectrum frequencies",
-                      "EMF-shielding liner reduces environmental interference",
-                      "Custom woven cover grounds the body for improved electrical balance",
+                      "EMF-shielding liner designed to reduce environmental interference",
+                      "Custom woven cover designed to support grounding during rest",
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-3">
                         <div
@@ -710,7 +712,7 @@ export default function HomePage() {
                   <ul className="space-y-3">
                     {[
                       "100% organic cotton comforter for breathability",
-                      "100% pure silver faraday fabric for full body shielding",
+                      "100% pure silver Faraday fabric for comprehensive shielding",
                       "Premium organic bamboo cover with custom silver threading",
                       "Durable and ethically sourced construction",
                     ].map((item, i) => (
@@ -768,7 +770,7 @@ export default function HomePage() {
                     ONLY $699
                   </p>
                   <p className="text-brand-400/60 text-lg line-through">
-                    Original Price: $1,299
+                    Future Retail Price: $1,199
                   </p>
                 </div>
 
@@ -786,9 +788,7 @@ export default function HomePage() {
                     className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                     -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                   />
-                  <span className="relative z-10">
-                    Sleep Better Every Night
-                  </span>
+                  <span className="relative z-10">Get Founder Pricing</span>
                   <svg
                     className="w-5 h-5 relative z-10"
                     fill="none"
@@ -835,11 +835,11 @@ export default function HomePage() {
                 </span>
               </h2>
               <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
-                Most wellness products only solve one piece of the puzzle.
+                Most wellness products focus on a single approach.
                 <br className="hidden md:block" />
                 <span className="text-white/90 font-medium">
                   {" "}
-                  The Sound Blanket integrates them all.
+                  The Sound Blanket integrates them all into one system.{" "}
                 </span>
               </p>
             </FadeIn>
@@ -996,8 +996,8 @@ export default function HomePage() {
                       </span>
                     </h3>
                     <p className="text-brand-200/70 text-sm max-w-md">
-                      The first wellness technology to integrate these six core
-                      physiological regulators into a single, elegant system.
+                      The first wellness technology to integrate six core
+                      regulatory inputs into a single, elegant system.
                     </p>
                   </div>
 
@@ -1041,7 +1041,7 @@ export default function HomePage() {
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                 />
-                <span className="relative z-10">Experience the Difference</span>
+                <span className="relative z-10">Join the Waitlist</span>
                 <svg
                   className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform"
                   fill="none"
@@ -1101,15 +1101,15 @@ export default function HomePage() {
                 {/* Table */}
                 <table className="w-full table-fixed">
                   <colgroup>
-                    <col className="w-[15%]" />
-                    <col className="w-[8%]" />
-                    <col className="w-[13%]" />
-                    <col className="w-[8%]" />
-                    <col className="w-[8%]" />
-                    <col className="w-[8%]" />
-                    <col className="w-[8%]" />
+                    <col className="w-[16%]" />
+                    <col className="w-[10.5%]" />
                     <col className="w-[12%]" />
-                    <col className="w-[20%]" />
+                    <col className="w-[9%]" />
+                    <col className="w-[9%]" />
+                    <col className="w-[9%]" />
+                    <col className="w-[9%]" />
+                    <col className="w-[12%]" />
+                    <col className="w-[12%]" />
                   </colgroup>
                   <thead>
                     <tr className="border-b border-white/10">
@@ -1132,7 +1132,7 @@ export default function HomePage() {
                         EMF
                       </th>
                       <th className="text-center p-3 text-brand-200 font-semibold text-[10px] uppercase tracking-wider">
-                        No Sub
+                        No Subscription
                       </th>
                       <th className="text-center p-3 text-brand-200 font-semibold text-[10px] uppercase tracking-wider">
                         Materials
@@ -1163,7 +1163,7 @@ export default function HomePage() {
                             $699
                           </span>
                           <span className="text-[9px] text-emerald-400/80 font-medium">
-                            (early bird)
+                            (Early Bird)
                           </span>
                         </div>
                       </td>
@@ -1266,7 +1266,7 @@ export default function HomePage() {
                       <td className="p-3 text-center">
                         <div className="flex flex-col items-center">
                           <span className="text-brand-400/70 text-[10px] leading-tight">
-                            Low Freq Only
+                            Low Frequency Only
                           </span>
                           <span className="text-brand-400/50 text-[9px]">
                             (Headphones)
@@ -1347,7 +1347,7 @@ export default function HomePage() {
                             Synthetic
                           </span>
                           <span className="text-brand-400/50 text-[9px]">
-                            foam-based
+                            Foam-Based
                           </span>
                         </div>
                       </td>
@@ -1447,7 +1447,7 @@ export default function HomePage() {
                       </td>
                       <td className="p-3 text-center">
                         <span className="text-brand-400/70 text-[10px]">
-                          Synthetic
+                          Synthetic Based
                         </span>
                       </td>
                       <td className="p-3 text-right">
@@ -1531,10 +1531,10 @@ export default function HomePage() {
                       <td className="p-3 text-center">
                         <div className="flex flex-col items-center">
                           <span className="text-brand-400/70 text-[10px]">
-                            Silver-lined
+                            Silver Based
                           </span>
                           <span className="text-brand-400/50 text-[9px]">
-                            fabric
+                            Fabric
                           </span>
                         </div>
                       </td>
@@ -1628,7 +1628,7 @@ export default function HomePage() {
                             Polyester
                           </span>
                           <span className="text-brand-400/50 text-[9px]">
-                            glass beads
+                            Synthetic Beads
                           </span>
                         </div>
                       </td>
@@ -1643,7 +1643,7 @@ export default function HomePage() {
                     <tr className="hover:bg-white/[0.02] transition-colors">
                       <td className="p-3">
                         <span className="text-brand-200 font-medium text-sm">
-                          Grounding Sheets & Mats
+                          Grounding Fabrics
                         </span>
                       </td>
                       <td className="p-3 text-center whitespace-nowrap">
@@ -1713,10 +1713,10 @@ export default function HomePage() {
                       <td className="p-3 text-center">
                         <div className="flex flex-col items-center">
                           <span className="text-brand-400/70 text-[10px]">
-                            Natural fibers
+                            Natural Fibers
                           </span>
                           <span className="text-brand-400/50 text-[9px]">
-                            + conductive
+                            + Conductive
                           </span>
                         </div>
                       </td>
@@ -1760,7 +1760,7 @@ export default function HomePage() {
                         $699
                       </span>
                       <span className="text-[10px] text-emerald-400/80 font-medium">
-                        (early bird)
+                        (Early Bird)
                       </span>
                     </div>
                   </div>
@@ -1773,7 +1773,7 @@ export default function HomePage() {
                       Frequency
                     </span>
                     <span className="text-xs text-emerald-300 font-medium">
-                      Full Spectrum (No Headphones)
+                      Full Spectrum (No Headphones Needed)
                     </span>
                   </div>
                 </div>
@@ -1832,7 +1832,7 @@ export default function HomePage() {
                       </svg>
                     </div>
                     <span className="text-[10px] text-emerald-300 font-medium">
-                      No Sub
+                      No Subscription
                     </span>
                   </div>
                 </div>
@@ -1863,8 +1863,8 @@ export default function HomePage() {
                   name: "Vibroacoustic Furniture",
                   price: "$1.5k–$10k+",
                   focus: "Vibration Only",
-                  materials: "Foam-based",
-                  frequencyResponse: "Low Freq Only (Headphones)",
+                  materials: "Foam-Based",
+                  frequencyResponse: "Low Frequency Only (Headphones)",
                   vibrationPartial: true,
                   noSubNo: true,
                 },
@@ -2061,7 +2061,9 @@ export default function HomePage() {
                           </svg>
                         </div>
                       )}
-                      <span className="text-xs text-brand-400/60">No Sub</span>
+                      <span className="text-xs text-brand-400/60">
+                        No Subscription
+                      </span>
                     </div>
                   </div>
 
@@ -2078,10 +2080,7 @@ export default function HomePage() {
             {/* Bottom CTA */}
             <FadeIn delay={300} className="text-center mt-10">
               <p className="text-brand-300/70 text-sm mb-4">
-                The only sleep system that addresses your{" "}
-                <span className="text-emerald-400 font-medium">
-                  entire nervous system
-                </span>
+                Choose a sleep system designed to support the whole body.
               </p>
               <button
                 onClick={() => setShowModal(true)}
@@ -2097,7 +2096,7 @@ export default function HomePage() {
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                 />
-                <span className="relative z-10">Get the Complete Solution</span>
+                <span className="relative z-10">Get Priority Access</span>
                 <svg
                   className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform"
                   fill="none"
@@ -2138,7 +2137,8 @@ export default function HomePage() {
               </h2>
               <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
                 Whether you&apos;re seeking better sleep, recovery, or holistic
-                wellness — the Sound Blanket adapts to your unique needs.
+                wellness, the Sound Blanket fits into any sleep or wellness
+                routine.
               </p>
             </div>
 
@@ -2187,8 +2187,9 @@ export default function HomePage() {
                   Restless Sleepers
                 </h3>
                 <p className="text-brand-300/70 leading-relaxed text-sm">
-                  Calm racing thoughts and ease tension with gentle vibrations
-                  and grounding that prepare your body for deep rest.
+                  Designed to help calm racing thoughts and ease tension with
+                  gentle vibrations, while grounding your body to facilitate
+                  deeper rest.
                 </p>
               </div>
 
@@ -2213,16 +2214,33 @@ export default function HomePage() {
                 >
                   <svg
                     className="w-8 h-8 text-brand-400 group-hover:text-emerald-400 transition-colors"
-                    fill="none"
-                    stroke="currentColor"
                     viewBox="0 0 24 24"
-                    strokeWidth={1.5}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z"
+                    {/* Yin Yang symbol */}
+                    {/* Outer circle */}
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
                     />
+                    {/* Dark half (left) */}
+                    <path
+                      d="M12 2a10 10 0 0 0 0 20 5 5 0 0 0 0-10 5 5 0 0 1 0-10z"
+                      fill="currentColor"
+                    />
+                    {/* Light dot in dark half */}
+                    <circle
+                      cx="12"
+                      cy="7"
+                      r="1.5"
+                      fill="currentColor"
+                      className="text-brand-900"
+                    />
+                    {/* Dark dot in light half */}
+                    <circle cx="12" cy="17" r="1.5" fill="currentColor" />
                   </svg>
                 </div>
 
@@ -2273,8 +2291,8 @@ export default function HomePage() {
                   Wellness Enthusiasts
                 </h3>
                 <p className="text-brand-300/70 leading-relaxed text-sm">
-                  Optimize every aspect of recovery with EMF protection,
-                  grounding, and nervous system support.
+                  Fits naturally into recovery-focused wellness routines to
+                  support rest, comfort, and intentional unwinding.
                 </p>
               </div>
 
@@ -2316,8 +2334,9 @@ export default function HomePage() {
                   Energy Healers
                 </h3>
                 <p className="text-brand-300/70 leading-relaxed text-sm">
-                  Balance bioelectric fields with grounding technology and EMF
-                  shielding for clearer energy work.
+                  Designed to integrate into grounding-focused and energy-aware
+                  wellness practices, complementing sound, breath, and
+                  relaxation-centered modalities.
                 </p>
               </div>
 
@@ -2359,8 +2378,8 @@ export default function HomePage() {
                   Athletes
                 </h3>
                 <p className="text-brand-300/70 leading-relaxed text-sm">
-                  Accelerate recovery with vibroacoustic therapy that reduces
-                  muscle tension and promotes deep sleep cycles.
+                  Complements structured training and recovery routines with
+                  vibration-based relaxation between sessions.
                 </p>
               </div>
 
@@ -2402,8 +2421,8 @@ export default function HomePage() {
                   Health Optimizers
                 </h3>
                 <p className="text-brand-300/70 leading-relaxed text-sm">
-                  Track and enhance your sleep metrics with a system engineered
-                  for measurable, restorative results.
+                  Made for those who approach their wellbeing with intention,
+                  consistency, and longevity at the forefront.
                 </p>
               </div>
             </div>
@@ -2766,7 +2785,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <EmailCapture compact={true} showMicrocopy={true} />
+            <EmailCapture hideHeader />
           </div>
         </section>
 
@@ -2807,10 +2826,7 @@ export default function HomePage() {
               </svg>
             </button>
             <EmailCapture
-              compact={true}
-              showMicrocopy={true}
-              large={true}
-              solid={true}
+              variant="modal"
               onSuccess={() => setShowModal(false)}
             />
           </div>

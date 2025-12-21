@@ -111,10 +111,7 @@ export default function TopNav() {
               </svg>
             </button>
             <EmailCapture
-              compact={true}
-              showMicrocopy={true}
-              large={true}
-              solid={true}
+              variant="modal"
               onSuccess={() => setShowModal(false)}
             />
           </div>

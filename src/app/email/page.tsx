@@ -20,11 +20,7 @@ export default function EmailCapturePage() {
       <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-lg">
           {/* Main capture form */}
-          <EmailCapture
-            compact={true}
-            showMicrocopy={true}
-            redirectToSurvey={true}
-          />
+          <EmailCapture />
 
           {/* Modal trigger example */}
           <div className="mt-12 text-center">
@@ -80,15 +76,7 @@ export default function EmailCapturePage() {
                 </svg>
               </button>
 
-              <EmailCapture
-                compact={true}
-                showMicrocopy={true}
-                large={true}
-                solid={true}
-                onSuccess={() => {
-                  // Modal will close when redirecting to survey
-                }}
-              />
+              <EmailCapture variant="modal" />
             </div>
           </div>
         </div>

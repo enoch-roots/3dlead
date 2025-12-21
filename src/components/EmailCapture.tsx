@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface EmailCaptureProps {
+  /** Display variant */
+  variant?: "inline" | "modal";
   /** Redirect to survey after capture */
   redirectToSurvey?: boolean;
   /** Custom redirect URL (overrides redirectToSurvey) */
@@ -12,49 +14,24 @@ interface EmailCaptureProps {
   onSuccess?: (email: string) => void;
   /** Callback on error */
   onError?: (error: string) => void;
-  /** Custom headline */
-  headline?: string;
-  /** Custom button text */
-  buttonText?: string;
-  /** Badge text (set to empty string to hide) */
-  badgeText?: string;
-  /** Show in compact mode (less padding, smaller text) */
-  compact?: boolean;
-  /** Minimal mode - no header, no inner box (for modals) */
-  minimal?: boolean;
-  /** Tagline text (shown below subheadline in compact mode) */
-  tagline?: string;
-  /** Show microcopy below button */
-  showMicrocopy?: boolean;
-  /** Large mode - bigger headline text for fullscreen modals */
-  large?: boolean;
-  /** Solid background (no transparency) for modal use */
-  solid?: boolean;
+  /** Hide the header (useful when section already has its own heading) */
+  hideHeader?: boolean;
 }
 
 export default function EmailCapture({
+  variant = "inline",
   redirectToSurvey = true,
   redirectUrl,
   onSuccess,
   onError,
-  headline = "Sleep Better Every Night",
-  buttonText = "Join Us →",
-  badgeText = "Limited Early Access",
-  compact = false,
-  minimal = false,
-  tagline,
-  showMicrocopy = false,
-  large = false,
-  solid = false,
+  hideHeader = false,
 }: EmailCaptureProps) {
-  const subheadline = "Join the waitlist for exclusive launch pricing.";
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // Email validation regex
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const isValidEmail = emailRegex.test(email);
 
@@ -63,8 +40,6 @@ export default function EmailCapture({
     setSubmitting(true);
     setError(null);
 
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError("Please enter a valid email address");
       setSubmitting(false);
@@ -88,7 +63,6 @@ export default function EmailCapture({
         setSuccess(true);
         onSuccess?.(email);
 
-        // Handle redirect
         if (redirectUrl) {
           router.push(redirectUrl);
         } else if (redirectToSurvey) {
@@ -100,7 +74,7 @@ export default function EmailCapture({
         setError(errorMsg);
         onError?.(errorMsg);
       }
-    } catch (err) {
+    } catch {
       const errorMsg = "Network error. Please check your connection.";
       setError(errorMsg);
       onError?.(errorMsg);
@@ -109,10 +83,10 @@ export default function EmailCapture({
     }
   };
 
-  // Success state
+  // Success state (only shown if not redirecting)
   if (success && !redirectToSurvey && !redirectUrl) {
     return (
-      <div className={`text-center ${compact ? "py-4" : "py-8"}`}>
+      <div className="text-center py-6">
         <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-400 to-teal-400 flex items-center justify-center shadow-[0_0_40px_rgba(125,211,168,0.4)]">
           <svg
             className="w-8 h-8 text-brand-950"
@@ -138,115 +112,77 @@ export default function EmailCapture({
     );
   }
 
+  const isModal = variant === "modal";
+
   return (
-    <div className={compact ? "" : "w-full max-w-md mx-auto"}>
-      {/* Header - hidden in minimal mode */}
-      {!compact && !minimal && (
-        <div className="text-center mb-6">
-          <h2 className="text-fluid-3xl font-display font-bold mb-2">
-            <span className="text-white">
-              {headline.split(" ").slice(0, -1).join(" ")}
-            </span>{" "}
-            <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">
-              {headline.split(" ").slice(-1)}
-            </span>
-          </h2>
-          <p className="text-brand-200">{subheadline}</p>
-        </div>
-      )}
-
-      {/* Minimal header - just subheadline */}
-      {minimal && subheadline && (
-        <p className="text-brand-200 text-center mb-4">{subheadline}</p>
-      )}
-
-      {/* Compact header */}
-      {compact && (
-        <div className="mb-4 text-center">
-          <h3
-            className={`font-display font-bold mb-1 ${
-              large ? "text-xl md:text-2xl" : "text-lg"
-            }`}
-          >
-            <span className="text-white">Sleep Better </span>
+    <div className={isModal ? "" : "w-full max-w-md mx-auto"}>
+      {/* Header */}
+      {!hideHeader && (
+        <div className={`text-center ${isModal ? "mb-4" : "mb-6"}`}>
+          <h3 className="font-display font-bold mb-1 text-xl md:text-2xl">
+            <span className="text-white">Create a </span>
             <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-              Every Night
+              Sleep Sanctuary
             </span>
           </h3>
-          {tagline && (
-            <p className="text-sm text-white/70 font-medium tracking-wide">
-              {tagline}
-            </p>
-          )}
+          <p className="text-sm text-white/70 font-medium tracking-wide">
+            No headphones. No subscriptions. Just unwind.
+          </p>
         </div>
       )}
 
       {/* Form */}
       <form onSubmit={handleSubmit}>
         <div
-          className={`relative ${
-            minimal
-              ? ""
-              : solid
-                ? "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800 to-brand-900 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]"
-                : "rounded-2xl overflow-hidden bg-gradient-to-b from-brand-800/70 to-brand-900/50 border border-white/10 shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm"
-          } ${compact ? "p-4" : minimal ? "" : "p-6"}`}
+          className={`relative rounded-2xl overflow-hidden border shadow-[0_8px_50px_rgba(0,0,0,0.4),0_0_80px_rgba(99,99,216,0.1),inset_0_1px_0_rgba(255,255,255,0.08)] ${
+            isModal
+              ? "bg-gradient-to-b from-brand-800 to-brand-900 border-white/10 p-4"
+              : "bg-gradient-to-b from-brand-800/80 to-brand-900/70 border-white/15 backdrop-blur-md p-6"
+          }`}
         >
-          {!minimal && (
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(125,211,168,0.5)] to-transparent" />
-          )}
+          {/* Top accent line */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(125,211,168,0.5)] to-transparent" />
 
-          <div className={compact ? "space-y-3" : "space-y-4"}>
-            <div>
-              {compact && subheadline ? (
-                <div className="text-center mb-2">
-                  <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
-                    {subheadline}
-                  </label>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
-                    Email Address
-                  </label>
-                  {badgeText && !minimal && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[rgba(125,211,168,0.15)] border border-[rgba(125,211,168,0.4)] text-[#7dd3a8] whitespace-nowrap">
-                      <span className="w-1 h-1 rounded-full bg-[#7dd3a8] animate-pulse" />
-                      {badgeText}
-                    </span>
-                  )}
-                </div>
-              )}
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-brand-950/70 border border-white/10 text-white font-medium placeholder-brand-400/40 focus:outline-none focus:border-[rgba(125,211,168,0.5)] focus:bg-brand-900/50 focus:shadow-[0_0_0_2px_rgba(125,211,168,0.15)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] transition-all"
-                placeholder="you@example.com"
-                required
-                disabled={submitting}
-              />
+          <div className="space-y-3">
+            {/* Subheadline label */}
+            <div className="text-center mb-2">
+              <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
+                Join the waitlist for exclusive founder pricing.
+              </label>
             </div>
 
+            {/* Email input */}
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-brand-950/70 border border-white/10 text-white font-medium placeholder-brand-400/40 focus:outline-none focus:border-[rgba(125,211,168,0.5)] focus:bg-brand-900/50 focus:shadow-[0_0_0_2px_rgba(125,211,168,0.15)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] transition-all"
+              placeholder="you@example.com"
+              required
+              disabled={submitting}
+            />
+
+            {/* Error message */}
             {error && (
               <div className="p-3 rounded-xl bg-red-500/20 border border-red-400/30">
                 <p className="text-red-300 text-sm text-center">{error}</p>
               </div>
             )}
 
+            {/* Submit button */}
             <button
               type="submit"
               disabled={submitting || !isValidEmail}
               className={`w-full py-3.5 px-6 rounded-xl font-bold transition-all duration-300 relative overflow-hidden group
                 ${
                   isValidEmail && !submitting
-                    ? "bg-gradient-to-r from-[#5ab88a] to-[#7dd3a8] text-brand-950 shadow-[0_4px_30px_rgba(125,211,168,0.4)] hover:shadow-[0_4px_40px_rgba(125,211,168,0.6)] hover:scale-[1.02] active:scale-[0.99]"
-                    : "bg-[#7dd3a8]/20 text-[#7dd3a8]/40 cursor-not-allowed"
+                    ? "bg-gradient-to-r from-[#34d399] to-[#6ee7b7] text-brand-950 shadow-[0_4px_35px_rgba(52,211,153,0.5),0_0_20px_rgba(52,211,153,0.3)] hover:shadow-[0_4px_45px_rgba(52,211,153,0.7),0_0_30px_rgba(52,211,153,0.4)] hover:scale-[1.02] active:scale-[0.99]"
+                    : "bg-[#6ee7b7]/20 text-[#6ee7b7]/40 cursor-not-allowed"
                 }`}
             >
-              {/* Shimmer */}
+              {/* Shimmer effect */}
               {isValidEmail && !submitting && (
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               )}
@@ -258,13 +194,13 @@ export default function EmailCapture({
                 </span>
               ) : (
                 <span className="relative z-10 font-extrabold">
-                  {buttonText}
+                  Get Launch Updates →
                 </span>
               )}
             </button>
 
+            {/* Footer badges */}
             <div className="pt-3 space-y-2">
-              {/* Availability badges */}
               <p className="text-center text-xs">
                 <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent font-medium">
                   Limited availability
@@ -274,12 +210,9 @@ export default function EmailCapture({
                   Launching soon
                 </span>
               </p>
-              {/* Microcopy */}
-              {showMicrocopy && (
-                <p className="text-center text-[11px] text-white/40">
-                  No spam. Unsubscribe anytime.
-                </p>
-              )}
+              <p className="text-center text-[11px] text-white/40">
+                No spam. Unsubscribe anytime.
+              </p>
             </div>
           </div>
         </div>
