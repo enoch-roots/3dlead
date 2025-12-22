@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import TopNav from "@/components/TopNav";
 
@@ -13,6 +13,19 @@ const dmSans = DM_Sans({
   display: "swap",
   variable: "--font-display",
   weight: ["400", "500", "600", "700"],
+});
+
+/**
+ * Cormorant Garamond - Elegant serif for editorial moments
+ * A refined serif with beautiful italics, used for taglines and emphasis.
+ * Provides contrast to DM Sans while maintaining luxury aesthetic.
+ */
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-serif",
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
 });
 
 /**
@@ -53,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${cormorantGaramond.variable} ${jetbrainsMono.variable}`}>
       <body className="font-body antialiased pt-14">
         <TopNav />
         {children}

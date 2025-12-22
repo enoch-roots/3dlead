@@ -1,12 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import FadeIn from "@/components/FadeIn";
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen relative overflow-hidden bg-brand-950">
       {/* Spacer for fixed nav */}
-      <div className="h-16" />
 
       {/* Meet the Founders Section */}
       <section className="py-16 md:py-24 px-4 relative overflow-hidden">
@@ -40,8 +40,8 @@ export default function AboutPage() {
               </span>
             </h2>
             <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
-              Built by sleep science researchers and wellness innovators on a
-              mission to revolutionize restorative rest.
+              Designed by audio engineers and musicians who understand sound as
+              something you don’t just hear, but feel.
             </p>
           </FadeIn>
 
@@ -57,27 +57,13 @@ export default function AboutPage() {
                   shadow-[0_8px_60px_rgba(0,0,0,0.4)]
                   aspect-[4/5] md:aspect-[3/4]"
               >
-                {/* Placeholder box */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="w-16 h-16 rounded-full bg-brand-400/10 flex items-center justify-center mb-4">
-                    <svg
-                      className="w-8 h-8 text-brand-400/40"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                      />
-                    </svg>
-                  </div>
-                  <p className="text-brand-400/40 text-sm font-medium">
-                    Founder Image
-                  </p>
-                </div>
+                <Image
+                  src="/images/lance.jpeg"
+                  alt="Lance - Founder"
+                  fill
+                  className="object-cover object-top"
+                  loading="lazy"
+                />
                 {/* Top glow */}
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/40 to-transparent" />
               </div>
@@ -85,25 +71,30 @@ export default function AboutPage() {
               {/* Content */}
               <div>
                 <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
-                  Hi, I&apos;m{" "}
-                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                    [Founder Name]
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                    Lance Holloway Jr.
                   </span>
                 </h3>
 
                 <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
-                  We&apos;re passionate about helping you harness the power of
-                  cutting-edge sleep technology to transform your health. Our
-                  team is here to guide you every step of the way toward
-                  deeper, more restorative sleep.
+                  is an audio systems engineer and function-driven product
+                  designer with over 12 years of experience designing, tuning,
+                  and deploying sound systems at every scale—from private events
+                  to large festivals and arenas. A lifelong mechanic known for
+                  rebuilding his family&apos;s cars from the ground up, he
+                  brings a deep, practical understanding of complex system
+                  construction, component interaction, and engineering synergy.
+                  His work is defined by precision, efficiency, and reliability,
+                  shaped by years of optimizing live audio systems under
+                  real-world constraints.
                 </p>
 
                 {/* Credentials */}
                 <div className="space-y-4">
                   {[
-                    "Pioneer in vibroacoustic sleep technology",
-                    "10+ years researching nervous system regulation",
-                    "Featured in leading wellness publications",
+                    "Designs and tunes large-scale sound systems with a focus on performance, stability, and efficiency.",
+                    "Applies hands-on mechanical thinking to product design, grounded in real-world durability and build practicality.",
+                    "Brings systems-level discipline to building robust, efficient products designed to redefine how the world sleeps.",
                   ].map((credential, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
@@ -129,17 +120,20 @@ export default function AboutPage() {
               {/* Content - Desktop Order First */}
               <div className="md:order-1 order-2">
                 <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
-                  Hi, I&apos;m{" "}
-                  <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                    [Founder Name]
+                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
+                    Kyle Lensch
                   </span>
                 </h3>
 
                 <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
-                  After years of witnessing the toll of sleep deprivation and
-                  chronic stress, we set out to create a science-backed
-                  solution that addresses the root causes — not just the
-                  symptoms. The Sound Blanket is our answer.
+                  is an audio engineer with over 12 years of experience, as well
+                  as a product designer and immersive artist working at the
+                  intersection of sound, vibration, and human physiology. His
+                  work blends lifelong multidisciplinary artistic practice with
+                  a deep interest in wellness, mindful living, and the merging
+                  of seemingly disparate worlds. Through clear language and
+                  visually compelling storytelling, he transforms complex
+                  technical systems into intuitive, felt experiences.
                 </p>
 
                 {/* Credentials */}
@@ -176,27 +170,16 @@ export default function AboutPage() {
                   aspect-[4/5] md:aspect-[3/4]
                   md:order-2 order-1"
               >
-                {/* Placeholder box */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-                    <svg
-                      className="w-8 h-8 text-emerald-400/40"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                      />
-                    </svg>
-                  </div>
-                  <p className="text-emerald-400/40 text-sm font-medium">
-                    Founder Image
-                  </p>
-                </div>
+                {/* Founder Image */}
+                <Image
+                  src="/images/kyle.jpeg"
+                  alt="Kyle - Co-Founder"
+                  fill
+                  className="object-cover"
+                  loading="lazy"
+                />
+                {/* Subtle overlay for consistency */}
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 via-transparent to-transparent" />
                 {/* Top glow */}
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
               </div>
@@ -224,8 +207,8 @@ export default function AboutPage() {
               </svg>
 
               <p className="text-xl md:text-2xl font-display text-white/90 italic mb-4 leading-relaxed">
-                Our mission is simple: give people the tools they need to
-                reclaim deep, restorative sleep — naturally and effectively.
+                Everything we design starts with sound — how it’s perceived,
+                felt, and integrated into the human experience.
               </p>
 
               <div className="flex items-center justify-center gap-3 text-brand-300/70">
@@ -251,4 +234,3 @@ export default function AboutPage() {
     </div>
   );
 }
-

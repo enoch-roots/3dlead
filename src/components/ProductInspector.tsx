@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import ProductDrawer from "./ProductDrawer";
 
 interface HotspotData {
@@ -113,17 +114,41 @@ export default function ProductInspector() {
     setIsDrawerOpen(false);
   };
 
-  const handleNavigate = (direction: "prev" | "next") => {
-    if (!activeHotspot) return;
-    const currentIndex = hotspots.findIndex((h) => h.id === activeHotspot.id);
-    let newIndex: number;
-    if (direction === "next") {
-      newIndex = (currentIndex + 1) % hotspots.length;
-    } else {
-      newIndex = (currentIndex - 1 + hotspots.length) % hotspots.length;
-    }
-    setActiveHotspot(hotspots[newIndex]);
-  };
+  const handleNavigate = useCallback(
+    (direction: "prev" | "next") => {
+      if (!activeHotspot) return;
+      const currentIndex = hotspots.findIndex((h) => h.id === activeHotspot.id);
+      let newIndex: number;
+      if (direction === "next") {
+        newIndex = (currentIndex + 1) % hotspots.length;
+      } else {
+        newIndex = (currentIndex - 1 + hotspots.length) % hotspots.length;
+      }
+      setActiveHotspot(hotspots[newIndex]);
+    },
+    [activeHotspot]
+  );
+
+  // Keyboard navigation when drawer is open
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleNavigate("prev");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNavigate("next");
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isDrawerOpen, handleNavigate]);
 
   return (
     <>
@@ -141,10 +166,12 @@ export default function ProductInspector() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)]" />
 
         {/* Product X-ray image */}
-        <img
+        <Image
           src="/images/x-ray-room.png"
           alt="Sound Blanket X-ray view"
-          className="absolute inset-0 w-full h-full object-cover"
+          fill
+          className="object-cover"
+          loading="lazy"
         />
 
         {/* Hotspot dots */}

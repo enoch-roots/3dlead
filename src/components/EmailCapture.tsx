@@ -118,7 +118,7 @@ export default function EmailCapture({
     <div className={isModal ? "" : "w-full max-w-md mx-auto"}>
       {/* Header */}
       {!hideHeader && (
-        <div className={`text-center ${isModal ? "mb-4" : "mb-6"}`}>
+        <div className={`text-center mb-4`}>
           <h3 className="font-display font-bold mb-1 text-xl md:text-2xl">
             <span className="text-white">Create a </span>
             <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
@@ -137,13 +137,13 @@ export default function EmailCapture({
           className={`relative rounded-2xl overflow-hidden border shadow-[0_8px_50px_rgba(0,0,0,0.4),0_0_80px_rgba(99,99,216,0.1),inset_0_1px_0_rgba(255,255,255,0.08)] ${
             isModal
               ? "bg-gradient-to-b from-brand-800 to-brand-900 border-white/10 p-4"
-              : "bg-gradient-to-b from-brand-800/80 to-brand-900/70 border-white/15 backdrop-blur-md p-6"
+              : "bg-gradient-to-b from-brand-800/80 to-brand-900/70 border-white/15 backdrop-blur-md p-4"
           }`}
         >
           {/* Top accent line */}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(125,211,168,0.5)] to-transparent" />
 
-          <div className="space-y-3">
+          <div className="space-y-1">
             {/* Subheadline label */}
             <div className="text-center mb-2">
               <label className="text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
