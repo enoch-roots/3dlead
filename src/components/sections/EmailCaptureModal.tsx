@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import EmailCapture from "@/components/EmailCapture";
 
 interface EmailCaptureModalProps {
@@ -8,12 +10,29 @@ interface EmailCaptureModalProps {
 }
 
 export default function EmailCaptureModal({ isOpen, onClose }: EmailCaptureModalProps) {
-  if (!isOpen) return null;
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  if (!mounted || !isOpen) return null;
+
+  const modalContent = (
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
         onClick={onClose}
       />
       <div className="relative z-10 w-full max-w-md">
@@ -42,5 +61,7 @@ export default function EmailCaptureModal({ isOpen, onClose }: EmailCaptureModal
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
 

@@ -3,6 +3,12 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import ProductDrawer from "./ProductDrawer";
+import { EmailCaptureModal } from "./sections";
+
+interface StructuredDescription {
+  main: string; // Primary description sentence
+  points: string[]; // Supporting bullet points
+}
 
 interface HotspotData {
   id: string;
@@ -10,7 +16,8 @@ interface HotspotData {
   y: number; // percentage from top
   label: string;
   title: string;
-  description: string;
+  description?: string; // Legacy single description
+  structured?: StructuredDescription; // New format: main sentence + bullet points
   image: string; // placeholder for now
   model: string; // path to 3D model file
   modelRotation?: [number, number, number]; // initial rotation [x, y, z] in radians
@@ -30,8 +37,16 @@ const hotspots: HotspotData[] = [
     y: 36.75,
     label: "A",
     title: "Duvet Cover",
-    description:
-      "Our premium organic bamboo cover features silver-threaded conductive fibers that ground your body naturally while you sleep. The breathable fabric wicks moisture and regulates temperature for optimal comfort.",
+    structured: {
+      main: "The duvet cover is constructed from organic bamboo fabric woven with silver-threaded conductive fibers, forming a soft, breathable surface that supports electrical continuity through the system's integrated grounding connection.",
+      points: [
+        "Bamboo fabric selected for softness, airflow, and moisture handling",
+        "Silver-threaded fibers provide surface-level conductivity",
+        "Conductive fibers are woven directly into the textile structure",
+        "Fabric maintains flexibility and drape under regular use",
+        "Easily removable and washable",
+      ],
+    },
     image: "/images/forest-bedroom.jpeg", // Placeholder A
     model: "/models/cover-stack.glb",
     modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
@@ -46,8 +61,15 @@ const hotspots: HotspotData[] = [
     y: 62.5,
     label: "B",
     title: "Haptic Resonator Array",
-    description:
-      "18 precision-tuned haptic resonators deliver low-frequency vibrations (30-80Hz) that sync with your body's natural rhythms. Each resonator is strategically positioned to target key relaxation points.",
+    structured: {
+      main: "An array of 18 precision-tuned haptic resonators translates full-spectrum audio into physical vibration distributed evenly throughout the blanket, delivering deep bass sensation while preserving mid and high frequency detail without the need for headphones.",
+      points: [
+        "Resonators are mechanically integrated to reproduce a unified stereo audio field",
+        "Responds dynamically to full-bandwidth audio signals",
+        "Low frequencies contribute to perceived depth and sensation",
+        "Mid and high frequencies preserve clarity and spatial definition",
+      ],
+    },
     image: "/images/waves.jpeg", // Placeholder B
     model: "/models/puck-web2.glb",
     modelScale: 2.5, // Scale up to match A, C, E size
@@ -59,8 +81,15 @@ const hotspots: HotspotData[] = [
     y: 58,
     label: "C",
     title: "EMF Shielding Liner",
-    description:
-      "A pure-silver mesh liner creates a protective sanctuary from electromagnetic interference. Laboratory tested to block up to 99% of EMF radiation for undisturbed, restorative sleep.",
+    structured: {
+      main: "The system incorporates a pure-silver mesh liner that passively attenuates electromagnetic interference (EMI) at the material level by reflecting and dissipating electromagnetic energy across commonly encountered frequency ranges.",
+      points: [
+        "Silver mesh is used for its high electrical conductivity and effectiveness in EMI shielding applications",
+        "The liner attenuates EMI across a broad range of commonly encountered frequencies",
+        "Mesh geometry is designed to balance shielding performance with flexibility and breathability",
+        "The liner integrates with the system's grounding strategy to manage electromagnetic interaction at the material level",
+      ],
+    },
     image: "/images/gradientRoom.jpg", // Placeholder C
     model: "/models/liner-stack.glb",
     modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
@@ -75,8 +104,16 @@ const hotspots: HotspotData[] = [
     y: 27.5,
     label: "D",
     title: "Grounding Connection",
-    description:
-      "A grounding cable connects the product to a grounding point for optimal electrical balance.",
+    structured: {
+      main: "The system integrates an isolated copper grounding conductor within the duvet cover, creating a passive, controlled pathway that connects the cover’s conductive layer to earth for surface-level charge dissipation without introducing power or active electronics.",
+      points: [
+        "Copper grounding conductor is embedded within the duvet cover",
+        "Dedicated grounding cable connects to a standard earth ground",
+        "Conductive layer dissipates surface-level electrical charge",
+        "Grounding pathway is separate from all powered systems",
+        "Functions purely as a passive electrical reference",
+      ],
+    },
     image: "/images/gradientRoom.jpg", // Placeholder D
     model: "/models/copper-cable.glb",
     modelScale: 3.0, // Scale up to match A, C, E size
@@ -88,8 +125,15 @@ const hotspots: HotspotData[] = [
     y: 45,
     label: "E",
     title: "Comforter",
-    description:
-      "A warm, comfortable layer of bedding that adds extra insulation and comfort to the sleep environment.",
+    structured: {
+      main: "The comforter is a 100% ethically sourced cotton layer that provides insulation and breathability while preserving a familiar bedding feel and allowing the underlying system components to function as designed.",
+      points: [
+        "Cotton fibers support natural airflow and moisture vapor transfer",
+        "Provides insulation without excessive heat retention",
+        "Durable under repeated use and laundering",
+        "Contains no electrical or haptic components",
+      ],
+    },
     image: "/images/gradientRoom.jpg", // Placeholder E
     model: "/models/comforter.glb",
     modelRotation: [Math.PI / 2, 0, 0], // Rotate 90 degrees on X axis to stand upright
@@ -104,6 +148,7 @@ const hotspots: HotspotData[] = [
 export default function ProductInspector() {
   const [activeHotspot, setActiveHotspot] = useState<HotspotData | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   const handleHotspotClick = (hotspot: HotspotData) => {
     setActiveHotspot(hotspot);
@@ -229,6 +274,13 @@ export default function ProductInspector() {
             : 0
         }
         totalCount={hotspots.length}
+        onOpenModal={() => setShowModal(true)}
+      />
+
+      {/* Email Capture Modal */}
+      <EmailCaptureModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
       />
     </>
   );

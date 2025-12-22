@@ -90,7 +90,7 @@ export default function TopNav() {
               className="hidden md:block hover:opacity-80 transition-opacity"
             >
               <Image
-                src="/images/textlogo.png"
+                src="/images/textlogo3.png"
                 alt="Sound Blanket"
                 width={120}
                 height={40}
@@ -108,7 +108,7 @@ export default function TopNav() {
               className="md:hidden hover:opacity-80 transition-opacity"
             >
               <Image
-                src="/images/justlogo.png"
+                src="/images/justlogo3.png"
                 alt="Sound Blanket"
                 width={40}
                 height={40}
@@ -213,7 +213,7 @@ export default function TopNav() {
           <div className="flex items-center justify-between p-4 border-b border-white/10">
             <a href="/" className="hover:opacity-80 transition-opacity">
               <Image
-                src="/images/textlogo.png"
+                src="/images/textlogo3.png"
                 alt="Sound Blanket"
                 width={100}
                 height={33}

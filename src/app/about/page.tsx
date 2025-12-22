@@ -48,140 +48,178 @@ export default function AboutPage() {
           {/* Founders Grid */}
           <div className="space-y-16 md:space-y-24">
             {/* Founder 1 */}
-            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-              {/* Image */}
-              <div
-                className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-br from-brand-800/60 to-brand-900/40
-                  border border-brand-400/20
-                  shadow-[0_8px_60px_rgba(0,0,0,0.4)]
-                  aspect-[4/5] md:aspect-[3/4]"
-              >
-                <Image
-                  src="/images/lance.jpeg"
-                  alt="Lance - Founder"
-                  fill
-                  className="object-cover object-top"
-                  loading="lazy"
-                />
-                {/* Top glow */}
-                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/40 to-transparent" />
-              </div>
+            <div
+              className="relative rounded-3xl overflow-hidden
+                bg-gradient-to-br from-brand-900/80 via-brand-950/90 to-emerald-950/60
+                border border-emerald-500/10
+                shadow-[0_20px_80px_rgba(52,211,153,0.08),0_8px_32px_rgba(0,0,0,0.4)]
+                p-6 md:p-10"
+            >
+              {/* Subtle inner glow */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(52,211,153,0.08)_0%,transparent_50%)] pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(99,99,216,0.06)_0%,transparent_50%)] pointer-events-none" />
 
-              {/* Content */}
-              <div>
-                <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
-                  <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                    Lance Holloway Jr.
-                  </span>
-                </h3>
+              {/* Top accent line */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
 
-                <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
-                  is an audio systems engineer and function-driven product
-                  designer with over 12 years of experience designing, tuning,
-                  and deploying sound systems at every scale—from private events
-                  to large festivals and arenas. A lifelong mechanic known for
-                  rebuilding his family&apos;s cars from the ground up, he
-                  brings a deep, practical understanding of complex system
-                  construction, component interaction, and engineering synergy.
-                  His work is defined by precision, efficiency, and reliability,
-                  shaped by years of optimizing live audio systems under
-                  real-world constraints.
-                </p>
+              {/* Corner accents */}
+              <div className="absolute top-0 left-0 w-20 h-20 border-l border-t border-emerald-400/20 rounded-tl-3xl" />
+              <div className="absolute bottom-0 right-0 w-20 h-20 border-r border-b border-teal-400/20 rounded-br-3xl" />
 
-                {/* Credentials */}
-                <div className="space-y-4">
-                  {[
-                    "Designs and tunes large-scale sound systems with a focus on performance, stability, and efficiency.",
-                    "Applies hands-on mechanical thinking to product design, grounded in real-world durability and build practicality.",
-                    "Brings systems-level discipline to building robust, efficient products designed to redefine how the world sleeps.",
-                  ].map((credential, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
-                        <svg
-                          className="w-4 h-4 text-emerald-400"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+              <div className="relative z-10 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                {/* Image */}
+                <div
+                  className="relative rounded-2xl overflow-hidden
+                    bg-gradient-to-br from-brand-800/60 to-brand-900/40
+                    border border-emerald-400/20
+                    shadow-[0_8px_40px_rgba(52,211,153,0.15),0_4px_20px_rgba(0,0,0,0.3)]
+                    aspect-[4/5] md:aspect-[3/4]"
+                >
+                  <Image
+                    src="/images/lance.jpeg"
+                    alt="Lance - Founder"
+                    fill
+                    className="object-cover object-top"
+                    loading="lazy"
+                  />
+                  {/* Top glow */}
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
+                </div>
+
+                {/* Content */}
+                <div>
+                  <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                    <span className="bg-gradient-to-r from-emerald-300 via-teal-400 to-cyan-300 bg-clip-text text-transparent">
+                      Lance Holloway Jr.
+                    </span>
+                  </h3>
+
+                  <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
+                    is an audio systems engineer and function-driven product
+                    designer with over 12 years of experience designing, tuning,
+                    and deploying sound systems at every scale—from private
+                    events to large festivals and arenas. A lifelong mechanic
+                    known for rebuilding his family&apos;s cars from the ground
+                    up, he brings a deep, practical understanding of complex
+                    system construction, component interaction, and engineering
+                    synergy. His work is defined by precision, efficiency, and
+                    reliability, shaped by years of optimizing live audio
+                    systems under real-world constraints.
+                  </p>
+
+                  {/* Credentials */}
+                  <div className="space-y-4">
+                    {[
+                      "Designs and tunes large-scale sound systems with a focus on performance, stability, and efficiency.",
+                      "Applies hands-on mechanical thinking to product design, grounded in real-world durability and build practicality.",
+                      "Brings systems-level discipline to building robust, efficient products designed to redefine how the world sleeps.",
+                    ].map((credential, i) => (
+                      <div key={i} className="flex items-start gap-3">
+                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
+                          <svg
+                            className="w-4 h-4 text-emerald-400"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <span className="text-brand-200 leading-relaxed">
+                          {credential}
+                        </span>
                       </div>
-                      <span className="text-brand-200 leading-relaxed">
-                        {credential}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Founder 2 - Reversed Layout */}
-            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-              {/* Content - Desktop Order First */}
-              <div className="md:order-1 order-2">
-                <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
-                  <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
-                    Kyle Lensch
-                  </span>
-                </h3>
+            <div
+              className="relative rounded-3xl overflow-hidden
+                bg-gradient-to-br from-brand-900/80 via-brand-950/90 to-blue-950/60
+                border border-blue-500/10
+                shadow-[0_20px_80px_rgba(56,189,248,0.08),0_8px_32px_rgba(0,0,0,0.4)]
+                p-6 md:p-10"
+            >
+              {/* Subtle inner glow */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.08)_0%,transparent_50%)] pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,99,216,0.06)_0%,transparent_50%)] pointer-events-none" />
 
-                <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
-                  is an audio engineer with over 12 years of experience, as well
-                  as a product designer and immersive artist working at the
-                  intersection of sound, vibration, and human physiology. His
-                  work blends lifelong multidisciplinary artistic practice with
-                  a deep interest in wellness, mindful living, and the merging
-                  of seemingly disparate worlds. Through clear language and
-                  visually compelling storytelling, he transforms complex
-                  technical systems into intuitive, felt experiences.
-                </p>
+              {/* Top accent line */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent" />
 
-                {/* Credentials */}
-                <div className="space-y-4">
-                  {[
-                    "Sleep neuroscience researcher and educator",
-                    "Developed EMF shielding protocols for wellness",
-                    "Advisor to leading health technology companies",
-                  ].map((credential, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
-                        <svg
-                          className="w-4 h-4 text-emerald-400"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+              {/* Corner accents */}
+              <div className="absolute top-0 left-0 w-20 h-20 border-l border-t border-sky-400/20 rounded-tl-3xl" />
+              <div className="absolute bottom-0 right-0 w-20 h-20 border-r border-b border-blue-400/20 rounded-br-3xl" />
+
+              <div className="relative z-10 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                {/* Content - Desktop Order First */}
+                <div className="md:order-1 order-2">
+                  <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                    <span className="bg-gradient-to-r from-brand-400 via-blue-400 to-sky-300 bg-clip-text text-transparent">
+                      Kyle Lensch
+                    </span>
+                  </h3>
+
+                  <p className="text-brand-200/80 text-base md:text-lg leading-relaxed mb-6">
+                    is an audio engineer with over 12 years of experience, as
+                    well as a product designer and immersive artist working at
+                    the intersection of sound, vibration, and human physiology.
+                    His work blends lifelong multidisciplinary artistic practice
+                    with a deep interest in wellness, mindful living, and the
+                    merging of seemingly disparate worlds. Through clear
+                    language and visually compelling storytelling, he transforms
+                    complex technical systems into intuitive, felt experiences.
+                  </p>
+
+                  {/* Credentials */}
+                  <div className="space-y-4">
+                    {[
+                      "Serves as the primary designer and creative director, shaping both the conceptual vision and its experiential execution.",
+                      "Bridges vision-focused design and tangible realization, ensuring narrative clarity and experiential coherence across all technical layers.",
+                      "Approaches creative work as systems thinking: aligning hardware, software, environment, and narrative into a single experiential arc.",
+                    ].map((credential, i) => (
+                      <div key={i} className="flex items-start gap-3">
+                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-sky-500/20 flex items-center justify-center mt-0.5">
+                          <svg
+                            className="w-4 h-4 text-sky-300"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <span className="text-brand-200 leading-relaxed">
+                          {credential}
+                        </span>
                       </div>
-                      <span className="text-brand-200 leading-relaxed">
-                        {credential}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* Image - Desktop Order Second */}
-              <div
-                className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-br from-brand-800/60 to-brand-900/40
-                  border border-emerald-400/20
-                  shadow-[0_8px_60px_rgba(52,211,153,0.15)]
-                  aspect-[4/5] md:aspect-[3/4]
-                  md:order-2 order-1"
-              >
-                {/* Founder Image */}
-                <Image
-                  src="/images/kyle.jpeg"
-                  alt="Kyle - Co-Founder"
-                  fill
-                  className="object-cover"
-                  loading="lazy"
-                />
-                {/* Subtle overlay for consistency */}
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 via-transparent to-transparent" />
-                {/* Top glow */}
-                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
+                {/* Image - Desktop Order Second */}
+                <div
+                  className="relative rounded-2xl overflow-hidden
+                    bg-gradient-to-br from-brand-800/60 to-brand-900/40
+                    border border-sky-400/20
+                    shadow-[0_8px_40px_rgba(56,189,248,0.15),0_4px_20px_rgba(0,0,0,0.3)]
+                    aspect-[4/5] md:aspect-[3/4]
+                    md:order-2 order-1"
+                >
+                  {/* Founder Image */}
+                  <Image
+                    src="/images/kyle.jpeg"
+                    alt="Kyle - Co-Founder"
+                    fill
+                    className="object-cover"
+                    loading="lazy"
+                  />
+                  {/* Subtle overlay for consistency */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 via-transparent to-transparent" />
+                  {/* Top glow */}
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent" />
+                </div>
               </div>
             </div>
           </div>

@@ -14,13 +14,19 @@ const ModelViewer = dynamic(() => import("./ModelViewer"), {
   ),
 });
 
+interface StructuredDescription {
+  main: string;
+  points: string[];
+}
+
 interface HotspotData {
   id: string;
   x: number;
   y: number;
   label: string;
   title: string;
-  description: string;
+  description?: string;
+  structured?: StructuredDescription;
   image: string;
   model: string;
   modelRotation?: [number, number, number];
@@ -40,6 +46,7 @@ interface ProductDrawerProps {
   onNavigate: (direction: "prev" | "next") => void;
   currentIndex: number;
   totalCount: number;
+  onOpenModal?: () => void;
 }
 
 export default function ProductDrawer({
@@ -49,6 +56,7 @@ export default function ProductDrawer({
   onNavigate,
   currentIndex,
   totalCount,
+  onOpenModal,
 }: ProductDrawerProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -496,8 +504,8 @@ export default function ProductDrawer({
           )}
 
           <div className="absolute top-4 left-4 z-20">
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white text-brand-900 font-bold text-base shadow-[0_0_20px_rgba(255,255,255,0.3)]">
-              {hotspot.label}
+            <span className="inline-flex items-center justify-center px-3 h-8 rounded-full bg-transparent text-white/50 font-medium text-sm">
+              {currentIndex + 1}/{totalCount}
             </span>
           </div>
 
@@ -506,16 +514,50 @@ export default function ProductDrawer({
 
         <div className="flex-1 flex flex-col p-6 md:p-8 overflow-hidden">
           <div className="flex-1 overflow-y-auto">
-            <h3 className="text-2xl md:text-3xl font-display font-bold text-white mb-4 leading-tight">
+            <h3 className="text-2xl md:text-3xl font-display font-bold mb-4 leading-tight text-center bg-gradient-to-r from-brand-300 via-brand-200 to-white bg-clip-text text-transparent">
               {hotspot.title}
             </h3>
 
-            <p className="text-brand-300/80 text-base md:text-lg leading-relaxed mb-6">
-              {hotspot.description}
-            </p>
+            {/* Structured description format */}
+            {hotspot.structured ? (
+              <div className="mb-6">
+                {/* Main description - inset card */}
+                <div
+                  className="rounded-xl p-4 mb-5
+                    bg-brand-800/40 border border-brand-700/30
+                    shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
+                >
+                  <p className="text-white/85 text-base leading-relaxed font-medium">
+                    {hotspot.structured.main}
+                  </p>
+                </div>
 
-            <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-base bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_20px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_30px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300">
-              Learn More
+                {/* Supporting bullet points */}
+                <ul className="space-y-2.5 pl-1">
+                  {hotspot.structured.points.map((point, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-brand-400/50 mt-1.5" />
+                      <span className="text-brand-300/60 text-sm leading-relaxed">
+                        {point}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              /* Legacy description format */
+              <p className="text-brand-300/80 text-base md:text-lg leading-relaxed mb-6">
+                {hotspot.description}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/10">
+            <button
+              onClick={onOpenModal}
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_16px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_24px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+            >
+              Get Early Access
               <svg
                 className="w-4 h-4"
                 fill="none"
@@ -530,12 +572,6 @@ export default function ProductDrawer({
                 />
               </svg>
             </button>
-          </div>
-
-          <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/10">
-            <span className="text-brand-300/60 text-sm">
-              {currentIndex + 1} / {totalCount}
-            </span>
 
             <div className="flex items-center gap-2">
               <button

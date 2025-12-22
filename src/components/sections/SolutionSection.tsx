@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import FadeIn from "@/components/FadeIn";
+import { VideoModal } from "@/components/sections";
 
 export default function SolutionSection() {
+  const [showVideo, setShowVideo] = useState(false);
+
   return (
     <section
       id="solution-section"
@@ -50,10 +53,10 @@ export default function SolutionSection() {
               a smoother transition into rest.
             </p>
 
-            {/* CTA Button - Links to How It Works page */}
+            {/* CTA Button - Opens Video Modal */}
             <div className="flex justify-center lg:justify-start">
-              <Link
-                href="/how-it-works"
+              <button
+                onClick={() => setShowVideo(true)}
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base
                     bg-gradient-to-r from-brand-600 to-brand-400 text-white
                     shadow-[0_4px_30px_rgba(99,99,216,0.4)]
@@ -67,20 +70,7 @@ export default function SolutionSection() {
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                 />
                 <span className="relative z-10">See How It Works</span>
-                <svg
-                  className="w-5 h-5 relative z-10"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </Link>
+              </button>
             </div>
           </FadeIn>
 
@@ -114,6 +104,9 @@ export default function SolutionSection() {
           </FadeIn>
         </div>
       </div>
+
+      {/* Video Modal */}
+      <VideoModal isOpen={showVideo} onClose={() => setShowVideo(false)} />
     </section>
   );
 }
