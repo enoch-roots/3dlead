@@ -3,7 +3,6 @@
 import { useRef, useEffect, useMemo, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, useGLTF } from "@react-three/drei";
-import { Perf } from "r3f-perf";
 import * as THREE from "three";
 import {
   Group,
@@ -744,7 +743,6 @@ export default function ScrollProgressComboStack({
 
   return (
     <>
-      <Perf position="top-left" />
       <Environment preset="studio" />
 
       {/* Atmospheric Effects - appear with forest */}

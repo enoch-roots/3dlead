@@ -151,6 +151,7 @@ export default function ScrollProgressComboStackScene() {
             className="object-cover"
             priority={false}
             quality={80}
+            loading="lazy"
           />
           {/* Subtle overlay to blend with 3D scene */}
           <div className="absolute inset-0 bg-black/30" />
