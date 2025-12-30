@@ -388,6 +388,28 @@ export default function TopNav() {
         </div>
       )}
 
+      {/* Preload video thumbnails lazily in background */}
+      <div className="hidden" aria-hidden="true">
+        {/* Desktop video thumbnail */}
+        <Image
+          src="https://vumbnail.com/1145508475.jpg"
+          alt=""
+          width={1}
+          height={1}
+          loading="lazy"
+          unoptimized
+        />
+        {/* Mobile video thumbnail */}
+        <Image
+          src="https://vumbnail.com/1145509274.jpg"
+          alt=""
+          width={1}
+          height={1}
+          loading="lazy"
+          unoptimized
+        />
+      </div>
+
       {/* Video Modal */}
       <VideoModal
         isOpen={showVideoModal}

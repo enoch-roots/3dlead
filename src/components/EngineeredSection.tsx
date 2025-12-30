@@ -48,16 +48,16 @@ export default function EngineeredSection({
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(125,211,168,0.1)_0%,transparent_50%)] pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(99,99,216,0.08)_20%,transparent_60%)] pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(99,99,216,0.05)_0%,transparent_50%)] pointer-events-none" />
-          
+
           {/* Top accent line */}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/30 to-[#7dd3a8]/30" />
-          
+
           {/* Corner accents */}
           <div className="absolute top-0 left-0 w-20 h-20 border-l border-t border-brand-400/20 rounded-tl-3xl" />
           <div className="absolute bottom-0 right-0 w-20 h-20 border-r border-b border-[#7dd3a8]/20 rounded-br-3xl" />
 
           {/* Main content grid */}
-          <div className="relative z-10 grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
+          <div className="relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-12 items-start">
             {/* Left: Product Inspector with Hotspots */}
             <FadeIn direction="right" className="relative">
               <ProductInspector />
