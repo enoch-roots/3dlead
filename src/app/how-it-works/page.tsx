@@ -111,7 +111,7 @@ export default function HowItWorksPage() {
 
               <div className="p-6 md:p-8">
                 <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-3">
-                  What's happening under the covers?
+                  What&apos;s happening under the covers?
                 </h3>
                 <p className="text-brand-300/80 text-sm md:text-base leading-relaxed">
                   Sound Blanket uses embedded transducers to convert sound into
