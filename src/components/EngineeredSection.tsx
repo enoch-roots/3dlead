@@ -118,6 +118,7 @@ export default function EngineeredSection({
                 bg-gradient-to-br from-brand-800/70 to-brand-900/50
                 border border-white/10
                 shadow-[0_4px_40px_rgba(0,0,0,0.3)]
+                mt-4 sm:mt-0
                 p-6"
               >
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/20 to-brand-400/50" />
