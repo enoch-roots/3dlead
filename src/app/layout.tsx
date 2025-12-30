@@ -7,25 +7,28 @@ import TopNav from "@/components/TopNav";
  * DM Sans - Primary brand font
  * A geometric sans-serif with excellent readability, used for both display and body text.
  * Provides a modern, approachable feel that balances professionalism with warmth.
+ * Only load essential weights to reduce font file size
  */
 const dmSans = DM_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"], // Reduced from 4 to 3 weights
+  preload: true,
 });
 
 /**
  * Cormorant Garamond - Elegant serif for editorial moments
  * A refined serif with beautiful italics, used for taglines and emphasis.
- * Provides contrast to DM Sans while maintaining luxury aesthetic.
+ * Loads only critical weight/style
  */
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-serif",
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+  weight: ["400", "500"], // Reduced from 3 to 2 weights
+  style: ["normal"], // Removed italic - rarely used
+  preload: false, // Don't preload - not critical path
 });
 
 /**
@@ -36,7 +39,8 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-mono",
-  weight: ["400", "500"],
+  weight: ["400"], // Reduced to single weight
+  preload: false, // Don't preload - not critical path
 });
 
 export const metadata: Metadata = {
@@ -66,8 +70,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${cormorantGaramond.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-body antialiased pt-14">
+    <html 
+      lang="en" 
+      className={`${dmSans.variable} ${cormorantGaramond.variable} ${jetbrainsMono.variable}`}
+      // Prevent white flash before CSS loads
+      style={{ backgroundColor: "#1a0938" }}
+    >
+      <body 
+        className="font-body antialiased pt-14"
+        // Ensure dark background is immediate
+        style={{ backgroundColor: "#1a0938" }}
+      >
         <TopNav />
         {children}
       </body>

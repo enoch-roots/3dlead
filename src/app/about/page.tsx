@@ -27,23 +27,29 @@ export default function AboutPage() {
 
         <div className="max-w-6xl mx-auto relative z-10">
           {/* Section Header */}
-          <FadeIn className="text-center mb-12 md:mb-16">
+          <div className="text-center mb-12 md:mb-16">
+            {/* Instant - no fade */}
             <p className="text-brand-400 text-xs uppercase tracking-[0.3em] font-medium mb-4">
               The Visionaries
             </p>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-5 leading-tight">
-              <span className="text-white">Meet the</span>
-              <br className="md:hidden" />
-              <span className="hidden md:inline"> </span>
-              <span className="bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent">
-                Founders
-              </span>
-            </h2>
-            <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
-              Designed by audio engineers and musicians who understand sound as
-              something you don’t just hear, but feel.
-            </p>
-          </FadeIn>
+            {/* Staggered fade-ins */}
+            <FadeIn duration={300} delay={0}>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-5 leading-tight">
+                <span className="text-white">Meet the</span>
+                <br className="md:hidden" />
+                <span className="hidden md:inline"> </span>
+                <span className="bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent">
+                  Founders
+                </span>
+              </h2>
+            </FadeIn>
+            <FadeIn duration={300} delay={100}>
+              <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
+                Designed by audio engineers and musicians who understand sound
+                as something you don&apos;t just hear, but feel.
+              </p>
+            </FadeIn>
+          </div>
 
           {/* Founders Grid */}
           <div className="space-y-16 md:space-y-24">
