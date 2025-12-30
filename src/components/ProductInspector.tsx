@@ -34,7 +34,7 @@ interface HotspotData {
 const hotspots: HotspotData[] = [
   {
     id: "A",
-    x: 34.5, // H7
+    x: 37, // H7
     y: 36.75,
     label: "A",
     title: "Duvet Cover",
@@ -58,8 +58,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "B",
-    x: 47.5, // M10
-    y: 62.5,
+    x: 52, // M10
+    y: 66,
     label: "B",
     title: "Haptic Resonator Array",
     structured: {
@@ -78,7 +78,7 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "C",
-    x: 65, // intersection L13/L14/M13/M14
+    x: 70, // intersection L13/L14/M13/M14
     y: 58,
     label: "C",
     title: "EMF Shielding Liner",
@@ -101,8 +101,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "D",
-    x: 77.5, // F17
-    y: 27.5,
+    x: 79, // F17
+    y: 20,
     label: "D",
     title: "Grounding Connection",
     structured: {
