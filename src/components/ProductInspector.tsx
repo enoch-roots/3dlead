@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import ProductDrawer from "./ProductDrawer";
 import { EmailCaptureModal } from "./sections";
+import { preloadModel } from "./ModelViewer";
 
 interface StructuredDescription {
   main: string; // Primary description sentence
@@ -146,9 +147,11 @@ const hotspots: HotspotData[] = [
 ];
 
 export default function ProductInspector() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeHotspot, setActiveHotspot] = useState<HotspotData | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [modelsPreloaded, setModelsPreloaded] = useState(false);
 
   const handleHotspotClick = (hotspot: HotspotData) => {
     setActiveHotspot(hotspot);
@@ -195,9 +198,36 @@ export default function ProductInspector() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isDrawerOpen, handleNavigate]);
 
+  // Preload 3D models progressively when section comes into view
+  useEffect(() => {
+    if (modelsPreloaded) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setModelsPreloaded(true);
+          // Stagger preloading to avoid bandwidth saturation
+          hotspots.forEach((hotspot, index) => {
+            setTimeout(() => {
+              preloadModel(hotspot.model);
+            }, index * 200); // 200ms between each model
+          });
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" } // Start preloading 200px before visible
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [modelsPreloaded]);
+
   return (
     <>
       <div
+        ref={containerRef}
         className="relative rounded-2xl overflow-hidden aspect-square
         bg-gradient-to-br from-brand-800/80 to-brand-900/60
         border border-white/10
