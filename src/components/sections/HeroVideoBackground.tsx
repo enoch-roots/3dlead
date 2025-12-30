@@ -8,8 +8,18 @@ export default function HeroVideoBackground() {
   const [loadMobileVideo, setLoadMobileVideo] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fadeOutImage, setFadeOutImage] = useState(false);
+  const [viewportSize, setViewportSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
 
   useEffect(() => {
+    // Capture viewport size on mount - this prevents jitter on iOS
+    // Use the maximum of innerHeight and screen height to ensure coverage
+    const width = window.innerWidth;
+    const height = Math.max(window.innerHeight, window.screen.height);
+    setViewportSize({ width, height });
+
     // Detect mobile on mount
     const checkMobile = window.matchMedia("(max-width: 767px)").matches;
     setIsMobile(checkMobile);
@@ -39,25 +49,46 @@ export default function HeroVideoBackground() {
     }
   }, []);
 
-  // Gradually fade out the image once video starts loading
+  // Gradually fade out the image once video has had time to buffer and play
+  // Using a longer delay to ensure video is actually playing before fading
   useEffect(() => {
     if (loadDesktopVideo || loadMobileVideo) {
-      // Wait for video to buffer/start playing before fading
+      // Wait 5 seconds for video to buffer and start playing
+      // This is conservative to prevent showing background color
       const timer = setTimeout(() => {
         setFadeOutImage(true);
-      }, 2000); // 2 second delay to let video buffer
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, [loadDesktopVideo, loadMobileVideo]);
 
+  // Calculate fixed dimensions for mobile video (9:16 aspect ratio)
+  const getMobileVideoDimensions = () => {
+    if (!viewportSize) return { width: "100vw", height: "100vh" };
+    const { width: vw, height: vh } = viewportSize;
+    // For 9:16 video to cover viewport
+    const videoWidth = Math.max(vw, vh * (9 / 16));
+    const videoHeight = Math.max(vh, vw * (16 / 9));
+    return { width: `${videoWidth}px`, height: `${videoHeight}px` };
+  };
+
+  const mobileDimensions = getMobileVideoDimensions();
+
   return (
-    <div className="fixed inset-0 w-full h-full overflow-hidden z-0">
+    <div
+      className="fixed inset-0 overflow-hidden z-0"
+      style={{
+        // Use fixed pixel dimensions on mobile to prevent iOS jitter
+        width: viewportSize ? `${viewportSize.width}px` : "100vw",
+        height: viewportSize ? `${viewportSize.height}px` : "100vh",
+      }}
+    >
       {/* Background image - fades out gradually when video is ready */}
       <div
         className="absolute inset-0 z-[1]"
         style={{
           opacity: fadeOutImage ? 0 : 1,
-          transition: "opacity 4s ease-out", // Very gradual 4 second fade
+          transition: "opacity 4s ease-out",
           pointerEvents: fadeOutImage ? "none" : "auto",
         }}
       >
@@ -97,8 +128,8 @@ export default function HeroVideoBackground() {
         />
       )}
 
-      {/* Mobile video (9:16) - deferred loading, hidden on desktop */}
-      {loadMobileVideo && isMobile && (
+      {/* Mobile video (9:16) - uses fixed pixel dimensions to prevent iOS jitter */}
+      {loadMobileVideo && isMobile && viewportSize && (
         <iframe
           src="https://player.vimeo.com/video/1150229558?autopause=0&background=1&autoplay=1&muted=1&loop=1&playsinline=1&quality=360p"
           className="block md:hidden"
@@ -106,8 +137,8 @@ export default function HeroVideoBackground() {
             position: "absolute",
             top: "50%",
             left: "50%",
-            width: "max(100vw, 56.25vh)",
-            height: "max(100vh, 177.78vw)",
+            width: mobileDimensions.width,
+            height: mobileDimensions.height,
             transform: "translate(-50%, -50%)",
             border: "none",
             pointerEvents: "none",

@@ -130,7 +130,9 @@ export default function FadeIn({
             style={{
               background:
                 "radial-gradient(ellipse at center, rgba(139,92,246,0.18) 0%, rgba(99,99,216,0.10) 50%, transparent 80%)",
-              animation: showSkeleton ? "pulse-glow 2.5s ease-in-out infinite" : "none",
+              animation: showSkeleton
+                ? "pulse-glow 2.5s ease-in-out infinite"
+                : "none",
             }}
           />
         </div>
@@ -162,7 +164,8 @@ export default function FadeIn({
       {/* Keyframe styles */}
       <style jsx>{`
         @keyframes pulse-glow {
-          0%, 100% {
+          0%,
+          100% {
             opacity: 0.3;
             transform: scale(0.95);
           }

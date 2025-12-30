@@ -56,6 +56,11 @@ export const metadata: Metadata = {
     "luxury sleep technology",
   ],
   authors: [{ name: "Sound Blanket" }],
+  icons: {
+    icon: "/images/justlogo3.png",
+    shortcut: "/images/justlogo3.png",
+    apple: "/images/justlogo3.png",
+  },
   openGraph: {
     title: "Sound Blanket™ | Vibroacoustic Sleep Technology",
     description:
