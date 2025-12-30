@@ -16,6 +16,7 @@ export default function TopNav() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/how-it-works", label: "How It Works" },
+    { href: "/faq", label: "FAQ" },
     { href: "/about", label: "About Us" },
   ];
 
@@ -90,7 +91,7 @@ export default function TopNav() {
               className="hidden md:block hover:opacity-80 transition-opacity"
             >
               <Image
-                src="/images/textlogo3.png"
+                src="/images/sb_logo_text.png"
                 alt="Sound Blanket"
                 width={120}
                 height={40}
@@ -108,7 +109,7 @@ export default function TopNav() {
               className="md:hidden hover:opacity-80 transition-opacity"
             >
               <Image
-                src="/images/justlogo3.png"
+                src="/images/sb_logo_short.png"
                 alt="Sound Blanket"
                 width={40}
                 height={40}
@@ -165,27 +166,29 @@ export default function TopNav() {
         </div>
       </nav>
 
-      {/* Info Bar - slides behind nav on scroll */}
-      <div
-        className="fixed left-0 right-0 z-40 overflow-hidden transition-all duration-300 ease-out"
-        style={{
-          top: "56px", // Below the nav
-          transform: `translateY(${-scrollProgress * 100}%)`,
-          opacity: 1 - scrollProgress,
-          pointerEvents: scrollProgress >= 1 ? "none" : "auto",
-        }}
-      >
+      {/* Info Bar - slides behind nav on scroll (hidden on survey page) */}
+      {pathname !== "/survey" && (
         <div
-          className="bg-brand-900/40 backdrop-blur-md border-b border-white/5
-            py-2 text-center"
+          className="fixed left-0 right-0 z-40 overflow-hidden transition-all duration-300 ease-out"
+          style={{
+            top: "56px", // Below the nav
+            transform: `translateY(${-scrollProgress * 100}%)`,
+            opacity: 1 - scrollProgress,
+            pointerEvents: scrollProgress >= 1 ? "none" : "auto",
+          }}
         >
-          <p className="text-xs md:text-sm text-brand-200/80 font-medium tracking-wide">
-            <span className="mx-2">
-              Early Access Now Open · Limited Founder Pricing Available
-            </span>
-          </p>
+          <div
+            className="bg-brand-900/40 backdrop-blur-md border-b border-white/5
+              py-2 text-center"
+          >
+            <p className="text-xs md:text-sm text-brand-200/80 font-semibold tracking-wide">
+              <span className="mx-2">
+                Early Access Now Open · Limited Founder Pricing Available
+              </span>
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Mobile Menu Drawer */}
       <div
@@ -207,13 +210,23 @@ export default function TopNav() {
             bg-gradient-to-b from-brand-900 via-brand-950 to-brand-950
             shadow-[4px_0_40px_rgba(0,0,0,0.5)]
             transform transition-transform duration-300 ease-out
+            overflow-hidden
             ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
+          {/* Green gradient splashes - bottom 50% */}
+          <div className="absolute bottom-0 left-0 right-0 h-1/2 pointer-events-none">
+            {/* Left side glow */}
+            <div className="absolute bottom-20 -left-20 w-48 h-48 bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_70%)] blur-2xl" />
+            {/* Right side glow */}
+            <div className="absolute bottom-40 -right-16 w-40 h-40 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.12)_0%,transparent_70%)] blur-2xl" />
+            {/* Bottom center subtle glow */}
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.1)_0%,transparent_60%)] blur-xl" />
+          </div>
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-4 border-b border-white/10">
             <a href="/" className="hover:opacity-80 transition-opacity">
               <Image
-                src="/images/textlogo3.png"
+                src="/images/sb_logo_text.png"
                 alt="Sound Blanket"
                 width={100}
                 height={33}
@@ -261,7 +274,7 @@ export default function TopNav() {
                     href={link.href}
                     className={`block px-4 py-3 rounded-xl text-base font-medium transition-all ${
                       isActive(link.href)
-                        ? "text-white bg-gradient-to-r from-brand-500/20 to-brand-400/10 border-l-2 border-brand-400"
+                        ? "text-white bg-gradient-to-r from-emerald-500/20 to-teal-400/10 border-l-2 border-emerald-400"
                         : "text-brand-200 hover:text-white hover:bg-white/5"
                     }`}
                   >
@@ -293,11 +306,11 @@ export default function TopNav() {
                   setTimeout(() => setShowVideoModal(true), 300);
                 }}
                 className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-base font-medium 
-                  text-brand-200 hover:text-white hover:bg-white/5 transition-all"
+                  text-emerald-100 hover:text-white hover:bg-emerald-500/10 transition-all"
               >
-                <div className="w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/30 to-teal-500/20 border border-emerald-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(52,211,153,0.2)]">
                   <svg
-                    className="w-4 h-4 text-brand-400 ml-0.5"
+                    className="w-4 h-4 text-emerald-400 ml-0.5"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -349,8 +362,78 @@ export default function TopNav() {
             </div>
           </nav>
 
+          {/* Drawer Footer */}
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            {/* Divider */}
+            <div className="border-t border-white/10 mb-4" />
+
+            {/* Social Links */}
+            <div
+              className={`flex items-center justify-center gap-6 mb-4 transform transition-all duration-300 ease-out ${
+                menuOpen
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              }`}
+              style={{
+                transitionDelay: menuOpen
+                  ? `${200 + navLinks.length * 50}ms`
+                  : "0ms",
+              }}
+            >
+              {/* Instagram */}
+              <a
+                href="https://www.instagram.com/soundblanket.io"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 rounded-full bg-white/5 hover:bg-white/10 transition-colors group"
+                aria-label="Follow us on Instagram"
+              >
+                <svg
+                  className="w-5 h-5 text-brand-300 group-hover:text-white transition-colors"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+              </a>
+
+              {/* YouTube */}
+              <a
+                href="https://www.youtube.com/@SoundBlanketExperience"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 rounded-full bg-white/5 hover:bg-white/10 transition-colors group"
+                aria-label="Subscribe on YouTube"
+              >
+                <svg
+                  className="w-5 h-5 text-brand-300 group-hover:text-white transition-colors"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+              </a>
+            </div>
+
+            {/* Copyright */}
+            <p
+              className={`text-center text-xs text-brand-400/50 transform transition-all duration-300 ease-out ${
+                menuOpen
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              }`}
+              style={{
+                transitionDelay: menuOpen
+                  ? `${250 + navLinks.length * 50}ms`
+                  : "0ms",
+              }}
+            >
+              © {new Date().getFullYear()} Sound Blanket
+            </p>
+          </div>
+
           {/* Bottom decoration */}
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-brand-500/5 to-transparent pointer-events-none" />
+          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-emerald-500/8 to-transparent pointer-events-none -z-10" />
         </div>
       </div>
 

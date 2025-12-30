@@ -119,13 +119,13 @@ export default function EmailCapture({
       {/* Header */}
       {!hideHeader && (
         <div className={`text-center mb-4`}>
-          <h3 className="font-display font-bold mb-1 text-xl md:text-2xl">
+          <h3 className="font-display font-extrabold mb-1 text-[22px] md:text-2xl">
             <span className="text-white">Create a </span>
             <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
               Sleep Sanctuary
             </span>
           </h3>
-          <p className="text-sm text-white/70 font-medium tracking-wide">
+          <p className="text-sm text-white/85 font-semibold tracking-wide">
             No headphones. No subscriptions. Just unwind.
           </p>
         </div>
@@ -175,11 +175,11 @@ export default function EmailCapture({
             <button
               type="submit"
               disabled={submitting || !isValidEmail}
-              className={`w-full py-3.5 px-6 rounded-xl font-bold transition-all duration-300 relative overflow-hidden group
+              className={`w-full py-3.5 px-6 rounded-xl font-extrabold text-[15px] transition-all duration-300 relative overflow-hidden group
                 ${
                   isValidEmail && !submitting
-                    ? "bg-gradient-to-r from-[#34d399] to-[#6ee7b7] text-brand-950 shadow-[0_4px_35px_rgba(52,211,153,0.5),0_0_20px_rgba(52,211,153,0.3)] hover:shadow-[0_4px_45px_rgba(52,211,153,0.7),0_0_30px_rgba(52,211,153,0.4)] hover:scale-[1.02] active:scale-[0.99]"
-                    : "bg-[#6ee7b7]/20 text-[#6ee7b7]/40 cursor-not-allowed"
+                    ? "bg-gradient-to-r from-[#34d399] to-[#6ee7b7] text-brand-950/95 shadow-[0_4px_35px_rgba(52,211,153,0.5),0_0_20px_rgba(52,211,153,0.3)] hover:shadow-[0_4px_45px_rgba(52,211,153,0.7),0_0_30px_rgba(52,211,153,0.4)] hover:scale-[1.02] active:scale-[0.99]"
+                    : "bg-[#6ee7b7]/20 text-[#6ee7b7]/50 cursor-not-allowed"
                 }`}
             >
               {/* Shimmer effect */}
@@ -193,7 +193,7 @@ export default function EmailCapture({
                   Joining...
                 </span>
               ) : (
-                <span className="relative z-10 font-extrabold">
+                <span className="relative z-10">
                   Get Launch Updates →
                 </span>
               )}

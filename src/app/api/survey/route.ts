@@ -17,13 +17,284 @@ interface SurveyPayload {
   email?: string;
   firstName: string;
   lastName?: string;
+  phone?: string;
   [key: string]: string | string[] | undefined;
+}
+
+/**
+ * Generate dynamic tags based on survey responses
+ * Following GoHighLevel best practices:
+ * - Kebab-case for consistency
+ * - Prefixes for categorization (intent:, source:, etc.)
+ * - Human-readable labels
+ * - Actionable for automations
+ */
+function generateTags(data: SurveyPayload): string[] {
+  const tags: string[] = [];
+
+  // ============================================
+  // BASE TAGS - Always applied
+  // ============================================
+  tags.push("vip");
+  tags.push("vip-survey-complete");
+  tags.push("early-access");
+  tags.push("pre-launch");
+
+  // ============================================
+  // INTENT LEVEL TAGS
+  // ============================================
+  const intentLevel = data["contact.ksinterestlevel"] as string;
+  if (intentLevel) {
+    if (intentLevel === "Low Intent") {
+      tags.push("intent:low");
+      tags.push("nurture-sequence");
+    } else if (intentLevel === "Medium Intent") {
+      tags.push("intent:medium");
+      tags.push("warm-lead");
+    } else if (intentLevel === "High Intent") {
+      tags.push("intent:high");
+      tags.push("hot-lead");
+      tags.push("priority-follow-up");
+    }
+  }
+
+  // ============================================
+  // SLEEP CHALLENGE TAGS (multi-select)
+  // ============================================
+  const challenges = data["contact.sleepchallenges"] as string[] | undefined;
+  if (challenges && Array.isArray(challenges)) {
+    if (challenges.includes("Difficulty falling asleep")) {
+      tags.push("challenge:falling-asleep");
+    }
+    if (challenges.includes("Waking up at night")) {
+      tags.push("challenge:night-waking");
+    }
+    if (challenges.includes("High stress or anxiety")) {
+      tags.push("challenge:stress-anxiety");
+      tags.push("stress-focused");
+    }
+    if (challenges.includes("EMF Sensitivity / Tech overload")) {
+      tags.push("challenge:emf-sensitivity");
+      tags.push("emf-focused");
+    }
+    if (challenges.includes("I just want deeper, restorative sleep")) {
+      tags.push("challenge:deeper-sleep");
+      tags.push("sleep-focused");
+    }
+    // Composite: Multiple challenges = complex needs
+    if (challenges.length >= 3) {
+      tags.push("multi-challenge");
+      tags.push("high-need");
+    }
+  }
+
+  // ============================================
+  // INTEREST/MOTIVATION TAGS (multi-select)
+  // ============================================
+  const interests = data["contact.reasonsforinterest"] as string[] | undefined;
+  if (interests && Array.isArray(interests)) {
+    if (interests.includes("Improved sleep quality")) {
+      tags.push("interest:sleep-quality");
+    }
+    if (interests.includes("EMF protection")) {
+      tags.push("interest:emf-protection");
+      tags.push("emf-buyer");
+    }
+    if (interests.includes("Stress reduction + relaxation")) {
+      tags.push("interest:relaxation");
+      tags.push("wellness-buyer");
+    }
+    if (interests.includes("Bio-electric grounding")) {
+      tags.push("interest:grounding");
+      tags.push("biohacker");
+    }
+    if (interests.includes("Vibroacoustic frequency effects")) {
+      tags.push("interest:vibroacoustic");
+      tags.push("tech-enthusiast");
+    }
+    if (interests.includes("Creating a sleep sanctuary")) {
+      tags.push("interest:sleep-sanctuary");
+      tags.push("lifestyle-buyer");
+    }
+    // Composite: Interested in tech features
+    const techInterests = ["EMF protection", "Bio-electric grounding", "Vibroacoustic frequency effects"];
+    if (interests.filter(i => techInterests.includes(i)).length >= 2) {
+      tags.push("tech-forward");
+    }
+  }
+
+  // ============================================
+  // BUDGET TAGS
+  // ============================================
+  const budget = data["contact.wellnessbudget"] as string;
+  if (budget) {
+    if (budget === "<$299") {
+      tags.push("budget:under-300");
+      tags.push("price-sensitive");
+    } else if (budget === "$300-$499") {
+      tags.push("budget:300-499");
+      tags.push("mid-budget");
+    } else if (budget === "$500-$749") {
+      tags.push("budget:500-749");
+      tags.push("qualified-budget");
+    } else if (budget === "$750-$999") {
+      tags.push("budget:750-999");
+      tags.push("high-value-prospect");
+      tags.push("premium-buyer");
+    } else if (budget === "$1000+") {
+      tags.push("budget:1000-plus");
+      tags.push("high-value-prospect");
+      tags.push("premium-buyer");
+      tags.push("whale");
+    }
+  }
+
+  // ============================================
+  // LAUNCH DAY BACKING TAGS
+  // ============================================
+  const backing = data["contact.dayonebackinglikelihood"] as string;
+  if (backing) {
+    if (backing === "Probably not") {
+      tags.push("backing:unlikely");
+      tags.push("long-term-nurture");
+    } else if (backing === "Maybe") {
+      tags.push("backing:maybe");
+      tags.push("fence-sitter");
+      tags.push("needs-convincing");
+    } else if (backing === "Probably") {
+      tags.push("backing:likely");
+      tags.push("launch-candidate");
+      tags.push("day-one-potential");
+    } else if (backing === "Definitely") {
+      tags.push("backing:definite");
+      tags.push("launch-day-buyer");
+      tags.push("founder-candidate");
+      tags.push("vip-priority");
+    }
+  }
+
+  // ============================================
+  // DISCOVERY SOURCE TAGS
+  // ============================================
+  const source = data["contact.heardabout_us"] as string;
+  if (source) {
+    const sourceMap: Record<string, string[]> = {
+      "Instagram": ["source:instagram", "social-media-lead"],
+      "TikTok": ["source:tiktok", "social-media-lead"],
+      "Youtube": ["source:youtube", "video-lead", "social-media-lead"],
+      "Referral / Friend": ["source:referral", "word-of-mouth", "referred-lead"],
+      "Search": ["source:search", "organic-search", "high-intent-search"],
+      "Other": ["source:other"],
+    };
+    if (sourceMap[source]) {
+      tags.push(...sourceMap[source]);
+    }
+  }
+
+  // ============================================
+  // EMAIL PREFERENCE TAGS
+  // ============================================
+  const emailPref = data["contact.emailpreference"] as string;
+  if (emailPref) {
+    if (emailPref === "Big announcements only") {
+      tags.push("email-pref:announcements-only");
+      tags.push("low-frequency");
+    } else if (emailPref === "Monthly updates") {
+      tags.push("email-pref:monthly");
+      tags.push("medium-frequency");
+    } else if (emailPref === "All updates (I love this stuff!)") {
+      tags.push("email-pref:all-updates");
+      tags.push("high-frequency");
+      tags.push("engaged-subscriber");
+      tags.push("super-fan");
+    }
+  }
+
+  // ============================================
+  // REGION TAGS
+  // ============================================
+  const region = data["contact.countryregion"] as string;
+  if (region) {
+    const regionMap: Record<string, string[]> = {
+      "USA": ["region:usa", "domestic", "us-shipping"],
+      "Canada": ["region:canada", "domestic", "canada-shipping"],
+      "UK": ["region:uk", "international", "uk-shipping"],
+      "EU": ["region:eu", "international", "eu-shipping"],
+      "Other": ["region:other", "international"],
+    };
+    if (regionMap[region]) {
+      tags.push(...regionMap[region]);
+    }
+  }
+
+  // ============================================
+  // SMS/PHONE TAGS
+  // ============================================
+  if (data.phone && data.phone.trim() !== "") {
+    tags.push("sms-opt-in");
+    tags.push("sms-priority");
+    tags.push("phone-collected");
+    tags.push("multi-channel");
+  }
+
+  // ============================================
+  // COMPOSITE/SCORING TAGS
+  // Based on multiple factors
+  // ============================================
+  
+  // Qualified Lead: High intent + Good budget + Likely to back
+  const isHighIntent = intentLevel === "High Intent";
+  const hasGoodBudget = ["$500-$749", "$750-$999", "$1000+"].includes(budget);
+  const likelyToBuy = ["Probably", "Definitely"].includes(backing);
+  
+  if (isHighIntent && hasGoodBudget && likelyToBuy) {
+    tags.push("qualified-lead");
+    tags.push("sales-ready");
+  }
+
+  // Founder Circle Candidate: Highest tier prospects
+  if (intentLevel === "High Intent" && 
+      backing === "Definitely" && 
+      ["$750-$999", "$1000+"].includes(budget)) {
+    tags.push("founder-circle");
+    tags.push("tier-1-prospect");
+  }
+
+  // Engaged Prospect: Shows multiple signs of engagement
+  const engagementSignals = [
+    emailPref === "All updates (I love this stuff!)",
+    backing === "Definitely",
+    intentLevel === "High Intent",
+    data.phone && data.phone.trim() !== "",
+  ].filter(Boolean).length;
+
+  if (engagementSignals >= 3) {
+    tags.push("highly-engaged");
+    tags.push("brand-advocate-potential");
+  }
+
+  // At-Risk: Needs nurturing
+  if (intentLevel === "Low Intent" || backing === "Probably not") {
+    tags.push("needs-nurturing");
+    if (hasGoodBudget) {
+      tags.push("budget-qualified-cold");
+    }
+  }
+
+  // ============================================
+  // TIMESTAMP TAG
+  // ============================================
+  const now = new Date();
+  const monthYear = `${now.toLocaleString('en-US', { month: 'short' }).toLowerCase()}-${now.getFullYear()}`;
+  tags.push(`cohort:${monthYear}`);
+
+  return [...new Set(tags)]; // Remove duplicates
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body: SurveyPayload = await request.json();
-    const { email, firstName, lastName, ...customFieldValues } = body;
+    const { email, firstName, lastName, phone, ...customFieldValues } = body;
 
     // Validate required fields - only firstName is required for VIP survey
     // Email should already be captured in a previous step
@@ -54,6 +325,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Generate dynamic tags based on survey responses
+    const tags = generateTags(body);
+
     let existingContact = null;
     let contactId: string;
 
@@ -78,12 +352,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (existingContact) {
-      // Update existing contact
+      // Update existing contact with new tags
       const updatePayload: Record<string, unknown> = {
         firstName,
         customFields,
+        tags, // Add all generated tags
       };
       if (lastName) updatePayload.lastName = lastName;
+      if (phone) updatePayload.phone = phone;
 
       const updateResponse = await axios.put(
         `https://services.leadconnectorhq.com/contacts/${existingContact.id}`,
@@ -99,16 +375,17 @@ export async function POST(request: NextRequest) {
       );
       contactId = updateResponse.data?.contact?.id || existingContact.id;
     } else {
-      // Create new contact
+      // Create new contact with all tags
       const createPayload: Record<string, unknown> = {
         locationId,
         firstName,
         customFields,
         source: "VIP Survey",
-        tags: ["vip-survey", "early-access"],
+        tags, // All generated tags
       };
       if (lastName) createPayload.lastName = lastName;
       if (email) createPayload.email = email;
+      if (phone) createPayload.phone = phone;
 
       const createResponse = await axios.post(
         `https://services.leadconnectorhq.com/contacts/`,

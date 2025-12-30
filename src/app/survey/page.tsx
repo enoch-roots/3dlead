@@ -17,7 +17,7 @@ const surveySteps = [
   {
     id: "sleep-challenges",
     title: "Your Challenges",
-    subtitle: "What keeps you up at night?",
+    subtitle: "What are you struggling with?",
     fieldKey: "contact.sleepchallenges",
     dataType: "CHECKBOX",
     options: [
@@ -104,7 +104,6 @@ type FormData = {
 };
 
 function SurveyContent({ email }: { email: string }) {
-
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
@@ -307,7 +306,7 @@ function SurveyContent({ email }: { email: string }) {
         <div className="fixed top-0 left-0 right-0 z-50">
           <div className="h-1 bg-brand-900/80 backdrop-blur-sm">
             <div
-              className="h-full bg-gradient-to-r from-brand-600 to-brand-400 transition-all duration-500 ease-out"
+              className="h-full bg-gradient-to-r from-brand-600 via-teal-500 to-emerald-400 transition-all duration-500 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -346,9 +345,9 @@ function SurveyContent({ email }: { email: string }) {
                   key={index}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     index === currentStep
-                      ? "w-8 bg-gradient-to-r from-brand-600 to-brand-400"
+                      ? "w-8 bg-gradient-to-r from-brand-600 via-teal-500 to-emerald-400"
                       : index < currentStep
-                      ? "w-2 bg-brand-400"
+                      ? "w-2 bg-emerald-400"
                       : "w-2 bg-brand-800"
                   }`}
                 />
@@ -361,6 +360,126 @@ function SurveyContent({ email }: { email: string }) {
           </div>
         </div>
 
+        {/* Waitlist Confirmation + VIP Upsell - only on first step */}
+        {currentStep === 0 && (
+          <div className="px-4 pt-2 space-y-2">
+            <div className="max-w-md mx-auto">
+              {/* Part 1: Waitlist Confirmation (Green) */}
+              <div
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl
+                bg-gradient-to-r from-emerald-500/15 via-emerald-400/10 to-teal-500/15
+                border border-emerald-400/30
+                shadow-[0_0_20px_rgba(52,211,153,0.1)]
+                backdrop-blur-sm"
+              >
+                {/* Checkmark icon */}
+                <div
+                  className="shrink-0 w-9 h-9 rounded-full 
+                  bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500
+                  flex items-center justify-center
+                  shadow-[0_0_15px_rgba(52,211,153,0.4)]"
+                >
+                  <svg
+                    className="w-4 h-4 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={3}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+
+                {/* Text */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-emerald-300">
+                    You&apos;re on the waitlist!
+                  </p>
+                  <p className="text-xs text-emerald-400/60">
+                    Check your inbox for a confirmation email.
+                  </p>
+                </div>
+              </div>
+
+              {/* Part 2: VIP Upsell (Purple/Brand) */}
+              <div
+                className="mt-2 relative overflow-hidden rounded-2xl
+                bg-gradient-to-r from-brand-600/20 via-brand-500/15 to-brand-400/20
+                border border-brand-400/30
+                shadow-[0_0_25px_rgba(99,99,216,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]
+                backdrop-blur-sm"
+              >
+                {/* Header */}
+                <div className="px-4 py-3 border-b border-brand-400/20">
+                  <p className="text-sm font-semibold text-brand-200 text-center">
+                    Complete this one-minute quiz to get VIP perks
+                  </p>
+                </div>
+
+                {/* Perks grid */}
+                <div className="px-4 py-3">
+                  <div className="flex items-center justify-center gap-4 text-[11px] text-brand-300/90">
+                    <span className="flex items-center gap-1.5">
+                      <svg
+                        className="w-3.5 h-3.5 text-brand-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                        />
+                      </svg>
+                      Priority access
+                    </span>
+                    <span className="w-px h-3 bg-brand-400/30" />
+                    <span className="flex items-center gap-1.5">
+                      <svg
+                        className="w-3.5 h-3.5 text-brand-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      Early bird pricing
+                    </span>
+                    <span className="w-px h-3 bg-brand-400/30" />
+                    <span className="flex items-center gap-1.5">
+                      <svg
+                        className="w-3.5 h-3.5 text-brand-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                        />
+                      </svg>
+                      Limited quantities
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Main content area */}
         <div className="flex-1 flex flex-col justify-center px-4 py-4 -mt-8">
           <div className="w-full max-w-md mx-auto">
@@ -370,30 +489,34 @@ function SurveyContent({ email }: { email: string }) {
               className={`animate-fade-up`}
               style={{ animationDuration: "0.4s" }}
             >
-              {/* VIP Badge */}
-              <div className="text-center mb-3">
-                <span
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider
-                  bg-gradient-to-r from-brand-600/30 to-brand-400/20
-                  border border-brand-400/40 text-brand-300
-                  shadow-[0_0_20px_rgba(99,99,216,0.2)]"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
-                  Join the VIP List
-                </span>
-              </div>
+              {/* VIP Badge - only on first step */}
+              {currentStep === 0 && (
+                <div className="text-center mb-3">
+                  <span
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider
+                    bg-gradient-to-r from-brand-600/30 to-brand-400/20
+                    border border-brand-400/40 text-brand-300
+                    shadow-[0_0_20px_rgba(99,99,216,0.2)]"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
+                    Join the VIP List
+                  </span>
+                </div>
+              )}
 
               {/* Header */}
-              <div className="text-center mb-5">
-                <h1 className="text-fluid-4xl font-display font-bold mb-2">
+              <div className="text-center mb-6">
+                <h1 className="text-4xl md:text-5xl font-display font-extrabold mb-3 tracking-tight">
                   <span className="text-white">
                     {currentStepData.title.split(" ").slice(0, -1).join(" ")}
                   </span>{" "}
-                  <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-brand-500 to-emerald-400 bg-clip-text text-transparent">
                     {currentStepData.title.split(" ").slice(-1)}
                   </span>
                 </h1>
-                <p className="text-brand-200">{currentStepData.subtitle}</p>
+                <p className="text-lg md:text-xl text-brand-200 font-medium">
+                  {currentStepData.subtitle}
+                </p>
               </div>
 
               {/* Step 0: Name + Interest */}
@@ -414,6 +537,8 @@ function SurveyContent({ email }: { email: string }) {
                     </label>
                     <input
                       type="text"
+                      name="given-name"
+                      autoComplete="given-name"
                       value={formData.firstName}
                       onChange={(e) =>
                         setFormData((prev) => ({
@@ -462,13 +587,15 @@ function SurveyContent({ email }: { email: string }) {
                             className={`py-3 px-4 rounded-xl text-center transition-all duration-300 border
                               ${
                                 isSelected
-                                  ? "bg-gradient-to-r from-brand-600/60 to-brand-400/40 border-brand-400/70 shadow-[0_0_25px_rgba(99,99,216,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]"
-                                  : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
+                                  ? "bg-gradient-to-r from-emerald-600/40 via-teal-500/30 to-brand-500/40 border-emerald-400/50 shadow-[0_0_20px_rgba(52,211,153,0.3),inset_0_1px_0_rgba(255,255,255,0.1)]"
+                                  : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-emerald-400/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
                               }`}
                           >
                             <span
                               className={`font-semibold transition-colors ${
-                                isSelected ? "text-white" : "text-brand-300/80"
+                                isSelected
+                                  ? "text-emerald-50"
+                                  : "text-brand-300/80"
                               }`}
                             >
                               {option.replace(" Intent", "")}
@@ -523,8 +650,8 @@ function SurveyContent({ email }: { email: string }) {
                           className={`w-full flex items-center gap-4 p-3.5 rounded-xl text-left transition-all duration-300 border
                             ${
                               isSelected
-                                ? "bg-gradient-to-r from-brand-600/50 to-brand-400/30 border-brand-400/70 shadow-[0_0_25px_rgba(99,99,216,0.3),inset_0_1px_0_rgba(255,255,255,0.1)]"
-                                : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
+                                ? "bg-gradient-to-r from-emerald-600/30 via-teal-500/20 to-brand-500/30 border-emerald-400/50 shadow-[0_0_25px_rgba(52,211,153,0.25),0_0_10px_rgba(99,99,216,0.15),inset_0_1px_0_rgba(255,255,255,0.1)]"
+                                : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-emerald-400/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
                             }`}
                         >
                           {/* Custom checkbox/radio indicator */}
@@ -537,8 +664,8 @@ function SurveyContent({ email }: { email: string }) {
                             }
                             ${
                               isSelected
-                                ? "bg-gradient-to-r from-brand-600 to-brand-400 shadow-[0_0_12px_rgba(99,99,216,0.6)]"
-                                : "border-2 border-brand-400/40"
+                                ? "bg-gradient-to-br from-emerald-400 via-teal-400 to-emerald-500 shadow-[0_0_12px_rgba(52,211,153,0.6)]"
+                                : "border-2 border-brand-400/40 group-hover:border-emerald-400/40"
                             }`}
                           >
                             {isSelected &&
@@ -563,7 +690,9 @@ function SurveyContent({ email }: { email: string }) {
 
                           <span
                             className={`font-medium transition-colors ${
-                              isSelected ? "text-white" : "text-brand-300/80"
+                              isSelected
+                                ? "text-emerald-50"
+                                : "text-brand-300/80"
                             }`}
                           >
                             {option}
@@ -577,6 +706,55 @@ function SurveyContent({ email }: { email: string }) {
                     <p className="text-brand-400/70 text-sm mt-3 text-center font-medium">
                       Select all that apply
                     </p>
+                  )}
+
+                  {/* SMS Phone Number - only on email-pref step */}
+                  {currentStepData.id === "email-pref" && (
+                    <div className="mt-5 pt-5 border-t border-white/10">
+                      <div className="flex items-start gap-2 mb-3">
+                        <label className="block text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
+                          SMS Updates
+                        </label>
+                        <span className="text-xs text-brand-400/60 font-medium px-2 py-0.5 rounded-full bg-brand-800/50 border border-brand-400/20">
+                          Optional (recommended)
+                        </span>
+                      </div>
+
+                      <input
+                        type="tel"
+                        name="phone"
+                        autoComplete="tel"
+                        value={(formData.phone as string) || ""}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            phone: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 rounded-xl
+                          bg-brand-950/70 border border-white/10
+                          text-white font-medium placeholder-brand-400/40
+                          focus:outline-none focus:border-brand-400/50 focus:bg-brand-900/50
+                          shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
+                          transition-all"
+                        placeholder="(555) 555-5555"
+                      />
+
+                      <div className="mt-3 flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/20">
+                        <svg
+                          className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 0L14.59 8.41L23 11L14.59 13.59L12 22L9.41 13.59L1 11L9.41 8.41L12 0Z" />
+                        </svg>
+                        <p className="text-xs text-emerald-300/90 leading-relaxed">
+                          <span className="font-semibold">Pro tip:</span> SMS
+                          subscribers get priority access to lock in the best
+                          Kickstarter pricing before it sells out.
+                        </p>
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
@@ -596,7 +774,9 @@ function SurveyContent({ email }: { email: string }) {
                   className={`w-full py-4 px-8 rounded-xl font-bold text-lg transition-all duration-300
                     ${
                       canProceed()
-                        ? "bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_30px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_40px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.99]"
+                        ? currentStep === totalSteps - 1
+                          ? "bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 text-white shadow-[0_4px_30px_rgba(52,211,153,0.4),0_0_20px_rgba(52,211,153,0.2)] hover:shadow-[0_4px_40px_rgba(52,211,153,0.6),0_0_30px_rgba(52,211,153,0.3)] hover:scale-[1.02] active:scale-[0.99]"
+                          : "bg-gradient-to-r from-brand-500 to-emerald-400 text-white shadow-[0_4px_30px_rgba(52,211,153,0.25),0_0_15px_rgba(99,99,216,0.2)] hover:shadow-[0_4px_40px_rgba(52,211,153,0.4),0_0_20px_rgba(99,99,216,0.3)] hover:scale-[1.02] active:scale-[0.99]"
                         : "bg-brand-800/50 text-brand-400/50 cursor-not-allowed"
                     }
                     disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
@@ -605,8 +785,8 @@ function SurveyContent({ email }: { email: string }) {
                   {/* Shimmer */}
                   {canProceed() && (
                     <div
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
-                      -translate-x-full group-hover:translate-x-full transition-transform duration-700"
+                      className={`absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
+                      -translate-x-full group-hover:translate-x-full transition-transform duration-700`}
                     />
                   )}
 
@@ -616,9 +796,24 @@ function SurveyContent({ email }: { email: string }) {
                       Submitting...
                     </span>
                   ) : (
-                    <span className="relative z-10">
+                    <span className="relative z-10 flex items-center justify-center gap-2">
+                      {currentStep === totalSteps - 1 && (
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={2.5}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                      )}
                       {currentStep === totalSteps - 1
-                        ? "Complete Survey"
+                        ? "Become a VIP"
                         : "Continue"}
                     </span>
                   )}
@@ -649,11 +844,13 @@ function SurveyPageWrapper() {
 
 export default function SurveyPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-brand-950 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-brand-950 flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
       <SurveyPageWrapper />
     </Suspense>
   );

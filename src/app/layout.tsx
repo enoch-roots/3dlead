@@ -57,9 +57,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Sound Blanket" }],
   icons: {
-    icon: "/images/justlogo3.png",
-    shortcut: "/images/justlogo3.png",
-    apple: "/images/justlogo3.png",
+    icon: "/images/sb_logo_short.png",
+    shortcut: "/images/sb_logo_short.png",
+    apple: "/images/sb_logo_short.png",
   },
   openGraph: {
     title: "Sound Blanket™ | Vibroacoustic Sleep Technology",
@@ -75,13 +75,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html 
-      lang="en" 
+    <html
+      lang="en"
       className={`${dmSans.variable} ${cormorantGaramond.variable} ${jetbrainsMono.variable}`}
       // Prevent white flash before CSS loads
       style={{ backgroundColor: "#1a0938" }}
     >
-      <body 
+      <body
         className="font-body antialiased pt-14"
         // Ensure dark background is immediate
         style={{ backgroundColor: "#1a0938" }}

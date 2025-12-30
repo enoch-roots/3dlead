@@ -22,7 +22,7 @@ export default function HeroSection({ onWatchVideo }: HeroSectionProps) {
               Sound Blanket
             </span>
             <span
-              className="absolute -right-[0.7em] top-0 text-[0.5em] bg-gradient-to-r from-[#8b5cf6] via-[#a78bfa] to-[#c4b5fd] bg-clip-text text-transparent
+              className="absolute -right-[0.7em] top-[0.1em] text-[0.4em] bg-gradient-to-r from-[#8b5cf6] via-[#a78bfa] to-[#c4b5fd] bg-clip-text text-transparent opacity-60
                 drop-shadow-[-2px_2px_0_rgba(0,0,0,0.45)]"
             >
               ™
@@ -45,7 +45,7 @@ export default function HeroSection({ onWatchVideo }: HeroSectionProps) {
         </FadeIn>
         {/* Description */}
         <FadeIn delay={105} forceAnimate blur skeleton>
-          <p className="text-center text-white/65 text-sm md:text-base lg:text-base max-w-md mx-auto mt-2 leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+          <p className="text-center text-white/80 text-sm md:text-base lg:text-base font-medium max-w-md mx-auto mt-2 leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
             Vibroacoustic sleep technology designed to quiet the mind, ground
             the body, and support deeper rest.
           </p>
