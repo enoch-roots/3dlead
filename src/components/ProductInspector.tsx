@@ -58,8 +58,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "B",
-    x: 52, // M10
-    y: 66,
+    x: 70, // swapped with C
+    y: 58,
     label: "B",
     title: "Haptic Resonator Array",
     structured: {
@@ -78,8 +78,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "C",
-    x: 70, // intersection L13/L14/M13/M14
-    y: 58,
+    x: 52, // swapped with B
+    y: 66,
     label: "C",
     title: "EMF Shielding Liner",
     structured: {
@@ -122,8 +122,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "E",
-    x: 75, // intersection I15/I16/J15/J16
-    y: 45,
+    x: 55, // intersection I15/I16/J15/J16
+    y: 48,
     label: "E",
     title: "Comforter",
     structured: {
