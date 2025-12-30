@@ -37,6 +37,7 @@ export default function HomePage() {
         <SolutionSection />
         <CompetitiveComparisonSection onOpenModal={() => setShowModal(true)} />
         <ComparisonTableSection onOpenModal={() => setShowModal(true)} />
+
         <DesignedForSection />
         <BottomCTASection />
         <Footer />

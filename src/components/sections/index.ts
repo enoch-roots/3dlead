@@ -9,7 +9,7 @@ export { default as ComparisonTableSection } from "./ComparisonTableSection";
 export { default as DesignedForSection } from "./DesignedForSection";
 export { default as BottomCTASection } from "./BottomCTASection";
 export { default as EmailCaptureModal } from "./EmailCaptureModal";
-export { default as VideoModal } from "./VideoModal";
+export { default as VideoModal, type VideoSource } from "./VideoModal";
 export { default as Footer } from "./Footer";
 export { default as BackgroundLayers } from "./BackgroundLayers";
 export { default as HeroVideoBackground } from "./HeroVideoBackground";
