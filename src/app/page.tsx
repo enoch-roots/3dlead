@@ -18,6 +18,7 @@ import {
   BackgroundLayers,
   HeroVideoBackground,
 } from "@/components/sections";
+import CircleDivider from "@/components/CircleDivider";
 
 export default function HomePage() {
   const [showModal, setShowModal] = useState(false);
@@ -37,6 +38,7 @@ export default function HomePage() {
         <SolutionSection />
         <CompetitiveComparisonSection onOpenModal={() => setShowModal(true)} />
         <ComparisonTableSection onOpenModal={() => setShowModal(true)} />
+
         <DesignedForSection />
         <BottomCTASection />
         <Footer />
