@@ -69,6 +69,13 @@ export default function SolutionSection() {
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"
                 />
+                <svg
+                  className="relative z-10 w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
                 <span className="relative z-10">See How It Works</span>
               </button>
             </div>

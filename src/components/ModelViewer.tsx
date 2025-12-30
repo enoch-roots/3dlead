@@ -1,10 +1,29 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { PerspectiveCamera, useGLTF, Environment, ContactShadows } from "@react-three/drei";
+import {
+  PerspectiveCamera,
+  useGLTF,
+  Environment,
+  ContactShadows,
+} from "@react-three/drei";
 import { useRef, Suspense, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Group, MeshStandardMaterial, Mesh } from "three";
+
+/**
+ * Preload a single model during idle time
+ * Call this from parent components when appropriate (e.g., section in view)
+ */
+export function preloadModel(path: string) {
+  if (typeof window === "undefined") return;
+
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(() => useGLTF.preload(path), { timeout: 3000 });
+  } else {
+    setTimeout(() => useGLTF.preload(path), 100);
+  }
+}
 
 interface ModelProps {
   modelPath: string;
@@ -18,28 +37,35 @@ interface ModelProps {
   lightIntensity?: number;
 }
 
-function Model({ modelPath, initialRotation = [0, 0, 0], spinAxis = "y", scale = 1.2, position = [0, 0, 0], matteBlack = false }: ModelProps) {
+function Model({
+  modelPath,
+  initialRotation = [0, 0, 0],
+  spinAxis = "y",
+  scale = 1.2,
+  position = [0, 0, 0],
+  matteBlack = false,
+}: ModelProps) {
   const groupRef = useRef<Group>(null);
   const { scene } = useGLTF(modelPath);
 
   // Clone scene and apply matte black material if needed
   const processedScene = useMemo(() => {
     const clonedScene = scene.clone();
-    
+
     if (matteBlack) {
       const matteBlackMaterial = new MeshStandardMaterial({
         color: 0x1a1a1a,
         metalness: 0.1,
         roughness: 0.9,
       });
-      
+
       clonedScene.traverse((child) => {
         if (child instanceof Mesh) {
           child.material = matteBlackMaterial;
         }
       });
     }
-    
+
     return clonedScene;
   }, [scene, matteBlack]);
 
@@ -58,20 +84,28 @@ function Model({ modelPath, initialRotation = [0, 0, 0], spinAxis = "y", scale =
   });
 
   return (
-    <group ref={groupRef} scale={scale} rotation={initialRotation} position={position}>
+    <group
+      ref={groupRef}
+      scale={scale}
+      rotation={initialRotation}
+      position={position}
+    >
       <primitive object={processedScene} />
     </group>
   );
 }
 
-// Preload all models
-useGLTF.preload("/models/cover-stack.glb");
-useGLTF.preload("/models/puck-web2.glb");
-useGLTF.preload("/models/liner-stack.glb");
-useGLTF.preload("/models/copper-cable.glb");
-useGLTF.preload("/models/comforter-stack.glb");
-
-export default function ModelViewer({ modelPath, initialRotation, spinAxis, scale, position, shadowY = -1.5, matteBlack = false, lightColor, lightIntensity = 1 }: ModelProps) {
+export default function ModelViewer({
+  modelPath,
+  initialRotation,
+  spinAxis,
+  scale,
+  position,
+  shadowY = -1.5,
+  matteBlack = false,
+  lightColor,
+  lightIntensity = 1,
+}: ModelProps) {
   return (
     <Canvas shadows dpr={[1, 2]} className="w-full h-full">
       <PerspectiveCamera makeDefault position={[0, 0, 5]} fov={50} />
@@ -81,7 +115,14 @@ export default function ModelViewer({ modelPath, initialRotation, spinAxis, scal
 
       <Suspense fallback={null}>
         <group position={[0, 0, 0]}>
-          <Model modelPath={modelPath} initialRotation={initialRotation} spinAxis={spinAxis} scale={scale} position={position} matteBlack={matteBlack} />
+          <Model
+            modelPath={modelPath}
+            initialRotation={initialRotation}
+            spinAxis={spinAxis}
+            scale={scale}
+            position={position}
+            matteBlack={matteBlack}
+          />
         </group>
       </Suspense>
 
@@ -108,20 +149,20 @@ export default function ModelViewer({ modelPath, initialRotation, spinAxis, scal
       />
 
       {/* Fill Light - softens shadows */}
-      <spotLight 
-        position={[-5, 3, -5]} 
-        angle={0.4} 
-        penumbra={1} 
+      <spotLight
+        position={[-5, 3, -5]}
+        angle={0.4}
+        penumbra={1}
         intensity={1 * lightIntensity}
         color={lightColor || "#ffffff"}
       />
 
       {/* Rim Light - adds depth and separation */}
-      <spotLight 
-        position={[0, 5, -8]} 
-        angle={0.3} 
-        penumbra={1} 
-        intensity={0.8 * lightIntensity} 
+      <spotLight
+        position={[0, 5, -8]}
+        angle={0.3}
+        penumbra={1}
+        intensity={0.8 * lightIntensity}
         color={lightColor || "#6363d8"}
       />
 
@@ -130,4 +171,3 @@ export default function ModelViewer({ modelPath, initialRotation, spinAxis, scal
     </Canvas>
   );
 }
-

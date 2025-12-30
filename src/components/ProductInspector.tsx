@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import ProductDrawer from "./ProductDrawer";
 import { EmailCaptureModal } from "./sections";
+import { preloadModel } from "./ModelViewer";
 
 interface StructuredDescription {
   main: string; // Primary description sentence
@@ -33,7 +34,7 @@ interface HotspotData {
 const hotspots: HotspotData[] = [
   {
     id: "A",
-    x: 34.5, // H7
+    x: 37, // H7
     y: 36.75,
     label: "A",
     title: "Duvet Cover",
@@ -57,8 +58,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "B",
-    x: 47.5, // M10
-    y: 62.5,
+    x: 70, // swapped with C
+    y: 58,
     label: "B",
     title: "Haptic Resonator Array",
     structured: {
@@ -77,8 +78,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "C",
-    x: 65, // intersection L13/L14/M13/M14
-    y: 58,
+    x: 52, // swapped with B
+    y: 66,
     label: "C",
     title: "EMF Shielding Liner",
     structured: {
@@ -100,8 +101,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "D",
-    x: 77.5, // F17
-    y: 27.5,
+    x: 79, // F17
+    y: 20,
     label: "D",
     title: "Grounding Connection",
     structured: {
@@ -121,8 +122,8 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "E",
-    x: 75, // intersection I15/I16/J15/J16
-    y: 45,
+    x: 55, // intersection I15/I16/J15/J16
+    y: 48,
     label: "E",
     title: "Comforter",
     structured: {
@@ -146,9 +147,11 @@ const hotspots: HotspotData[] = [
 ];
 
 export default function ProductInspector() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeHotspot, setActiveHotspot] = useState<HotspotData | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [modelsPreloaded, setModelsPreloaded] = useState(false);
 
   const handleHotspotClick = (hotspot: HotspotData) => {
     setActiveHotspot(hotspot);
@@ -195,9 +198,36 @@ export default function ProductInspector() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isDrawerOpen, handleNavigate]);
 
+  // Preload 3D models progressively when section comes into view
+  useEffect(() => {
+    if (modelsPreloaded) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setModelsPreloaded(true);
+          // Stagger preloading to avoid bandwidth saturation
+          hotspots.forEach((hotspot, index) => {
+            setTimeout(() => {
+              preloadModel(hotspot.model);
+            }, index * 200); // 200ms between each model
+          });
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" } // Start preloading 200px before visible
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [modelsPreloaded]);
+
   return (
     <>
       <div
+        ref={containerRef}
         className="relative rounded-2xl overflow-hidden aspect-square
         bg-gradient-to-br from-brand-800/80 to-brand-900/60
         border border-white/10

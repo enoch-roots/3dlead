@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 
 export default function HeroVideoBackground() {
@@ -8,6 +8,9 @@ export default function HeroVideoBackground() {
   const [loadMobileVideo, setLoadMobileVideo] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fadeOutImage, setFadeOutImage] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const desktopIframeRef = useRef<HTMLIFrameElement>(null);
+  const mobileIframeRef = useRef<HTMLIFrameElement>(null);
   const [viewportSize, setViewportSize] = useState<{
     width: number;
     height: number;
@@ -49,18 +52,64 @@ export default function HeroVideoBackground() {
     }
   }, []);
 
-  // Gradually fade out the image once video has had time to buffer and play
-  // Using a longer delay to ensure video is actually playing before fading
+  // Listen for Vimeo error messages (security errors, playback issues, etc.)
   useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Only process messages from Vimeo
+      if (!event.origin.includes("vimeo.com")) return;
+
+      try {
+        const data =
+          typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+
+        // Check for error events from Vimeo player
+        if (data.event === "error" || data.method === "error") {
+          console.warn("Vimeo player error detected:", data);
+          setVideoError(true);
+        }
+
+        // Check for specific error messages in the data
+        if (data.error || data.message?.toLowerCase().includes("security")) {
+          console.warn("Vimeo security/error detected:", data);
+          setVideoError(true);
+        }
+      } catch {
+        // Not JSON or parsing failed - check if it's an error string
+        if (
+          typeof event.data === "string" &&
+          (event.data.includes("error") || event.data.includes("security"))
+        ) {
+          console.warn("Vimeo error string detected:", event.data);
+          setVideoError(true);
+        }
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+
+  // Gradually fade out the image once video has had time to buffer and play
+  // Only fade if no video error was detected
+  useEffect(() => {
+    if (videoError) {
+      // If there's an error, ensure image stays visible
+      setFadeOutImage(false);
+      return;
+    }
+
     if (loadDesktopVideo || loadMobileVideo) {
       // Wait 5 seconds for video to buffer and start playing
       // This is conservative to prevent showing background color
       const timer = setTimeout(() => {
-        setFadeOutImage(true);
+        // Double-check no error occurred during buffer time
+        if (!videoError) {
+          setFadeOutImage(true);
+        }
       }, 5000);
       return () => clearTimeout(timer);
     }
-  }, [loadDesktopVideo, loadMobileVideo]);
+  }, [loadDesktopVideo, loadMobileVideo, videoError]);
 
   // Calculate fixed dimensions for mobile video (9:16 aspect ratio)
   const getMobileVideoDimensions = () => {
@@ -107,9 +156,10 @@ export default function HeroVideoBackground() {
       {/* Video overlay gradient for text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-brand-950/60 via-brand-950/40 to-brand-950/95 z-10 pointer-events-none" />
 
-      {/* Desktop video (16:9) - deferred loading, hidden on mobile */}
-      {loadDesktopVideo && !isMobile && (
+      {/* Desktop video (16:9) - deferred loading, hidden on mobile or error */}
+      {loadDesktopVideo && !isMobile && !videoError && (
         <iframe
+          ref={desktopIframeRef}
           src="https://player.vimeo.com/video/1145508475?autopause=0&background=1&quality=540p"
           className="hidden md:block"
           style={{
@@ -128,9 +178,10 @@ export default function HeroVideoBackground() {
         />
       )}
 
-      {/* Mobile video (9:16) - uses fixed pixel dimensions to prevent iOS jitter */}
-      {loadMobileVideo && isMobile && viewportSize && (
+      {/* Mobile video (9:16) - uses fixed pixel dimensions, hidden on error */}
+      {loadMobileVideo && isMobile && viewportSize && !videoError && (
         <iframe
+          ref={mobileIframeRef}
           src="https://player.vimeo.com/video/1150229558?autopause=0&background=1&autoplay=1&muted=1&loop=1&playsinline=1&quality=360p"
           className="block md:hidden"
           style={{

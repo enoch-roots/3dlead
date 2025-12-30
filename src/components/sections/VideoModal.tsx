@@ -1,15 +1,36 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
 interface VideoModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
-  if (!isOpen) return null;
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black">
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  if (!isOpen || !mounted) return null;
+
+  const modalContent = (
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black">
       {/* Close button */}
       <button
         onClick={onClose}
@@ -33,10 +54,11 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
       {/* Video Player - Desktop version */}
       <div className="hidden md:block w-full h-full">
         <iframe
-          src="https://player.vimeo.com/video/1145508475?autoplay=1&loop=1&quality=1080p&dnt=1"
+          src="https://player.vimeo.com/video/1145508475?autoplay=1&autopause=0&dnt=1&title=0&byline=0&portrait=0"
           className="w-full h-full"
           style={{ border: "none" }}
-          allow="autoplay; fullscreen"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          referrerPolicy="strict-origin-when-cross-origin"
           title="Sound Blanket Full Video"
         />
       </div>
@@ -44,15 +66,16 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
       {/* Video Player - Mobile version */}
       <div className="block md:hidden w-full h-full">
         <iframe
-          src="https://player.vimeo.com/video/1145509274?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&loop=1&playsinline=1"
+          src="https://player.vimeo.com/video/1145509274?autoplay=1&autopause=0&playsinline=1&dnt=1&title=0&byline=0&portrait=0"
           className="w-full h-full"
           style={{ border: "none" }}
-          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
           title="Sound Blanket Full Video Mobile"
         />
       </div>
     </div>
   );
-}
 
+  return createPortal(modalContent, document.body);
+}
