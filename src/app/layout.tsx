@@ -68,6 +68,23 @@ export const metadata: Metadata = {
     description:
       "A vibroacoustic sleep system combining therapeutic vibration, brainwave entrainment, grounding, and EMF shielding to support deeper, more restorative rest.",
     type: "website",
+    siteName: "Sound Blanket",
+    url: "https://soundblanket.io",
+    images: [
+      {
+        url: "https://soundblanket.io/images/gradientRoomLogo.jpeg",
+        width: 1200,
+        height: 630,
+        alt: "Sound Blanket - Vibroacoustic Sleep Technology",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sound Blanket™ | Vibroacoustic Sleep Technology",
+    description:
+      "A vibroacoustic sleep system combining therapeutic vibration, brainwave entrainment, grounding, and EMF shielding to support deeper, more restorative rest.",
+    images: ["https://soundblanket.io/images/gradientRoomLogo.jpeg"],
   },
 };
 
