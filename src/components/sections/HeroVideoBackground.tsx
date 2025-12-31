@@ -17,15 +17,31 @@ export default function HeroVideoBackground() {
   } | null>(null);
 
   useEffect(() => {
-    // Capture viewport size on mount - this prevents jitter on iOS
-    // Use the maximum of innerHeight and screen height to ensure coverage
-    const width = window.innerWidth;
-    const height = Math.max(window.innerHeight, window.screen.height);
-    setViewportSize({ width, height });
+    // Capture viewport size - this prevents jitter on iOS
+    const updateViewportSize = () => {
+      const width = window.innerWidth;
+      // Use the maximum of innerHeight and screen height to ensure coverage on mobile
+      const height = Math.max(window.innerHeight, window.screen?.height || window.innerHeight);
+      setViewportSize({ width, height });
+    };
 
-    // Detect mobile on mount
-    const checkMobile = window.matchMedia("(max-width: 767px)").matches;
-    setIsMobile(checkMobile);
+    // Initial capture
+    updateViewportSize();
+
+    // Detect mobile on mount and resize
+    const updateMobile = () => {
+      const checkMobile = window.matchMedia("(max-width: 767px)").matches;
+      setIsMobile(checkMobile);
+      return checkMobile;
+    };
+    const checkMobile = updateMobile();
+
+    // Update on resize (important for desktop responsive testing)
+    const handleResize = () => {
+      updateViewportSize();
+      updateMobile();
+    };
+    window.addEventListener("resize", handleResize);
 
     // Defer video loading until after critical content
     if ("requestIdleCallback" in window) {
@@ -39,7 +55,10 @@ export default function HeroVideoBackground() {
         },
         { timeout: 3000 }
       );
-      return () => cancelIdleCallback(id);
+      return () => {
+        cancelIdleCallback(id);
+        window.removeEventListener("resize", handleResize);
+      };
     } else {
       const timer = setTimeout(() => {
         if (checkMobile) {
@@ -48,7 +67,10 @@ export default function HeroVideoBackground() {
           setLoadDesktopVideo(true);
         }
       }, 1500);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("resize", handleResize);
+      };
     }
   }, []);
 
@@ -127,9 +149,11 @@ export default function HeroVideoBackground() {
     <div
       className="fixed inset-0 overflow-hidden z-0"
       style={{
-        // Use fixed pixel dimensions on mobile to prevent iOS jitter
-        width: viewportSize ? `${viewportSize.width}px` : "100vw",
-        height: viewportSize ? `${viewportSize.height}px` : "100vh",
+        // Use 100vw/100vh for desktop (allows resize), fixed pixels for mobile (prevents iOS jitter)
+        width: isMobile && viewportSize ? `${viewportSize.width}px` : "100vw",
+        height: isMobile && viewportSize ? `${viewportSize.height}px` : "100vh",
+        minWidth: "100vw",
+        minHeight: "100vh",
       }}
     >
       {/* Background image - fades out gradually when video is ready */}

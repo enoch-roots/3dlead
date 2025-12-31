@@ -3,6 +3,7 @@
 import { useState } from "react";
 import TopNav from "@/components/TopNav";
 import { Footer } from "@/components/sections";
+import FadeIn from "@/components/FadeIn";
 
 interface FAQItem {
   question: string;
@@ -193,17 +194,21 @@ export default function FAQPage() {
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
           {/* Main heading */}
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold mb-6 tracking-tight">
-            <span className="text-white">Frequently Asked</span>
-            <br />
-            <span className="bg-gradient-to-r from-brand-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-              Questions
-            </span>
-          </h1>
+          <FadeIn forceAnimate duration={500}>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold mb-6 tracking-tight">
+              <span className="text-white">Frequently Asked</span>
+              <br />
+              <span className="bg-gradient-to-r from-brand-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                Questions
+              </span>
+            </h1>
+          </FadeIn>
 
-          <p className="text-xl md:text-2xl text-brand-200/80 max-w-2xl mx-auto leading-relaxed">
-            Everything you need to know about the Sound Blanket
-          </p>
+          <FadeIn forceAnimate duration={500} delay={100}>
+            <p className="text-xl md:text-2xl text-brand-200/80 max-w-2xl mx-auto leading-relaxed">
+              Everything you need to know about the Sound Blanket
+            </p>
+          </FadeIn>
         </div>
 
         {/* Soft gradient transition to content */}
@@ -215,13 +220,14 @@ export default function FAQPage() {
         {/* Subtle top glow for continuity */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-40 bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.08)_0%,transparent_70%)] pointer-events-none" />
         <div className="max-w-3xl mx-auto px-4">
-          {categories.map((category) => {
+          {categories.map((category, categoryIndex) => {
             const categoryFaqs = faqData.filter(
               (faq) => faq.category === category
             );
 
             return (
-              <div key={category} className="mb-12">
+              <FadeIn key={category} forceAnimate duration={500} delay={200 + categoryIndex * 100}>
+              <div className="mb-12">
                 {/* Category Header */}
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600/50 to-brand-700/30 border border-brand-400/30 flex items-center justify-center">
@@ -291,6 +297,7 @@ export default function FAQPage() {
                   })}
                 </div>
               </div>
+              </FadeIn>
             );
           })}
 
