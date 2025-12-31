@@ -1,18 +1,50 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import { z } from "zod";
+import { trackLeadEvent } from "@/lib/meta-capi";
 
-// Simple email-only schema
+// Attribution data schema
+const attributionSchema = z.object({
+  utm_source: z.string().optional(),
+  utm_medium: z.string().optional(),
+  utm_campaign: z.string().optional(),
+  utm_content: z.string().optional(),
+  utm_term: z.string().optional(),
+  fbclid: z.string().optional(),
+  gclid: z.string().optional(),
+  ttclid: z.string().optional(),
+  msclkid: z.string().optional(),
+  landing_page: z.string().optional(),
+  referrer: z.string().optional(),
+  first_touch: z.string().optional(),
+}).optional();
+
+// Email capture schema
 const emailCaptureSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   source: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  // Optional: Facebook cookie IDs for better attribution
+  fbc: z.string().optional(),
+  fbp: z.string().optional(),
+  // Event ID for Pixel + CAPI deduplication
+  eventId: z.string().optional(),
+  // UTM params and click IDs
+  attribution: attributionSchema,
 });
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, source, tags } = emailCaptureSchema.parse(body);
+    const { email, source, tags, fbc, fbp, eventId, attribution } = emailCaptureSchema.parse(body);
+
+    // Get request metadata for CAPI
+    const clientIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0] ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    const userAgent = request.headers.get("user-agent") || "unknown";
+    const referer = request.headers.get("referer") || "https://soundblanket.io";
 
     const apiKey = process.env.GOHIGHLEVEL_API_KEY;
     const locationId = process.env.GOHIGHLEVEL_LOCATION_ID;
@@ -50,7 +82,34 @@ export async function POST(request: NextRequest) {
       // Contact exists - just return success (don't update, they're already in)
       contactId = existingContact.id;
     } else {
-      // Create new contact with just email
+      // Build custom fields from attribution data
+      const customFields: Array<{ key: string; field_value: string }> = [];
+
+      if (attribution) {
+        // Map attribution data to GHL custom fields
+        const fieldMap: Record<string, string | undefined> = {
+          utm_source: attribution.utm_source,
+          utm_medium: attribution.utm_medium,
+          utm_campaign: attribution.utm_campaign,
+          utm_content: attribution.utm_content,
+          utm_term: attribution.utm_term,
+          fbclid: attribution.fbclid,
+          gclid: attribution.gclid,
+          ttclid: attribution.ttclid,
+          msclkid: attribution.msclkid,
+          landing_page: attribution.landing_page,
+          referrer: attribution.referrer,
+          first_touch: attribution.first_touch,
+        };
+
+        for (const [key, value] of Object.entries(fieldMap)) {
+          if (value) {
+            customFields.push({ key, field_value: value });
+          }
+        }
+      }
+
+      // Create new contact with email and attribution data
       const createResponse = await axios.post(
         `https://services.leadconnectorhq.com/contacts/`,
         {
@@ -58,6 +117,7 @@ export async function POST(request: NextRequest) {
           email,
           source: source || "Email Capture",
           tags: tags || ["early-access"],
+          ...(customFields.length > 0 && { customFields }),
         },
         {
           headers: {
@@ -70,6 +130,21 @@ export async function POST(request: NextRequest) {
       );
       contactId = createResponse.data?.contact?.id;
     }
+
+    // Send server-side Meta CAPI event (non-blocking)
+    // This runs in parallel and won't delay the response
+    trackLeadEvent({
+      email,
+      sourceUrl: referer,
+      clientIp,
+      userAgent,
+      fbc,
+      fbp,
+      eventId, // Same ID as browser pixel for deduplication
+    }).catch((err) => {
+      // Log but don't fail the request if CAPI fails
+      console.error("[Meta CAPI] Failed to send Lead event:", err);
+    });
 
     return NextResponse.json(
       {

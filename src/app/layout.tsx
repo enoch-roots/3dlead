@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import TopNav from "@/components/TopNav";
+import MetaPixel from "@/components/MetaPixel";
+import AttributionCapture from "@/components/AttributionCapture";
 
 /**
  * DM Sans - Primary brand font
@@ -86,6 +88,8 @@ export default function RootLayout({
         // Ensure dark background is immediate
         style={{ backgroundColor: "#1a0938" }}
       >
+        <MetaPixel />
+        <AttributionCapture />
         <TopNav />
         {children}
       </body>

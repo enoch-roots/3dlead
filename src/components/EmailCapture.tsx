@@ -2,6 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getAttribution } from "@/lib/utm-tracking";
+
+// Meta Pixel fbq type declaration
+declare global {
+  interface Window {
+    fbq?: (
+      action: string,
+      event: string,
+      params?: Record<string, unknown>
+    ) => void;
+  }
+}
 
 interface EmailCaptureProps {
   /** Display variant */
@@ -47,6 +59,18 @@ export default function EmailCapture({
     }
 
     try {
+      // Get Facebook cookies for CAPI attribution
+      const getCookie = (name: string) => {
+        const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
+        return match ? match[2] : undefined;
+      };
+
+      // Generate unique event ID for deduplication (same ID sent to both Pixel + CAPI)
+      const eventId = `lead_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
+      // Get attribution data (UTM params + click IDs)
+      const attribution = getAttribution();
+
       const response = await fetch("/api/email-capture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,6 +78,10 @@ export default function EmailCapture({
           email,
           source: "Email Capture",
           tags: ["early-access", "interested"],
+          fbc: getCookie("_fbc"), // Facebook click ID
+          fbp: getCookie("_fbp"), // Facebook browser ID
+          eventId, // For CAPI deduplication
+          attribution, // UTM params + click IDs for GHL
         }),
       });
 
@@ -62,6 +90,15 @@ export default function EmailCapture({
       if (response.ok) {
         setSuccess(true);
         onSuccess?.(email);
+
+        // Fire Meta Pixel Lead event (browser-side) with same eventID for dedup
+        if (typeof window !== "undefined" && window.fbq) {
+          window.fbq("track", "Lead", {
+            content_name: "Sound Blanket Early Access",
+            content_category: "email_waitlist",
+            eventID: eventId, // Must match CAPI event_id for deduplication
+          });
+        }
 
         if (redirectUrl) {
           router.push(redirectUrl);

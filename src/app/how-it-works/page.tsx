@@ -111,14 +111,14 @@ export default function HowItWorksPage() {
 
               <div className="p-6 md:p-8">
                 <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-3">
-                  What&apos;s happening under the covers?
+                  Look Inside Sound Blanket&apos;s Design
                 </h3>
                 <p className="text-brand-300/80 text-sm md:text-base leading-relaxed">
                   Sound Blanket uses embedded transducers to convert sound into
-                  subtle, tactile vibrations that move through the body instead
-                  of the air. The sensation is quiet, immersive, and deeply
-                  physical — designed to help the body settle without
-                  stimulation or noise.
+                  subtle, tactile vibrations that move through the body. The
+                  sensation is quiet, immersive, and deeply physical — designed
+                  to help the body settle without stimulation, noise, or
+                  complexity.
                 </p>
               </div>
             </button>
@@ -192,9 +192,22 @@ export default function HowItWorksPage() {
                   &ldquo;It felt like my whole body exhaled.&rdquo;
                 </p>
                 <p className="text-brand-300/70 text-sm md:text-base leading-relaxed">
-                  The moment the vibrations began, my anxiety dropped. It feels
-                  like sound is hugging you — not loud, just pure sensation that
-                  tells your body it&apos;s safe.
+                  &quot;The moment the vibrations began,{" "}
+                  <span className="text-brand-200 font-medium">
+                    my anxiety dropped
+                  </span>
+                  . It felt like sound was{" "}
+                  <span className="text-brand-200 font-medium">hugging me</span>
+                  , the way music moves through your body at a concert, except
+                  it wasn&apos;t loud. Just a{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent font-semibold">
+                    calm
+                  </span>
+                  , physical sensation that told my body it&apos;s{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent font-semibold">
+                    safe
+                  </span>
+                  .&quot;
                 </p>
               </div>
             </button>
