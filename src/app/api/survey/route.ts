@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
+import * as Sentry from "@sentry/nextjs";
 
 // Custom field key mapping for GHL
 const customFieldIds: Record<string, string> = {
@@ -412,17 +413,33 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Error submitting survey:", error);
+    
+    // Report to Sentry
+    Sentry.captureException(error, {
+      tags: { api: "survey" },
+      extra: { 
+        isAxiosError: axios.isAxiosError(error),
+        responseData: axios.isAxiosError(error) ? error.response?.data : undefined,
+        responseStatus: axios.isAxiosError(error) ? error.response?.status : undefined,
+      },
+    });
 
     if (axios.isAxiosError(error)) {
       const message = error.response?.data?.message || error.message;
       const status = error.response?.status;
-      console.error(`GHL API Error (${status}):`, error.response?.data);
+      const ghlError = error.response?.data;
+      console.error(`GHL API Error (${status}):`, ghlError);
 
       return NextResponse.json(
         {
           success: false,
           message: "Failed to submit survey",
-          error: process.env.NODE_ENV === "development" ? `${status}: ${message}` : undefined,
+          // Include error details for debugging (safe for production - no PII)
+          debug: {
+            status,
+            ghlMessage: message,
+            ghlError: typeof ghlError === 'object' ? JSON.stringify(ghlError) : ghlError,
+          },
         },
         { status: 500 }
       );
@@ -432,7 +449,7 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         message: "An unexpected error occurred",
-        error: process.env.NODE_ENV === "development" && error instanceof Error ? error.message : undefined,
+        debug: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );

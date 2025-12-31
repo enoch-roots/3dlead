@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import { z } from "zod";
+import * as Sentry from "@sentry/nextjs";
 import { trackLeadEvent } from "@/lib/meta-capi";
 
 // Attribution data schema
@@ -158,7 +159,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Error capturing email:", error);
 
-    // Handle Zod validation errors
+    // Handle Zod validation errors (don't report to Sentry - user error)
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -170,6 +171,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Report to Sentry
+    Sentry.captureException(error, {
+      tags: { api: "email-capture" },
+      extra: {
+        isAxiosError: axios.isAxiosError(error),
+        responseData: axios.isAxiosError(error) ? error.response?.data : undefined,
+        responseStatus: axios.isAxiosError(error) ? error.response?.status : undefined,
+      },
+    });
+
     // Handle Axios errors
     if (axios.isAxiosError(error)) {
       const message = error.response?.data?.message || error.message;
@@ -179,7 +190,10 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           message: "Something went wrong. Please try again.",
-          error: process.env.NODE_ENV === "development" ? message : undefined,
+          debug: {
+            status: error.response?.status,
+            ghlMessage: message,
+          },
         },
         { status: 500 }
       );
@@ -189,6 +203,7 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         message: "An unexpected error occurred. Please try again.",
+        debug: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
