@@ -213,14 +213,14 @@ export default function TopNav() {
             overflow-hidden
             ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
-          {/* Green gradient splashes - bottom 50% */}
+          {/* Purple gradient splashes - bottom 50% */}
           <div className="absolute bottom-0 left-0 right-0 h-1/2 pointer-events-none">
             {/* Left side glow */}
-            <div className="absolute bottom-20 -left-20 w-48 h-48 bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_70%)] blur-2xl" />
+            <div className="absolute bottom-20 -left-20 w-48 h-48 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.15)_0%,transparent_70%)] blur-2xl" />
             {/* Right side glow */}
-            <div className="absolute bottom-40 -right-16 w-40 h-40 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.12)_0%,transparent_70%)] blur-2xl" />
+            <div className="absolute bottom-40 -right-16 w-40 h-40 bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.12)_0%,transparent_70%)] blur-2xl" />
             {/* Bottom center subtle glow */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.1)_0%,transparent_60%)] blur-xl" />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.1)_0%,transparent_60%)] blur-xl" />
           </div>
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-4 border-b border-white/10">
@@ -274,7 +274,7 @@ export default function TopNav() {
                     href={link.href}
                     className={`block px-4 py-3 rounded-xl text-base font-medium transition-all ${
                       isActive(link.href)
-                        ? "text-white bg-gradient-to-r from-emerald-500/20 to-teal-400/10 border-l-2 border-emerald-400"
+                        ? "text-white bg-gradient-to-r from-brand-500/20 to-brand-400/10 border-l-2 border-brand-400"
                         : "text-brand-200 hover:text-white hover:bg-white/5"
                     }`}
                   >
@@ -306,11 +306,11 @@ export default function TopNav() {
                   setTimeout(() => setShowVideoModal(true), 300);
                 }}
                 className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-base font-medium 
-                  text-emerald-100 hover:text-white hover:bg-emerald-500/10 transition-all"
+                  text-brand-100 hover:text-white hover:bg-brand-500/10 transition-all"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/30 to-teal-500/20 border border-emerald-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(52,211,153,0.2)]">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500/30 to-brand-400/20 border border-brand-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(99,99,216,0.2)]">
                   <svg
-                    className="w-4 h-4 text-emerald-400 ml-0.5"
+                    className="w-4 h-4 text-brand-400 ml-0.5"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -433,7 +433,7 @@ export default function TopNav() {
           </div>
 
           {/* Bottom decoration */}
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-emerald-500/8 to-transparent pointer-events-none -z-10" />
+          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-brand-500/10 to-transparent pointer-events-none -z-10" />
         </div>
       </div>
 

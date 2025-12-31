@@ -39,8 +39,10 @@ export default function HowItWorksPage() {
     <div className="min-h-screen relative overflow-hidden bg-brand-950">
       {/* Spacer for fixed nav */}
 
-      {/* Engineered Section */}
-      <EngineeredSection />
+      {/* Engineered Section with page fade-in */}
+      <FadeIn forceAnimate duration={500}>
+        <EngineeredSection />
+      </FadeIn>
 
       <CircleDivider />
 
@@ -50,7 +52,7 @@ export default function HowItWorksPage() {
         <div className="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.08)_0%,transparent_60%)] pointer-events-none" />
 
         <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center mb-12">
+          <FadeIn duration={500} className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
               <span className="text-white">How Sound Becomes&nbsp;</span>
               <span className="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">
@@ -61,9 +63,9 @@ export default function HowItWorksPage() {
               Experience how the Sound Blanket translates audio into gentle,
               full-body vibration.
             </p>
-          </div>
+          </FadeIn>
 
-          <div className="flex justify-center mb-10">
+          <FadeIn duration={600} delay={100} direction="up" className="flex justify-center mb-10">
             {/* Video Preview Card - Centered and larger on desktop */}
             <button
               onClick={() => setShowMainVideo(true)}
@@ -122,11 +124,11 @@ export default function HowItWorksPage() {
                 </p>
               </div>
             </button>
-          </div>
+          </FadeIn>
 
           <CircleDivider className="mb-16" />
 
-          <FadeIn className="text-center mb-12">
+          <FadeIn duration={500} className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
               <span className="text-white">Genuine Relief, Felt by </span>
               <br className="md:hidden" />
@@ -140,7 +142,7 @@ export default function HowItWorksPage() {
             </p>
           </FadeIn>
 
-          <FadeIn delay={200} className="flex justify-center mb-12">
+          <FadeIn duration={600} delay={100} direction="up" className="flex justify-center mb-12">
             {/* Testimonial Video Card - Centered and larger on desktop */}
             <button
               onClick={() => setShowTestimonialVideo(true)}
@@ -214,37 +216,38 @@ export default function HowItWorksPage() {
           </FadeIn>
         </div>
 
-        <div className="text-center">
-          <button
-            onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base
+        <FadeIn duration={500} delay={200}>
+          <div className="text-center">
+            <button
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base
                 bg-gradient-to-r from-brand-600 to-brand-400 text-white
                 shadow-[0_4px_30px_rgba(99,99,216,0.4)]
                 hover:shadow-[0_4px_50px_rgba(99,99,216,0.6)]
                 hover:scale-[1.02] active:scale-[0.99]
                 transition-all duration-300
-                relative overflow-hidden group"
-          >
-            <span
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
-                -translate-x-full group-hover:translate-x-full transition-transform duration-700"
-            />
-            <span className="relative z-10">Get Early Access</span>
-            <svg
-              className="w-5 h-5 relative z-10"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7l5 5m0 0l-5 5m5-5H6"
+                relative overflow-hidden group">
+              <span
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
+                  -translate-x-full group-hover:translate-x-full transition-transform duration-700"
               />
-            </svg>
-          </button>
-        </div>
+              <span className="relative z-10">Get Early Access</span>
+              <svg
+                className="w-5 h-5 relative z-10"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </button>
+          </div>
+        </FadeIn>
       </section>
 
       {/* Footer */}
