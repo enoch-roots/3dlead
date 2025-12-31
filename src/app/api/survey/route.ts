@@ -288,7 +288,7 @@ function generateTags(data: SurveyPayload): string[] {
   const monthYear = `${now.toLocaleString('en-US', { month: 'short' }).toLowerCase()}-${now.getFullYear()}`;
   tags.push(`cohort:${monthYear}`);
 
-  return [...new Set(tags)]; // Remove duplicates
+  return Array.from(new Set(tags)); // Remove duplicates
 }
 
 export async function POST(request: NextRequest) {
