@@ -205,10 +205,15 @@ export default function FAQPage() {
             Everything you need to know about the Sound Blanket
           </p>
         </div>
+
+        {/* Soft gradient transition to content */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-b from-transparent via-brand-950/50 to-brand-950 pointer-events-none" />
       </section>
 
       {/* FAQ Content */}
       <section className="relative pt-8 md:pt-12 pb-24 md:pb-32">
+        {/* Subtle top glow for continuity */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-40 bg-[radial-gradient(ellipse_at_top,rgba(99,99,216,0.08)_0%,transparent_70%)] pointer-events-none" />
         <div className="max-w-3xl mx-auto px-4">
           {categories.map((category) => {
             const categoryFaqs = faqData.filter(
