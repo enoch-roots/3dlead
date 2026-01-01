@@ -151,6 +151,8 @@ function SurveyContent({ email }: { email: string }) {
   const nextStep = () => {
     if (currentStep < totalSteps - 1) {
       setCurrentStep((prev) => prev + 1);
+      // Scroll to top so headline is visible on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       handleSubmit();
     }
@@ -159,6 +161,7 @@ function SurveyContent({ email }: { email: string }) {
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

@@ -118,8 +118,12 @@ function generateTags(data: SurveyPayload): string[] {
       tags.push("lifestyle-buyer");
     }
     // Composite: Interested in tech features
-    const techInterests = ["EMF protection", "Bio-electric grounding", "Vibroacoustic frequency effects"];
-    if (interests.filter(i => techInterests.includes(i)).length >= 2) {
+    const techInterests = [
+      "EMF protection",
+      "Bio-electric grounding",
+      "Vibroacoustic frequency effects",
+    ];
+    if (interests.filter((i) => techInterests.includes(i)).length >= 2) {
       tags.push("tech-forward");
     }
   }
@@ -180,12 +184,16 @@ function generateTags(data: SurveyPayload): string[] {
   const source = data["contact.heardabout_us"] as string;
   if (source) {
     const sourceMap: Record<string, string[]> = {
-      "Instagram": ["source:instagram", "social-media-lead"],
-      "TikTok": ["source:tiktok", "social-media-lead"],
-      "Youtube": ["source:youtube", "video-lead", "social-media-lead"],
-      "Referral / Friend": ["source:referral", "word-of-mouth", "referred-lead"],
-      "Search": ["source:search", "organic-search", "high-intent-search"],
-      "Other": ["source:other"],
+      Instagram: ["source:instagram", "social-media-lead"],
+      TikTok: ["source:tiktok", "social-media-lead"],
+      Youtube: ["source:youtube", "video-lead", "social-media-lead"],
+      "Referral / Friend": [
+        "source:referral",
+        "word-of-mouth",
+        "referred-lead",
+      ],
+      Search: ["source:search", "organic-search", "high-intent-search"],
+      Other: ["source:other"],
     };
     if (sourceMap[source]) {
       tags.push(...sourceMap[source]);
@@ -217,11 +225,11 @@ function generateTags(data: SurveyPayload): string[] {
   const region = data["contact.countryregion"] as string;
   if (region) {
     const regionMap: Record<string, string[]> = {
-      "USA": ["region:usa", "domestic", "us-shipping"],
-      "Canada": ["region:canada", "domestic", "canada-shipping"],
-      "UK": ["region:uk", "international", "uk-shipping"],
-      "EU": ["region:eu", "international", "eu-shipping"],
-      "Other": ["region:other", "international"],
+      USA: ["region:usa", "domestic", "us-shipping"],
+      Canada: ["region:canada", "domestic", "canada-shipping"],
+      UK: ["region:uk", "international", "uk-shipping"],
+      EU: ["region:eu", "international", "eu-shipping"],
+      Other: ["region:other", "international"],
     };
     if (regionMap[region]) {
       tags.push(...regionMap[region]);
@@ -242,21 +250,23 @@ function generateTags(data: SurveyPayload): string[] {
   // COMPOSITE/SCORING TAGS
   // Based on multiple factors
   // ============================================
-  
+
   // Qualified Lead: High intent + Good budget + Likely to back
   const isHighIntent = intentLevel === "High Intent";
   const hasGoodBudget = ["$500-$749", "$750-$999", "$1000+"].includes(budget);
   const likelyToBuy = ["Probably", "Definitely"].includes(backing);
-  
+
   if (isHighIntent && hasGoodBudget && likelyToBuy) {
     tags.push("qualified-lead");
     tags.push("sales-ready");
   }
 
   // Founder Circle Candidate: Highest tier prospects
-  if (intentLevel === "High Intent" && 
-      backing === "Definitely" && 
-      ["$750-$999", "$1000+"].includes(budget)) {
+  if (
+    intentLevel === "High Intent" &&
+    backing === "Definitely" &&
+    ["$750-$999", "$1000+"].includes(budget)
+  ) {
     tags.push("founder-circle");
     tags.push("tier-1-prospect");
   }
@@ -286,7 +296,9 @@ function generateTags(data: SurveyPayload): string[] {
   // TIMESTAMP TAG
   // ============================================
   const now = new Date();
-  const monthYear = `${now.toLocaleString('en-US', { month: 'short' }).toLowerCase()}-${now.getFullYear()}`;
+  const monthYear = `${now
+    .toLocaleString("en-US", { month: "short" })
+    .toLowerCase()}-${now.getFullYear()}`;
   tags.push(`cohort:${monthYear}`);
 
   return Array.from(new Set(tags)); // Remove duplicates
@@ -315,7 +327,8 @@ export async function POST(request: NextRequest) {
 
     // Format custom fields for GHL API
     // GHL expects customFields as an array of { id, field_value } objects
-    const customFields: Array<{ id: string; field_value: string | string[] }> = [];
+    const customFields: Array<{ id: string; field_value: string | string[] }> =
+      [];
 
     for (const [fieldKey, value] of Object.entries(customFieldValues)) {
       const fieldId = customFieldIds[fieldKey];
@@ -332,38 +345,43 @@ export async function POST(request: NextRequest) {
     let existingContact = null;
     let contactId: string;
 
-    // If email provided, try to find existing contact
-    if (email) {
-      const searchResponse = await axios.get(
-        `https://services.leadconnectorhq.com/contacts/search/duplicate`,
-        {
-          params: {
-            locationId,
-            email,
-          },
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            Version: "2021-07-28",
-          },
-          timeout: 10000,
-        }
-      );
-      existingContact = searchResponse.data?.contact;
+    // Search for existing contact by email OR phone
+    const searchParams: Record<string, string> = { locationId };
+    if (email) searchParams.email = email;
+    if (phone) searchParams.phone = phone;
+
+    if (email || phone) {
+      try {
+        const searchResponse = await axios.get(
+          `https://services.leadconnectorhq.com/contacts/search/duplicate`,
+          {
+            params: searchParams,
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              Version: "2021-07-28",
+            },
+            timeout: 10000,
+          }
+        );
+        existingContact = searchResponse.data?.contact;
+      } catch {
+        // Contact not found, will create new one
+      }
     }
 
-    if (existingContact) {
-      // Update existing contact with new tags
+    // Helper function to update an existing contact
+    const updateContact = async (id: string) => {
       const updatePayload: Record<string, unknown> = {
         firstName,
         customFields,
-        tags, // Add all generated tags
+        tags,
       };
       if (lastName) updatePayload.lastName = lastName;
-      if (phone) updatePayload.phone = phone;
+      // Don't update phone/email if they caused a duplicate - just update other fields
 
-      const updateResponse = await axios.put(
-        `https://services.leadconnectorhq.com/contacts/${existingContact.id}`,
+      await axios.put(
+        `https://services.leadconnectorhq.com/contacts/${id}`,
         updatePayload,
         {
           headers: {
@@ -374,33 +392,61 @@ export async function POST(request: NextRequest) {
           timeout: 10000,
         }
       );
-      contactId = updateResponse.data?.contact?.id || existingContact.id;
+      return id;
+    };
+
+    if (existingContact) {
+      contactId = await updateContact(existingContact.id);
     } else {
-      // Create new contact with all tags
+      // Try to create new contact
       const createPayload: Record<string, unknown> = {
         locationId,
         firstName,
         customFields,
         source: "VIP Survey",
-        tags, // All generated tags
+        tags,
       };
       if (lastName) createPayload.lastName = lastName;
       if (email) createPayload.email = email;
       if (phone) createPayload.phone = phone;
 
-      const createResponse = await axios.post(
-        `https://services.leadconnectorhq.com/contacts/`,
-        createPayload,
-        {
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            Version: "2021-07-28",
-          },
-          timeout: 10000,
+      try {
+        const createResponse = await axios.post(
+          `https://services.leadconnectorhq.com/contacts/`,
+          createPayload,
+          {
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              Version: "2021-07-28",
+            },
+            timeout: 10000,
+          }
+        );
+        contactId = createResponse.data?.contact?.id;
+      } catch (createError) {
+        // Handle duplicate contact error from GHL
+        if (
+          axios.isAxiosError(createError) &&
+          createError.response?.status === 400
+        ) {
+          const errorData = createError.response.data;
+
+          // Check if it's a duplicate error with contactId in meta
+          if (errorData?.meta?.contactId) {
+            console.log(
+              `Duplicate contact found (${errorData.meta.matchingField}), updating instead:`,
+              errorData.meta.contactId
+            );
+            contactId = await updateContact(errorData.meta.contactId);
+          } else {
+            // Not a duplicate error, re-throw
+            throw createError;
+          }
+        } else {
+          throw createError;
         }
-      );
-      contactId = createResponse.data?.contact?.id;
+      }
     }
 
     return NextResponse.json(
@@ -413,14 +459,18 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Error submitting survey:", error);
-    
+
     // Report to Sentry
     Sentry.captureException(error, {
       tags: { api: "survey" },
-      extra: { 
+      extra: {
         isAxiosError: axios.isAxiosError(error),
-        responseData: axios.isAxiosError(error) ? error.response?.data : undefined,
-        responseStatus: axios.isAxiosError(error) ? error.response?.status : undefined,
+        responseData: axios.isAxiosError(error)
+          ? error.response?.data
+          : undefined,
+        responseStatus: axios.isAxiosError(error)
+          ? error.response?.status
+          : undefined,
       },
     });
 
@@ -438,7 +488,10 @@ export async function POST(request: NextRequest) {
           debug: {
             status,
             ghlMessage: message,
-            ghlError: typeof ghlError === 'object' ? JSON.stringify(ghlError) : ghlError,
+            ghlError:
+              typeof ghlError === "object"
+                ? JSON.stringify(ghlError)
+                : ghlError,
           },
         },
         { status: 500 }
@@ -455,4 +508,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
