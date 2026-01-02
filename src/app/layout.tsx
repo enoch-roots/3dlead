@@ -84,7 +84,11 @@ export const metadata: Metadata = {
     title: "Sound Blanket™ | Vibroacoustic Sleep Technology",
     description:
       "A vibroacoustic sleep system combining therapeutic vibration, brainwave entrainment, grounding, and EMF shielding to support deeper, more restorative rest.",
-    images: ["https://soundblanket.io/images/hero1.jpeg"],
+    images: ["https://soundblanket.io/images/hero1.jpg"],
+  },
+  // Facebook App ID for Insights (same as Pixel ID)
+  other: {
+    "fb:app_id": "866059692847691",
   },
 };
 
