@@ -38,6 +38,11 @@ interface SurveyPayload {
   [key: string]: string | string[] | AttributionData | undefined;
 }
 
+// Type guard to check if a value is a survey field value (not AttributionData)
+function isSurveyFieldValue(value: unknown): value is string | string[] {
+  return typeof value === "string" || Array.isArray(value);
+}
+
 /**
  * Generate dynamic tags based on survey responses
  * Following GoHighLevel best practices:
@@ -323,7 +328,14 @@ function generateTags(data: SurveyPayload): string[] {
 export async function POST(request: NextRequest) {
   try {
     const body: SurveyPayload = await request.json();
-    const { email, firstName, lastName, phone, attribution, ...customFieldValues } = body;
+    const {
+      email,
+      firstName,
+      lastName,
+      phone,
+      attribution,
+      ...customFieldValues
+    } = body;
 
     // Validate required fields - only firstName is required for VIP survey
     // Email should already be captured in a previous step
@@ -344,12 +356,15 @@ export async function POST(request: NextRequest) {
     // Format custom fields for GHL API
     // GHL expects customFields as an array of { id, field_value } objects
     // Using 'key' format for text-based custom fields (UTM attribution)
-    const customFields: Array<{ id?: string; key?: string; field_value: string | string[] }> =
-      [];
+    const customFields: Array<{
+      id?: string;
+      key?: string;
+      field_value: string | string[];
+    }> = [];
 
     for (const [fieldKey, value] of Object.entries(customFieldValues)) {
       const fieldId = customFieldIds[fieldKey];
-      if (fieldId && value) {
+      if (fieldId && value && isSurveyFieldValue(value)) {
         // For checkbox fields (arrays), join with comma
         const fieldValue = Array.isArray(value) ? value.join(", ") : value;
         customFields.push({ id: fieldId, field_value: fieldValue });
