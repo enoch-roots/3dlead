@@ -14,12 +14,28 @@ const customFieldIds: Record<string, string> = {
   "contact.countryregion": "1aWypU3klwMOBlRj2xAt",
 };
 
+interface AttributionData {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  fbclid?: string;
+  gclid?: string;
+  ttclid?: string;
+  msclkid?: string;
+  landing_page?: string;
+  referrer?: string;
+  first_touch?: string;
+}
+
 interface SurveyPayload {
   email?: string;
   firstName: string;
   lastName?: string;
   phone?: string;
-  [key: string]: string | string[] | undefined;
+  attribution?: AttributionData;
+  [key: string]: string | string[] | AttributionData | undefined;
 }
 
 /**
@@ -307,7 +323,7 @@ function generateTags(data: SurveyPayload): string[] {
 export async function POST(request: NextRequest) {
   try {
     const body: SurveyPayload = await request.json();
-    const { email, firstName, lastName, phone, ...customFieldValues } = body;
+    const { email, firstName, lastName, phone, attribution, ...customFieldValues } = body;
 
     // Validate required fields - only firstName is required for VIP survey
     // Email should already be captured in a previous step
@@ -327,7 +343,8 @@ export async function POST(request: NextRequest) {
 
     // Format custom fields for GHL API
     // GHL expects customFields as an array of { id, field_value } objects
-    const customFields: Array<{ id: string; field_value: string | string[] }> =
+    // Using 'key' format for text-based custom fields (UTM attribution)
+    const customFields: Array<{ id?: string; key?: string; field_value: string | string[] }> =
       [];
 
     for (const [fieldKey, value] of Object.entries(customFieldValues)) {
@@ -336,6 +353,32 @@ export async function POST(request: NextRequest) {
         // For checkbox fields (arrays), join with comma
         const fieldValue = Array.isArray(value) ? value.join(", ") : value;
         customFields.push({ id: fieldId, field_value: fieldValue });
+      }
+    }
+
+    // Add attribution data as custom fields (using key-based approach)
+    // These will be created in GHL if they don't exist
+    if (attribution) {
+      const attributionFieldMap: Record<keyof AttributionData, string> = {
+        utm_source: "utm_source",
+        utm_medium: "utm_medium",
+        utm_campaign: "utm_campaign",
+        utm_content: "utm_content",
+        utm_term: "utm_term",
+        fbclid: "fbclid",
+        gclid: "gclid",
+        ttclid: "ttclid",
+        msclkid: "msclkid",
+        landing_page: "landing_page",
+        referrer: "referrer",
+        first_touch: "first_touch",
+      };
+
+      for (const [key, ghlKey] of Object.entries(attributionFieldMap)) {
+        const value = attribution[key as keyof AttributionData];
+        if (value) {
+          customFields.push({ key: ghlKey, field_value: value });
+        }
       }
     }
 

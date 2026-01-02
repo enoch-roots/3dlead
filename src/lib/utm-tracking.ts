@@ -2,7 +2,7 @@
  * UTM & Click ID Tracking
  *
  * Captures and persists attribution data from URL parameters.
- * Stored in sessionStorage to survive page navigations within the same session.
+ * Stored in localStorage to persist across browser sessions (90+ day attribution window).
  *
  * Captures:
  * - UTM params: utm_source, utm_medium, utm_campaign, utm_content, utm_term
@@ -10,6 +10,7 @@
  */
 
 const STORAGE_KEY = "sb_attribution";
+const ATTRIBUTION_EXPIRY_DAYS = 90;
 
 export interface AttributionData {
   // UTM Parameters
@@ -31,6 +32,11 @@ export interface AttributionData {
   first_touch?: string; // ISO timestamp of first visit
 }
 
+interface StoredAttribution {
+  data: AttributionData;
+  expiresAt: number; // Unix timestamp
+}
+
 const TRACKED_PARAMS = [
   "utm_source",
   "utm_medium",
@@ -44,7 +50,8 @@ const TRACKED_PARAMS = [
 ] as const;
 
 /**
- * Capture attribution data from current URL and store in sessionStorage.
+ * Capture attribution data from current URL and store in localStorage.
+ * Uses a 90-day attribution window - data persists across browser sessions.
  * Only captures if params exist; doesn't overwrite existing data unless new params present.
  * Call this on app mount (e.g., in layout or _app).
  */
@@ -95,7 +102,13 @@ export function captureAttribution(): void {
         referrer: existing.referrer || referrer || undefined,
         first_touch: existing.first_touch || new Date().toISOString(),
       };
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+
+      // Store with expiration timestamp (90 days from now)
+      const stored: StoredAttribution = {
+        data: merged,
+        expiresAt: Date.now() + ATTRIBUTION_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     }
   } catch (error) {
     console.error("[Attribution] Failed to capture:", error);
@@ -104,13 +117,36 @@ export function captureAttribution(): void {
 
 /**
  * Get stored attribution data.
+ * Returns empty object if data is expired or doesn't exist.
  */
 export function getAttribution(): AttributionData {
   if (typeof window === "undefined") return {};
 
   try {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : {};
+    const storedRaw = localStorage.getItem(STORAGE_KEY);
+    if (!storedRaw) return {};
+
+    const stored: StoredAttribution = JSON.parse(storedRaw);
+
+    // Check if data has expired
+    if (stored.expiresAt && Date.now() > stored.expiresAt) {
+      localStorage.removeItem(STORAGE_KEY);
+      return {};
+    }
+
+    // Handle legacy data format (direct AttributionData without wrapper)
+    if (!stored.data && !stored.expiresAt) {
+      // Migrate legacy sessionStorage format to new localStorage format
+      const legacyData = stored as unknown as AttributionData;
+      const migrated: StoredAttribution = {
+        data: legacyData,
+        expiresAt: Date.now() + ATTRIBUTION_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return legacyData;
+    }
+
+    return stored.data || {};
   } catch {
     return {};
   }
@@ -121,7 +157,7 @@ export function getAttribution(): AttributionData {
  */
 export function clearAttribution(): void {
   if (typeof window === "undefined") return;
-  sessionStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STORAGE_KEY);
 }
 
 /**
