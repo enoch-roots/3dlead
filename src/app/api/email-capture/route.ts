@@ -134,6 +134,7 @@ export async function POST(request: NextRequest) {
 
     // Send server-side Meta CAPI event (non-blocking)
     // This runs in parallel and won't delay the response
+    // Include attribution data for better ad attribution in Meta
     trackLeadEvent({
       email,
       sourceUrl: referer,
@@ -142,6 +143,19 @@ export async function POST(request: NextRequest) {
       fbc,
       fbp,
       eventId, // Same ID as browser pixel for deduplication
+      attribution: attribution ? {
+        utm_source: attribution.utm_source,
+        utm_medium: attribution.utm_medium,
+        utm_campaign: attribution.utm_campaign,
+        utm_content: attribution.utm_content,
+        utm_term: attribution.utm_term,
+        fbclid: attribution.fbclid,
+        gclid: attribution.gclid,
+        ttclid: attribution.ttclid,
+        msclkid: attribution.msclkid,
+        landing_page: attribution.landing_page,
+        referrer: attribution.referrer,
+      } : undefined,
     }).catch((err) => {
       // Log but don't fail the request if CAPI fails
       console.error("[Meta CAPI] Failed to send Lead event:", err);

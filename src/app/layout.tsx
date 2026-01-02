@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     url: "https://soundblanket.io",
     images: [
       {
-        url: "https://soundblanket.io/images/gradientRoomLogo.jpeg",
+        url: "https://soundblanket.io/images/hero1.jpg",
         width: 1200,
         height: 630,
         alt: "Sound Blanket - Vibroacoustic Sleep Technology",
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     title: "Sound Blanket™ | Vibroacoustic Sleep Technology",
     description:
       "A vibroacoustic sleep system combining therapeutic vibration, brainwave entrainment, grounding, and EMF shielding to support deeper, more restorative rest.",
-    images: ["https://soundblanket.io/images/gradientRoomLogo.jpeg"],
+    images: ["https://soundblanket.io/images/hero1.jpeg"],
   },
 };
 

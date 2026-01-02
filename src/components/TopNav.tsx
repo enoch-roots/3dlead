@@ -135,35 +135,33 @@ export default function TopNav() {
             </div>
           </div>
 
-          {/* CTA Button - Right aligned (hidden on survey page) */}
+          {/* CTA Button - Right aligned */}
           <div className="flex justify-end">
-            {pathname !== "/survey" && (
-              <button
-                onClick={() => setShowModal(true)}
-                className="inline-flex items-center gap-2 px-3 sm:px-5 py-1.5 rounded-full font-semibold text-sm
-                  bg-gradient-to-r from-brand-500 to-brand-400 text-white
-                  hover:from-brand-400 hover:to-brand-300
-                  shadow-[0_2px_10px_rgba(99,99,216,0.3)]
-                  hover:shadow-[0_4px_20px_rgba(99,99,216,0.4)]
-                  transition-all duration-300"
+            <button
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-2 px-3 sm:px-5 py-1.5 rounded-full font-semibold text-sm
+                bg-gradient-to-r from-brand-500 to-brand-400 text-white
+                hover:from-brand-400 hover:to-brand-300
+                shadow-[0_2px_10px_rgba(99,99,216,0.3)]
+                hover:shadow-[0_4px_20px_rgba(99,99,216,0.4)]
+                transition-all duration-300"
+            >
+              <span className="hidden sm:inline">Get Early Access</span>
+              <span className="sm:hidden">Join</span>
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <span className="hidden sm:inline">Get Early Access</span>
-                <span className="sm:hidden">Join</span>
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </button>
-            )}
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </nav>
@@ -323,47 +321,45 @@ export default function TopNav() {
               </button>
             </div>
 
-            {/* CTA Button in Menu (hidden on survey page) */}
-            {pathname !== "/survey" && (
-              <div
-                className={`mt-6 transform transition-all duration-300 ease-out ${
-                  menuOpen
-                    ? "translate-x-0 opacity-100"
-                    : "-translate-x-4 opacity-0"
-                }`}
-                style={{
-                  transitionDelay: menuOpen
-                    ? `${150 + navLinks.length * 50}ms`
-                    : "0ms",
+            {/* CTA Button in Menu */}
+            <div
+              className={`mt-6 transform transition-all duration-300 ease-out ${
+                menuOpen
+                  ? "translate-x-0 opacity-100"
+                  : "-translate-x-4 opacity-0"
+              }`}
+              style={{
+                transitionDelay: menuOpen
+                  ? `${150 + navLinks.length * 50}ms`
+                  : "0ms",
+              }}
+            >
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  setTimeout(() => setShowModal(true), 300);
                 }}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-base
+                  bg-gradient-to-r from-brand-500 to-brand-400 text-white
+                  shadow-[0_4px_20px_rgba(99,99,216,0.3)]
+                  active:scale-[0.98] transition-transform"
               >
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setTimeout(() => setShowModal(true), 300);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-base
-                    bg-gradient-to-r from-brand-500 to-brand-400 text-white
-                    shadow-[0_4px_20px_rgba(99,99,216,0.3)]
-                    active:scale-[0.98] transition-transform"
+                Get Early Access
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  Get Early Access
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 7l5 5m0 0l-5 5m5-5H6"
-                    />
-                  </svg>
-                </button>
-              </div>
-            )}
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  />
+                </svg>
+              </button>
+            </div>
           </nav>
 
           {/* Drawer Footer */}

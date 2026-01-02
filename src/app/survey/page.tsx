@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { getAttribution } from "@/lib/utm-tracking";
 
 // Survey steps configuration
 // Step 0: Name + Interest Level (combined)
@@ -170,8 +171,11 @@ function SurveyContent({ email }: { email: string }) {
     setError(null);
 
     try {
+      // Get attribution data (UTM params + click IDs)
+      const attribution = getAttribution();
+
       // Include email from URL params to link to existing contact
-      const payload = { ...formData, email };
+      const payload = { ...formData, email, attribution };
 
       const response = await fetch("/api/survey", {
         method: "POST",

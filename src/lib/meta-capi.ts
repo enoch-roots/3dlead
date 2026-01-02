@@ -133,8 +133,23 @@ export async function sendMetaConversionEvent(
   }
 }
 
+interface AttributionData {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  fbclid?: string;
+  gclid?: string;
+  ttclid?: string;
+  msclkid?: string;
+  landing_page?: string;
+  referrer?: string;
+}
+
 /**
  * Send Lead event for email capture
+ * Includes UTM attribution data in custom_data for better ad attribution
  */
 export async function trackLeadEvent(params: {
   email: string;
@@ -144,7 +159,50 @@ export async function trackLeadEvent(params: {
   fbc?: string;
   fbp?: string;
   eventId?: string; // Must match browser Pixel eventID for deduplication
+  attribution?: AttributionData;
 }): Promise<boolean> {
+  // Build custom_data with attribution info for Meta's attribution model
+  const customData: Record<string, unknown> = {
+    lead_type: "email_waitlist",
+    content_name: "Sound Blanket Early Access",
+  };
+
+  // Add attribution data if available
+  // These fields help Meta match conversions to ad campaigns
+  if (params.attribution) {
+    if (params.attribution.utm_source) {
+      customData.utm_source = params.attribution.utm_source;
+    }
+    if (params.attribution.utm_medium) {
+      customData.utm_medium = params.attribution.utm_medium;
+    }
+    if (params.attribution.utm_campaign) {
+      customData.utm_campaign = params.attribution.utm_campaign;
+    }
+    if (params.attribution.utm_content) {
+      customData.utm_content = params.attribution.utm_content;
+    }
+    if (params.attribution.utm_term) {
+      customData.utm_term = params.attribution.utm_term;
+    }
+    if (params.attribution.landing_page) {
+      customData.landing_page = params.attribution.landing_page;
+    }
+    if (params.attribution.referrer) {
+      customData.referrer = params.attribution.referrer;
+    }
+    // Click IDs help with cross-platform attribution
+    if (params.attribution.gclid) {
+      customData.gclid = params.attribution.gclid;
+    }
+    if (params.attribution.ttclid) {
+      customData.ttclid = params.attribution.ttclid;
+    }
+    if (params.attribution.msclkid) {
+      customData.msclkid = params.attribution.msclkid;
+    }
+  }
+
   return sendMetaConversionEvent({
     eventName: "Lead",
     eventSourceUrl: params.sourceUrl,
@@ -155,10 +213,7 @@ export async function trackLeadEvent(params: {
       fbc: params.fbc,
       fbp: params.fbp,
     },
-    customData: {
-      lead_type: "email_waitlist",
-      content_name: "Sound Blanket Early Access",
-    },
+    customData,
     eventId: params.eventId,
   });
 }
