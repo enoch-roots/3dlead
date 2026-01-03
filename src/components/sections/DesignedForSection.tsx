@@ -2,7 +2,7 @@
 
 export default function DesignedForSection() {
   return (
-    <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+    <section className="pt-0 pb-16 md:pt-0 md:pb-24 px-4 relative overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-brand-950 via-brand-900/30 to-brand-950 pointer-events-none" />
 

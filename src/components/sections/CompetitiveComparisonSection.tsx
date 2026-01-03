@@ -6,7 +6,9 @@ interface CompetitiveComparisonSectionProps {
   onOpenModal: () => void;
 }
 
-export default function CompetitiveComparisonSection({ onOpenModal }: CompetitiveComparisonSectionProps) {
+export default function CompetitiveComparisonSection({
+  onOpenModal,
+}: CompetitiveComparisonSectionProps) {
   const comparisonItems = [
     {
       device: "Sound Beds",
@@ -40,7 +42,14 @@ export default function CompetitiveComparisonSection({ onOpenModal }: Competitiv
     },
   ];
 
-  const features = ["Vibration", "Grounding", "Shielding", "Pressure", "Sound", "Mind"];
+  const features = [
+    "Vibration",
+    "Grounding",
+    "Shielding",
+    "Pressure",
+    "Sound",
+    "Mind",
+  ];
 
   return (
     <section className="py-16 md:py-24 px-4 relative overflow-hidden">
@@ -70,10 +79,9 @@ export default function CompetitiveComparisonSection({ onOpenModal }: Competitiv
           </h2>
           <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
             Most wellness products focus on a single approach.
-            <br className="hidden md:block" />
+            <br />
             <span className="text-white/90 font-medium">
-              {" "}
-              The Sound Blanket integrates them all into one system.{" "}
+              The Sound Blanket integrates them all into one system.
             </span>
           </p>
         </FadeIn>
@@ -199,8 +207,8 @@ export default function CompetitiveComparisonSection({ onOpenModal }: Competitiv
                   </span>
                 </h3>
                 <p className="text-brand-200/70 text-sm max-w-md">
-                  The first wellness technology to integrate six core
-                  regulatory inputs into a single, elegant system.
+                  The first wellness technology to integrate six core regulatory
+                  inputs into a single, elegant system.
                 </p>
               </div>
 
@@ -257,4 +265,3 @@ export default function CompetitiveComparisonSection({ onOpenModal }: Competitiv
     </section>
   );
 }
-

@@ -17,7 +17,7 @@ const faqData: FAQItem[] = [
     category: "Product Basics",
     question: "What is the Sound Blanket?",
     answer:
-      "The Sound Blanket is a soft, vibroacoustic textile that turns sound into gentle, full-body vibration. It creates a grounding, restorative environment that helps you unwind, settle your nervous system naturally, and deepen your connection to music, meditation, or restorative rest, all without apps or complexity.",
+      "The Sound Blanket is a vibroacoustic textile that transforms sound into immersive, full-body sensation. Beneath its soft exterior is a layered design that converts audio into deep, resonant vibration while also shielding against everyday electromagnetic interference and providing a conductive pathway that helps ground the body. Together, these elements create a quieter sensory environment—one that supports nervous system regulation, presence, and restorative rest. Whether used with music, meditation, or ambient sound, the experience is immersive yet simple, requiring no apps or complex setup—just sound, felt through the body.",
   },
   {
     category: "Product Basics",
@@ -29,7 +29,7 @@ const faqData: FAQItem[] = [
     category: "Product Basics",
     question: "What makes it different from other haptic products?",
     answer:
-      "Most haptic devices are rigid platforms, beds, or chairs. The Sound Blanket is soft, flexible, portable, and built for real daily rituals — your couch, your bed, your meditation corner, or travel. No subscriptions, no onboarding, and no proprietary ecosystem, just an intuitive, restorative blanket that works the moment you plug it in.",
+      "Most haptic products are rigid platforms—beds, chairs, or furniture that lock you into a single space. The Sound Blanket is different. It’s soft, flexible, and portable, designed to integrate seamlessly into daily rituals—on your couch, in bed, in a meditation corner, or while traveling. There are no subscriptions, no onboarding, and no proprietary ecosystem to manage—just an intuitive, restorative experience that works the moment you plug it in.",
   },
   {
     category: "Product Basics",
@@ -41,57 +41,57 @@ const faqData: FAQItem[] = [
     category: "Product Basics",
     question: "Can I use the Sound Blanket with a partner?",
     answer:
-      "Yes, the Sound Blanket is easy to share. The vibrations travel gently across the textile, creating a calming, full-body sensation that both people can enjoy without feeling overwhelming. If one person prefers a more subtle experience, simply lower the intensity; the blanket remains comfortable, quiet, and grounding for both of you. It's ideal for winding down together, listening to music, or preparing for sleep.",
+      "Yes, the Sound Blanket is designed to be shared. Vibrations move gently through the textile, creating a balanced, full-body experience that two people can enjoy comfortably at the same time. If one person prefers a lighter touch, the intensity can be easily adjusted on your device, keeping the experience quiet, grounding, and supportive for both of you. It’s well-suited for winding down together, listening to music, or preparing for sleep.",
   },
   // Technical & Connectivity
   {
     category: "Technical & Connectivity",
     question: "What devices can I connect it to?",
     answer:
-      "Anything that plays audio. The Sound Blanket connects via Bluetooth or a standard 3.5mm cable to phones, tablets, laptops, Windows PCs, Macs, and most TVs. No app, login, or software installation required, just pair and press play.",
+      "The Sound Blanket connects to devices that output audio via Bluetooth. It pairs wirelessly with phones, tablets, laptops, Windows PCs, Macs, and most TVs. No cables, apps, logins, or software installation are required — just pair and press play. ",
   },
   {
     category: "Technical & Connectivity",
     question: "Is it safe?",
     answer:
-      "Yes. The Sound Blanket uses low-voltage components, EMF-shielding fabric, and insulated internal layers designed for everyday home use. It produces no heat, no electromagnetic pulses, and no medical claims — just calm, low-frequency tactile vibration. If you have a pacemaker or medical concern, consult your physician before use.",
+      "Yes. The Sound Blanket is designed for everyday home use and built with low-voltage electronics and EMF-shielding fabric. It does not generate heat, electrical stimulation, or electromagnetic pulses—only full-spectrum tactile vibration translated directly from your audio device of choice. The Sound Blanket is not a medical device and makes no medical claims. If you have a pacemaker or specific medical concerns, we recommend consulting your physician before use.",
   },
   {
     category: "Technical & Connectivity",
     question: "Can I sleep with it all night?",
     answer:
-      "Yes. It's designed as an actual comfort-first blanket to be breathable, cozy, and soft. You can relax with vibration on, or power it off and use it like a normal blanket during sleep. If you run it during rest, keep vibration low and cords placed safely outside your sleep area.",
+      "Yes. The Sound Blanket is designed first and foremost as a comfortable, breathable blanket—soft enough for overnight use. Many people use vibration to wind down, then turn it off and sleep with it like a traditional blanket. If you choose to use vibration during rest, we recommend keeping the intensity low and ensuring any cords or power connections are positioned safely outside your sleep area.",
   },
   {
     category: "Technical & Connectivity",
     question: "What does the Sound Blanket sound like?",
     answer:
-      "The Sound Blanket is designed to be felt far more than heard. The resonators produce deep, soothing vibration with only a soft hum at higher volumes, similar to the faint sound of a massage chair. When you're underneath it, the sensation is intimate and immersive; in a quiet room, people nearby will barely notice anything at all. It's a personal, calming experience that blends seamlessly into your space.",
+      "The Sound Blanket is designed to be felt far more than heard. At full volume, the audible sound is comparable to a portable Bluetooth speaker, while the primary experience is deep, full-body vibration that travels through the blanket rather than the air. When you’re wrapped in it, the sensation feels intimate and immersive; in a quiet room, people nearby will barely notice anything at all. It’s a personal, enveloping experience that blends seamlessly into your space.",
   },
   {
     category: "Technical & Connectivity",
     question: "Does it work for music, meditation, or daily wind-down?",
     answer:
-      "All of the above. Many people feel the shift within minutes: deeper breaths, a sense of grounding, or their mind settling more quickly. We don't make therapeutic claims; we simply create an environment that makes it easier for your body and mind to relax.",
+      "All of the above. Many people feel the shift within minutes—deeper breaths, a sense of grounding, and the mind settling with ease. We don’t make medical claims; we simply create an environment that makes it easier for your body and mind to relax.",
   },
   {
     category: "Technical & Connectivity",
     question: "How much power does it use?",
     answer:
-      "Very little, comparable to a small lamp. It runs on a certified low-voltage AC adapter for consistent power and long sessions, with no internal battery to maintain or replace. You can also use a portable AC power station for travel, studios, or outdoor setups.",
+      "Very little, comparable to a small lamp. It runs on a certified low-voltage AC adapter designed for consistent power during long sessions. The adapter is fused for added peace-of-mind protection, and there’s no internal battery to maintain or replace. For travel, studio use, or outdoor setups, it can also be powered from a portable AC power station.",
   },
   // Care & Specifications
   {
     category: "Care & Specifications",
     question: "Can the Sound Blanket be washed?",
     answer:
-      "Yes, he outer cover is fully washable. The inner layer that contains the vibration system should never be submerged or put in a washing machine. Simply remove the cover, wash it like a standard textile, and reattach it when dry. We include simple care instructions with every blanket to keep it feeling fresh, soft, and long-lasting.",
+      "Yes, the outer cover is fully washable. The inner layer that contains the vibration system should never be submerged or put in a washing machine. Simply remove the cover, wash it like a standard textile, and reattach it when dry. We include simple care instructions with every blanket to keep it feeling fresh, soft, and long-lasting.",
   },
   {
     category: "Care & Specifications",
     question: "What is the size / weight of the blanket?",
     answer:
-      'The Sound Blanket is sized at 72" x 36", designed to comfortably cover your body while still being easy to fold, store, and move around your space.',
+      'The Sound Blanket is sized at 72" × 36", designed to comfortably cover your body while remaining easy to fold, store, and move around your space. The cotton comforter layer is 200 g/m², a weight specifically chosen for all-season use—light enough to stay breathable, yet substantial enough to feel comfortable year-round.',
   },
 ];
 
@@ -226,77 +226,82 @@ export default function FAQPage() {
             );
 
             return (
-              <FadeIn key={category} forceAnimate duration={500} delay={200 + categoryIndex * 100}>
-              <div className="mb-12">
-                {/* Category Header */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600/50 to-brand-700/30 border border-brand-400/30 flex items-center justify-center">
-                    {category === "Product Basics" && (
-                      <svg
-                        className="w-5 h-5 text-brand-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"
-                        />
-                      </svg>
-                    )}
-                    {category === "Technical & Connectivity" && (
-                      <svg
-                        className="w-5 h-5 text-brand-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
-                        />
-                      </svg>
-                    )}
-                    {category === "Care & Specifications" && (
-                      <svg
-                        className="w-5 h-5 text-brand-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 15.5m14.8-.2l.003.003c.369.369.576.87.576 1.392v3.555c0 .652-.472 1.197-1.107 1.307a9.025 9.025 0 01-7.544 0c-.635-.11-1.107-.655-1.107-1.307v-3.555c0-.522.207-1.023.576-1.392l.003-.003"
-                        />
-                      </svg>
-                    )}
+              <FadeIn
+                key={category}
+                forceAnimate
+                duration={500}
+                delay={200 + categoryIndex * 100}
+              >
+                <div className="mb-12">
+                  {/* Category Header */}
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600/50 to-brand-700/30 border border-brand-400/30 flex items-center justify-center">
+                      {category === "Product Basics" && (
+                        <svg
+                          className="w-5 h-5 text-brand-300"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.5}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"
+                          />
+                        </svg>
+                      )}
+                      {category === "Technical & Connectivity" && (
+                        <svg
+                          className="w-5 h-5 text-brand-300"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.5}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
+                          />
+                        </svg>
+                      )}
+                      {category === "Care & Specifications" && (
+                        <svg
+                          className="w-5 h-5 text-brand-300"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.5}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 15.5m14.8-.2l.003.003c.369.369.576.87.576 1.392v3.555c0 .652-.472 1.197-1.107 1.307a9.025 9.025 0 01-7.544 0c-.635-.11-1.107-.655-1.107-1.307v-3.555c0-.522.207-1.023.576-1.392l.003-.003"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                    <h2 className="text-xl md:text-2xl font-display font-bold text-white">
+                      {category}
+                    </h2>
                   </div>
-                  <h2 className="text-xl md:text-2xl font-display font-bold text-white">
-                    {category}
-                  </h2>
-                </div>
 
-                {/* FAQ Cards */}
-                <div className="space-y-4">
-                  {categoryFaqs.map((faq) => {
-                    const currentIndex = globalIndex++;
-                    return (
-                      <FAQCard
-                        key={currentIndex}
-                        faq={faq}
-                        isOpen={openIndex === currentIndex}
-                        onToggle={() => handleToggle(currentIndex)}
-                      />
-                    );
-                  })}
+                  {/* FAQ Cards */}
+                  <div className="space-y-4">
+                    {categoryFaqs.map((faq) => {
+                      const currentIndex = globalIndex++;
+                      return (
+                        <FAQCard
+                          key={currentIndex}
+                          faq={faq}
+                          isOpen={openIndex === currentIndex}
+                          onToggle={() => handleToggle(currentIndex)}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
               </FadeIn>
             );
           })}

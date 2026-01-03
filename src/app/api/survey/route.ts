@@ -130,7 +130,7 @@ function generateTags(data: SurveyPayload): string[] {
       tags.push("interest:grounding");
       tags.push("biohacker");
     }
-    if (interests.includes("Vibroacoustic frequency effects")) {
+    if (interests.includes("Immersive sound + vibration experience")) {
       tags.push("interest:vibroacoustic");
       tags.push("tech-enthusiast");
     }
@@ -142,7 +142,7 @@ function generateTags(data: SurveyPayload): string[] {
     const techInterests = [
       "EMF protection",
       "Bio-electric grounding",
-      "Vibroacoustic frequency effects",
+      "Immersive sound + vibration experience",
     ];
     if (interests.filter((i) => techInterests.includes(i)).length >= 2) {
       tags.push("tech-forward");

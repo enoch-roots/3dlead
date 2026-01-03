@@ -40,14 +40,14 @@ const surveySteps = [
       "EMF protection",
       "Stress reduction + relaxation",
       "Bio-electric grounding",
-      "Vibroacoustic frequency effects",
+      "Immersive sound + vibration experience",
       "Creating a sleep sanctuary",
     ],
   },
   {
     id: "budget",
     title: "Your Wellness Budget",
-    subtitle: "What are you comfortable spending on a sleep solution?",
+    subtitle: "What are you comfortable investing in a sleep solution?",
     fieldKey: "contact.wellnessbudget",
     dataType: "RADIO",
     options: ["<$299", "$300-$499", "$500-$749", "$750-$999", "$1000+"],
@@ -153,7 +153,7 @@ function SurveyContent({ email }: { email: string }) {
     if (currentStep < totalSteps - 1) {
       setCurrentStep((prev) => prev + 1);
       // Scroll to top so headline is visible on mobile
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       handleSubmit();
     }
@@ -162,7 +162,7 @@ function SurveyContent({ email }: { email: string }) {
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 

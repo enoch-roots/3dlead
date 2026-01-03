@@ -65,7 +65,12 @@ export default function HowItWorksPage() {
             </p>
           </FadeIn>
 
-          <FadeIn duration={600} delay={100} direction="up" className="flex justify-center mb-10">
+          <FadeIn
+            duration={600}
+            delay={100}
+            direction="up"
+            className="flex justify-center mb-10"
+          >
             {/* Video Preview Card - Centered and larger on desktop */}
             <button
               onClick={() => setShowMainVideo(true)}
@@ -142,7 +147,12 @@ export default function HowItWorksPage() {
             </p>
           </FadeIn>
 
-          <FadeIn duration={600} delay={100} direction="up" className="flex justify-center mb-12">
+          <FadeIn
+            duration={600}
+            delay={100}
+            direction="up"
+            className="flex justify-center mb-12"
+          >
             {/* Testimonial Video Card - Centered and larger on desktop */}
             <button
               onClick={() => setShowTestimonialVideo(true)}
@@ -189,27 +199,35 @@ export default function HowItWorksPage() {
                 </div>
               </div>
 
-              <div className="p-6 md:p-8">
-                <p className="text-xl md:text-2xl font-display font-bold text-brand-200 mb-3 italic">
-                  &ldquo;It felt like my whole body exhaled.&rdquo;
+              <div className="p-6 md:p-8 space-y-4">
+                <p className="text-base md:text-lg text-brand-200/90 leading-relaxed">
+                  &ldquo;Okay, that&apos;s kind of{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent font-bold">
+                    incredible
+                  </span>{" "}
+                  actually. It&apos;s like an{" "}
+                  <span className="text-white font-semibold">
+                    immersive sound experience
+                  </span>
+                  . I&apos;ve never{" "}
+                  <span className="text-white font-semibold">
+                    felt the sound
+                  </span>{" "}
+                  in my body before. Sound Blanket – I love it!&rdquo;
                 </p>
-                <p className="text-brand-300/70 text-sm md:text-base leading-relaxed">
-                  &quot;The moment the vibrations began,{" "}
-                  <span className="text-brand-200 font-medium">
-                    my anxiety dropped
+                <p className="text-lg md:text-xl font-display font-bold text-brand-200 italic">
+                  &ldquo;Oh I could{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
+                    sleep hard
+                  </span>{" "}
+                  in this!&rdquo;
+                </p>
+                <p className="text-lg md:text-xl font-display font-bold text-brand-200 italic">
+                  &ldquo;It&apos;s{" "}
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
+                    SO relaxing
                   </span>
-                  . It felt like sound was{" "}
-                  <span className="text-brand-200 font-medium">hugging me</span>
-                  , the way music moves through your body at a concert, except
-                  it wasn&apos;t loud. Just a{" "}
-                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent font-semibold">
-                    calm
-                  </span>
-                  , physical sensation that told my body it&apos;s{" "}
-                  <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent font-semibold">
-                    safe
-                  </span>
-                  .&quot;
+                  !&rdquo;
                 </p>
               </div>
             </button>
@@ -226,7 +244,8 @@ export default function HowItWorksPage() {
                 hover:shadow-[0_4px_50px_rgba(99,99,216,0.6)]
                 hover:scale-[1.02] active:scale-[0.99]
                 transition-all duration-300
-                relative overflow-hidden group">
+                relative overflow-hidden group"
+            >
               <span
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"

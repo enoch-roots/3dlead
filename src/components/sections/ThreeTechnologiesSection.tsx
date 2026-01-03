@@ -20,8 +20,9 @@ export default function ThreeTechnologiesSection() {
             <span className="text-white md:ml-1"> One Sleep System</span>
           </h3>
           <p className="text-brand-300/70 text-sm md:text-base max-w-2xl mx-auto">
-            Each component works in harmony to create the ultimate sleep
-            environment
+            Each component works in harmony to create
+            <br />
+            the ultimate sleep environment
           </p>
         </FadeIn>
 

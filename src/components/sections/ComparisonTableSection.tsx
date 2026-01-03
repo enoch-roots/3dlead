@@ -1,6 +1,7 @@
 "use client";
 
 import FadeIn from "@/components/FadeIn";
+import CircleDivider from "../CircleDivider";
 
 interface ComparisonTableSectionProps {
   onOpenModal: () => void;
@@ -594,6 +595,7 @@ export default function ComparisonTableSection({
           </button>
         </FadeIn>
       </div>
+      <CircleDivider className="mt-16" />
     </section>
   );
 }
