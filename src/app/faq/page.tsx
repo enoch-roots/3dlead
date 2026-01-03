@@ -23,25 +23,25 @@ const faqData: FAQItem[] = [
     category: "Product Basics",
     question: "How does it work? Does it require headphones?",
     answer:
-      "Inside the blanket is an array of low-frequency resonators that translate your audio into soothing tactile waves. Play music, ambient sound, or guided meditation, and the blanket quietly converts those frequencies into a calming physical sensation. Simply feel the vibrations on their own, no headphones required.",
+      "Inside the blanket is an array of full-frequency resonators that translate your audio into soothing tactile waves. Play music, ambient sound, or guided meditation, and the blanket quietly converts those frequencies into a calming physical sensation. Simply feel the vibrations on their own, no headphones required.",
   },
   {
     category: "Product Basics",
     question: "What makes it different from other haptic products?",
     answer:
-      "Most haptic products are rigid platforms—beds, chairs, or furniture that lock you into a single space. The Sound Blanket is different. It’s soft, flexible, and portable, designed to integrate seamlessly into daily rituals—on your couch, in bed, in a meditation corner, or while traveling. There are no subscriptions, no onboarding, and no proprietary ecosystem to manage—just an intuitive, restorative experience that works the moment you plug it in.",
+      "Most haptic products are rigid platforms—beds, chairs, or furniture that lock you into a single space. The Sound Blanket is different. It's soft, flexible, and portable, designed to integrate seamlessly into daily rituals—on your couch, in bed, in a meditation corner, or while traveling. There are no subscriptions, no onboarding, and no proprietary ecosystem to manage—just an intuitive, restorative experience that works the moment you plug it in.",
   },
   {
     category: "Product Basics",
     question: "What does the Sound Blanket feel like?",
     answer:
-      "It feels like a gentle, full-body massage woven into your blanket — grounding, rhythmic, and calming. It's not a \"rumble pad\" or gaming-style haptic device. It's a smooth, immersive sensation designed specifically for rest, meditation, and winding down.",
+      "It feels like a gentle, full-body massage woven into your blanket — grounding, rhythmic, and calming. It's not a \"rumble pad\" or gaming-style haptic device. It's a smooth, immersive sensation designed specifically for rest, meditation, and winding down. Although at full volume, it feels like when the music is flowing through your body at a concert.",
   },
   {
     category: "Product Basics",
     question: "Can I use the Sound Blanket with a partner?",
     answer:
-      "Yes, the Sound Blanket is designed to be shared. Vibrations move gently through the textile, creating a balanced, full-body experience that two people can enjoy comfortably at the same time. If one person prefers a lighter touch, the intensity can be easily adjusted on your device, keeping the experience quiet, grounding, and supportive for both of you. It’s well-suited for winding down together, listening to music, or preparing for sleep.",
+      "Yes, the Sound Blanket is designed to be shared. Vibrations move gently through the textile, creating a balanced, full-body experience that two people can enjoy comfortably at the same time. If one person prefers a lighter touch, the intensity can be easily adjusted on your device, keeping the experience quiet, grounding, and supportive for both of you. It's well-suited for winding down together, listening to music, or preparing for sleep.",
   },
   // Technical & Connectivity
   {
@@ -54,44 +54,50 @@ const faqData: FAQItem[] = [
     category: "Technical & Connectivity",
     question: "Is it safe?",
     answer:
-      "Yes. The Sound Blanket is designed for everyday home use and built with low-voltage electronics and EMF-shielding fabric. It does not generate heat, electrical stimulation, or electromagnetic pulses—only full-spectrum tactile vibration translated directly from your audio device of choice. The Sound Blanket is not a medical device and makes no medical claims. If you have a pacemaker or specific medical concerns, we recommend consulting your physician before use.",
+      "Yes. The Sound Blanket is designed for everyday home use and built with low-voltage electronics and EMF-shielding fabric. It does not generate heat, electrical stimulation, or electromagnetic pulses—only full-spectrum tactile vibration translated directly from your audio device of choice. The Sound Blanket is not a medical device and makes no medical claims. If you have a pacemaker or specific medical concerns, we recommend consulting your physician before use. In case of a power surge, the adapter is fused for added peace-of-mind protection, and there's no internal battery to maintain or replace.",
   },
   {
     category: "Technical & Connectivity",
     question: "Can I sleep with it all night?",
     answer:
-      "Yes. The Sound Blanket is designed first and foremost as a comfortable, breathable blanket—soft enough for overnight use. Many people use vibration to wind down, then turn it off and sleep with it like a traditional blanket. If you choose to use vibration during rest, we recommend keeping the intensity low and ensuring any cords or power connections are positioned safely outside your sleep area.",
+      "Yes. The Sound Blanket is designed first and foremost as a comfortable, breathable blanket—soft enough for overnight use. Many people use vibration to wind down, then turn it off and sleep with it like a traditional blanket. If you choose to use vibration during rest, we recommend ensuring any cords or power connections are positioned safely outside your sleep area.",
   },
   {
     category: "Technical & Connectivity",
     question: "What does the Sound Blanket sound like?",
     answer:
-      "The Sound Blanket is designed to be felt far more than heard. At full volume, the audible sound is comparable to a portable Bluetooth speaker, while the primary experience is deep, full-body vibration that travels through the blanket rather than the air. When you’re wrapped in it, the sensation feels intimate and immersive; in a quiet room, people nearby will barely notice anything at all. It’s a personal, enveloping experience that blends seamlessly into your space.",
+      "The Sound Blanket is designed to be felt far more than heard. At full volume, the stereo audible sound is comparable to a portable Bluetooth speaker, while the primary experience is deep, full-body vibration that travels through the blanket rather than the air. When you're wrapped in it, the sensation feels intimate and immersive. At low volume in a quiet room, people nearby will barely notice anything at all. It's a personal, enveloping experience that blends seamlessly into your space.",
+  },
+  {
+    category: "Technical & Connectivity",
+    question: "What is the frequency response of the Sound Blanket?",
+    answer:
+      "The Sound Blanket supports a frequency range of 28 Hz–16.5 kHz. Our patented haptic enclosures are precision-tuned for exceptional vocal clarity while preserving deep, physical bass response. A left-center-right (LCR) configuration creates a fully immersive, three-dimensional soundscape that surrounds you with whatever you choose to play.",
   },
   {
     category: "Technical & Connectivity",
     question: "Does it work for music, meditation, or daily wind-down?",
     answer:
-      "All of the above. Many people feel the shift within minutes—deeper breaths, a sense of grounding, and the mind settling with ease. We don’t make medical claims; we simply create an environment that makes it easier for your body and mind to relax.",
+      "All of the above. Many people feel the shift within minutes—deeper breaths, a sense of grounding, and the mind settling with ease. We don't make medical claims; we simply create an environment that makes it easier for your body and mind to relax.",
   },
   {
     category: "Technical & Connectivity",
     question: "How much power does it use?",
     answer:
-      "Very little, comparable to a small lamp. It runs on a certified low-voltage AC adapter designed for consistent power during long sessions. The adapter is fused for added peace-of-mind protection, and there’s no internal battery to maintain or replace. For travel, studio use, or outdoor setups, it can also be powered from a portable AC power station.",
+      "1A @ 110v (US), 0.5A @ 220v (EU), comparable to a small lamp. It runs on a certified low-voltage AC adapter designed for consistent power during long sessions. The adapter is fused for added peace-of-mind protection, and there's no internal battery to maintain or replace. For travel, studio use, or outdoor setups, it can also be powered from a portable AC power station, which would require additional setup for the grounding feature.",
   },
   // Care & Specifications
   {
     category: "Care & Specifications",
     question: "Can the Sound Blanket be washed?",
     answer:
-      "Yes, the outer cover is fully washable. The inner layer that contains the vibration system should never be submerged or put in a washing machine. Simply remove the cover, wash it like a standard textile, and reattach it when dry. We include simple care instructions with every blanket to keep it feeling fresh, soft, and long-lasting.",
+      "Yes, the outer cover is fully washable. The inner layer that contains the vibration system should never be submerged or put in a washing machine. Simply remove the cover, wash it like a standard duvet, and reattach it when dry. We include simple care instructions with every blanket to keep it feeling fresh, soft, and long-lasting.",
   },
   {
     category: "Care & Specifications",
-    question: "What is the size / weight of the blanket?",
+    question: "What is the size / density of the blanket?",
     answer:
-      'The Sound Blanket is sized at 72" × 36", designed to comfortably cover your body while remaining easy to fold, store, and move around your space. The cotton comforter layer is 200 g/m², a weight specifically chosen for all-season use—light enough to stay breathable, yet substantial enough to feel comfortable year-round.',
+      'The Sound Blanket is sized at 72" × 36", designed to comfortably cover your body while remaining easy to fold, store, and move around your space. The cotton comforter layer is 200 g/m², a density specifically chosen for all-season use—light enough to stay breathable, yet substantial enough to feel comfortable year-round.',
   },
 ];
 

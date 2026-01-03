@@ -16,20 +16,6 @@ const surveySteps = [
     fields: ["name", "contact.ksinterestlevel"],
   },
   {
-    id: "sleep-challenges",
-    title: "Your Challenges",
-    subtitle: "What are you struggling with?",
-    fieldKey: "contact.sleepchallenges",
-    dataType: "CHECKBOX",
-    options: [
-      "Difficulty falling asleep",
-      "Waking up at night",
-      "High stress or anxiety",
-      "EMF Sensitivity / Tech overload",
-      "I just want deeper, restorative sleep",
-    ],
-  },
-  {
     id: "reasons",
     title: "Your Interest",
     subtitle: "What draws you to our technology?",
@@ -45,12 +31,26 @@ const surveySteps = [
     ],
   },
   {
+    id: "sleep-challenges",
+    title: "Your Challenges",
+    subtitle: "What are you struggling with?",
+    fieldKey: "contact.sleepchallenges",
+    dataType: "CHECKBOX",
+    options: [
+      "Difficulty falling asleep",
+      "Waking up at night",
+      "High stress or anxiety",
+      "EMF Sensitivity / Tech overload",
+      "I just want deeper, restorative sleep",
+    ],
+  },
+  {
     id: "budget",
     title: "Your Wellness Budget",
     subtitle: "What are you comfortable investing in a sleep solution?",
     fieldKey: "contact.wellnessbudget",
     dataType: "RADIO",
-    options: ["<$299", "$300-$499", "$500-$749", "$750-$999", "$1000+"],
+    options: ["<$499", "$500–$749", "$750–$999", "$1000–$1499", "$1500+"],
   },
   {
     id: "backing",
