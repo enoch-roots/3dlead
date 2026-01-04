@@ -21,7 +21,10 @@ export default function HeroVideoBackground() {
     const updateViewportSize = () => {
       const width = window.innerWidth;
       // Use the maximum of innerHeight and screen height to ensure coverage on mobile
-      const height = Math.max(window.innerHeight, window.screen?.height || window.innerHeight);
+      const height = Math.max(
+        window.innerHeight,
+        window.screen?.height || window.innerHeight
+      );
       setViewportSize({ width, height });
     };
 
@@ -74,7 +77,7 @@ export default function HeroVideoBackground() {
     }
   }, []);
 
-  // Listen for Vimeo error messages (security errors, playback issues, etc.)
+  // Listen for Vimeo messages (play events and errors)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       // Only process messages from Vimeo
@@ -84,16 +87,48 @@ export default function HeroVideoBackground() {
         const data =
           typeof event.data === "string" ? JSON.parse(event.data) : event.data;
 
+        // Check for play event - video has started playing
+        // Vimeo can send this as event or method field
+        if (
+          data.event === "play" ||
+          data.event === "playProgress" ||
+          data.method === "play"
+        ) {
+          if (!videoError) {
+            setFadeOutImage(true);
+          }
+        }
+
+        // When ready event is received, subscribe to play events
+        if (data.event === "ready") {
+          // Subscribe to play event on the iframe that sent this
+          const subscribeData = { method: "addEventListener", value: "play" };
+          if (desktopIframeRef.current?.contentWindow) {
+            desktopIframeRef.current.contentWindow.postMessage(
+              JSON.stringify(subscribeData),
+              "*"
+            );
+          }
+          if (mobileIframeRef.current?.contentWindow) {
+            mobileIframeRef.current.contentWindow.postMessage(
+              JSON.stringify(subscribeData),
+              "*"
+            );
+          }
+        }
+
         // Check for error events from Vimeo player
         if (data.event === "error" || data.method === "error") {
           console.warn("Vimeo player error detected:", data);
           setVideoError(true);
+          setFadeOutImage(false);
         }
 
         // Check for specific error messages in the data
         if (data.error || data.message?.toLowerCase().includes("security")) {
           console.warn("Vimeo security/error detected:", data);
           setVideoError(true);
+          setFadeOutImage(false);
         }
       } catch {
         // Not JSON or parsing failed - check if it's an error string
@@ -103,35 +138,14 @@ export default function HeroVideoBackground() {
         ) {
           console.warn("Vimeo error string detected:", event.data);
           setVideoError(true);
+          setFadeOutImage(false);
         }
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, []);
-
-  // Gradually fade out the image once video has had time to buffer and play
-  // Only fade if no video error was detected
-  useEffect(() => {
-    if (videoError) {
-      // If there's an error, ensure image stays visible
-      setFadeOutImage(false);
-      return;
-    }
-
-    if (loadDesktopVideo || loadMobileVideo) {
-      // Wait 5 seconds for video to buffer and start playing
-      // This is conservative to prevent showing background color
-      const timer = setTimeout(() => {
-        // Double-check no error occurred during buffer time
-        if (!videoError) {
-          setFadeOutImage(true);
-        }
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [loadDesktopVideo, loadMobileVideo, videoError]);
+  }, [videoError]);
 
   // Calculate fixed dimensions for mobile video (9:16 aspect ratio)
   const getMobileVideoDimensions = () => {
@@ -161,16 +175,30 @@ export default function HeroVideoBackground() {
         className="absolute inset-0 z-[1]"
         style={{
           opacity: fadeOutImage ? 0 : 1,
-          transition: "opacity 4s ease-out",
+          transition: "opacity 1.5s ease-out",
           pointerEvents: fadeOutImage ? "none" : "auto",
         }}
       >
+        {/* Desktop placeholder image */}
         <Image
           src="/images/gradientRoomLogo.jpeg"
           alt=""
           fill
           priority
           sizes="100vw"
+          className="hidden md:block"
+          style={{ objectFit: "cover" }}
+          placeholder="blur"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAUH/8QAIBAAAgEEAgMBAAAAAAAAAAAAAQIDAAQFERIhBjFBUf/EABQBAQAAAAAAAAAAAAAAAAAAAAP/xAAZEQACAwEAAAAAAAAAAAAAAAABAgADESH/2gAMAwEAAhEDEEA/AM+8fzl3jLqSXIRm5jcARxyEE7YD2OtdVWn+XeXO8DPgSTzMTHkJmUF2JBDAfDvVKUqxMSoWdwkRP//Z"
+        />
+        {/* Mobile placeholder image */}
+        <Image
+          src="/images/haptic-mobile.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="block md:hidden"
           style={{ objectFit: "cover" }}
           placeholder="blur"
           blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAUH/8QAIBAAAgEEAgMBAAAAAAAAAAAAAQIDAAQFERIhBjFBUf/EABQBAQAAAAAAAAAAAAAAAAAAAAP/xAAZEQACAwEAAAAAAAAAAAAAAAABAgADESH/2gAMAwEAAhEDEEA/AM+8fzl3jLqSXIRm5jcARxyEE7YD2OtdVWn+XeXO8DPgSTzMTHkJmUF2JBDAfDvVKUqxMSoWdwkRP//Z"
@@ -184,7 +212,7 @@ export default function HeroVideoBackground() {
       {loadDesktopVideo && !isMobile && !videoError && (
         <iframe
           ref={desktopIframeRef}
-          src="https://player.vimeo.com/video/1145508475?autopause=0&background=1&quality=540p"
+          src="https://player.vimeo.com/video/1145508475?autopause=0&background=1&quality=540p&api=1"
           className="hidden md:block"
           style={{
             position: "absolute",
@@ -206,7 +234,7 @@ export default function HeroVideoBackground() {
       {loadMobileVideo && isMobile && viewportSize && !videoError && (
         <iframe
           ref={mobileIframeRef}
-          src="https://player.vimeo.com/video/1150229558?autopause=0&background=1&autoplay=1&muted=1&loop=1&playsinline=1&quality=360p"
+          src="https://player.vimeo.com/video/1151415099?autopause=0&background=1&autoplay=1&muted=1&loop=1&playsinline=1&quality=360p&api=1"
           className="block md:hidden"
           style={{
             position: "absolute",
@@ -220,7 +248,7 @@ export default function HeroVideoBackground() {
           }}
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
-          title="Haptic Turning Loop 9x16"
+          title="Sound Blanket Haptic"
         />
       )}
     </div>
