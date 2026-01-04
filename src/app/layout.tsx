@@ -4,6 +4,7 @@ import "./globals.css";
 import TopNav from "@/components/TopNav";
 import MetaPixel from "@/components/MetaPixel";
 import AttributionCapture from "@/components/AttributionCapture";
+import { PostHogProvider } from "@/components/PostHogProvider";
 
 /**
  * DM Sans - Primary brand font
@@ -109,10 +110,12 @@ export default function RootLayout({
         // Ensure dark background is immediate
         style={{ backgroundColor: "#1a0938" }}
       >
-        <MetaPixel />
-        <AttributionCapture />
-        <TopNav />
-        {children}
+        <PostHogProvider>
+          <MetaPixel />
+          <AttributionCapture />
+          <TopNav />
+          {children}
+        </PostHogProvider>
       </body>
     </html>
   );

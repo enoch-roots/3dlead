@@ -466,6 +466,7 @@ export default function TopNav() {
             <EmailCapture
               variant="modal"
               onSuccess={() => setShowModal(false)}
+              analyticsSource="nav"
             />
           </div>
         </div>

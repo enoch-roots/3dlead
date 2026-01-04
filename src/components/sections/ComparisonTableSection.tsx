@@ -2,6 +2,7 @@
 
 import FadeIn from "@/components/FadeIn";
 import CircleDivider from "../CircleDivider";
+import { trackCTAClicked } from "@/lib/analytics";
 
 interface ComparisonTableSectionProps {
   onOpenModal: () => void;
@@ -565,7 +566,10 @@ export default function ComparisonTableSection({
             Choose a sleep system designed to support the whole body.
           </p>
           <button
-            onClick={onOpenModal}
+            onClick={() => {
+              trackCTAClicked("comparison_table", "Get Priority Access");
+              onOpenModal();
+            }}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
               bg-gradient-to-r from-emerald-500 to-teal-500 text-white
               shadow-[0_4px_30px_rgba(52,211,153,0.4)]

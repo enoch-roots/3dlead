@@ -1,0 +1,238 @@
+/**
+ * PostHog Analytics - Canonical Event Tracking
+ *
+ * Clean, intentional event tracking for high-intent user analysis.
+ * Designed to power funnels, breakdowns by source, and conversion insights.
+ *
+ * Canonical Events:
+ * - email_submitted: Top-of-funnel signal
+ * - vip_survey_started: Engagement intent
+ * - vip_survey_completed: High-intent user
+ * - cta_primary_clicked: CTA performance tracking
+ */
+
+import posthog from "posthog-js";
+import { getAttribution, type AttributionData } from "./utm-tracking";
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+export type CanonicalEvent =
+  | "email_submitted"
+  | "vip_survey_started"
+  | "vip_survey_completed"
+  | "cta_primary_clicked";
+
+interface EmailSubmittedProperties {
+  source: "hero" | "bottom_cta" | "modal" | "nav";
+}
+
+interface SurveyStartedProperties {
+  email: string;
+}
+
+interface SurveyCompletedProperties {
+  email: string;
+  firstName: string;
+  interestLevel: string;
+  budget?: string;
+  backingLikelihood?: string;
+  heardAboutUs?: string;
+}
+
+interface CTAClickedProperties {
+  cta_location: string;
+  cta_text: string;
+}
+
+type EventProperties = {
+  email_submitted: EmailSubmittedProperties;
+  vip_survey_started: SurveyStartedProperties;
+  vip_survey_completed: SurveyCompletedProperties;
+  cta_primary_clicked: CTAClickedProperties;
+};
+
+// ============================================================================
+// CORE FUNCTIONS
+// ============================================================================
+
+/**
+ * Track a canonical event with type-safe properties.
+ * Automatically enriches with attribution data.
+ */
+export function trackEvent<T extends CanonicalEvent>(
+  event: T,
+  properties: EventProperties[T]
+): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    const attribution = getAttribution();
+
+    posthog.capture(event, {
+      ...properties,
+      // Enrich with attribution for breakdown analysis
+      ...(attribution.utm_source && { utm_source: attribution.utm_source }),
+      ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
+      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
+      ...(attribution.utm_content && { utm_content: attribution.utm_content }),
+      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
+    });
+  } catch (error) {
+    console.error("[Analytics] Failed to track event:", error);
+  }
+}
+
+/**
+ * Identify a user after email capture.
+ * CRITICAL: Only call this AFTER email is submitted, never before.
+ *
+ * This links all past anonymous events to this user and enriches
+ * their profile with acquisition data.
+ */
+export function identifyUser(email: string, properties?: {
+  firstName?: string;
+  source?: string;
+}): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    const attribution = getAttribution();
+
+    // Build acquisition source from UTM or fallback
+    const acquisitionSource = getAcquisitionSource(attribution);
+
+    posthog.identify(email, {
+      email,
+      ...(properties?.firstName && { first_name: properties.firstName }),
+      acquisition_source: acquisitionSource,
+      campaign: attribution.utm_campaign || "organic",
+      // Store all attribution for later analysis
+      ...(attribution.utm_source && { utm_source: attribution.utm_source }),
+      ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
+      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
+      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
+      ...(attribution.referrer && { referrer: attribution.referrer }),
+      ...(attribution.first_touch && { first_touch: attribution.first_touch }),
+    });
+  } catch (error) {
+    console.error("[Analytics] Failed to identify user:", error);
+  }
+}
+
+/**
+ * Update user properties after survey completion.
+ * Enriches the user profile with survey responses for segmentation.
+ */
+export function updateUserProperties(properties: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    posthog.people.set(properties);
+  } catch (error) {
+    console.error("[Analytics] Failed to update user properties:", error);
+  }
+}
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+
+/**
+ * Derive acquisition source from attribution data.
+ * Prioritizes UTM source, then click IDs, then referrer.
+ */
+function getAcquisitionSource(attribution: AttributionData): string {
+  // Direct UTM source
+  if (attribution.utm_source) {
+    return attribution.utm_source;
+  }
+
+  // Click ID based (paid traffic)
+  if (attribution.fbclid) return "facebook_ads";
+  if (attribution.gclid) return "google_ads";
+  if (attribution.ttclid) return "tiktok_ads";
+  if (attribution.msclkid) return "bing_ads";
+
+  // Referrer based
+  if (attribution.referrer) {
+    try {
+      const referrerHost = new URL(attribution.referrer).hostname;
+      if (referrerHost.includes("instagram")) return "instagram";
+      if (referrerHost.includes("facebook")) return "facebook";
+      if (referrerHost.includes("tiktok")) return "tiktok";
+      if (referrerHost.includes("youtube")) return "youtube";
+      if (referrerHost.includes("google")) return "google_organic";
+      if (referrerHost.includes("bing")) return "bing_organic";
+      return referrerHost;
+    } catch {
+      return "referral";
+    }
+  }
+
+  return "direct";
+}
+
+// ============================================================================
+// CONVENIENCE WRAPPERS
+// ============================================================================
+
+/**
+ * Track email submission - top of funnel.
+ */
+export function trackEmailSubmitted(
+  source: "hero" | "bottom_cta" | "modal" | "nav"
+): void {
+  trackEvent("email_submitted", { source });
+}
+
+/**
+ * Track VIP survey start - engagement intent signal.
+ * Also starts session recording for high-intent user analysis.
+ */
+export function trackSurveyStarted(email: string): void {
+  trackEvent("vip_survey_started", { email });
+
+  // Start session recording for high-intent users only
+  // This keeps recording costs low while capturing the users who matter
+  try {
+    posthog.startSessionRecording();
+  } catch (error) {
+    console.error("[Analytics] Failed to start session recording:", error);
+  }
+}
+
+/**
+ * Track VIP survey completion - high intent signal.
+ */
+export function trackSurveyCompleted(data: {
+  email: string;
+  firstName: string;
+  interestLevel: string;
+  budget?: string;
+  backingLikelihood?: string;
+  heardAboutUs?: string;
+}): void {
+  trackEvent("vip_survey_completed", data);
+
+  // Also update user properties for segmentation
+  updateUserProperties({
+    vip_status: true,
+    interest_level: data.interestLevel,
+    ...(data.budget && { wellness_budget: data.budget }),
+    ...(data.backingLikelihood && { backing_likelihood: data.backingLikelihood }),
+    ...(data.heardAboutUs && { heard_about_us: data.heardAboutUs }),
+  });
+}
+
+/**
+ * Track primary CTA clicks for CTA performance analysis.
+ */
+export function trackCTAClicked(location: string, text: string): void {
+  trackEvent("cta_primary_clicked", {
+    cta_location: location,
+    cta_text: text,
+  });
+}
+

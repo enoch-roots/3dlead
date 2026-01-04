@@ -1,6 +1,7 @@
 "use client";
 
 import FadeIn from "@/components/FadeIn";
+import { trackCTAClicked } from "@/lib/analytics";
 
 interface CompetitiveComparisonSectionProps {
   onOpenModal: () => void;
@@ -232,7 +233,10 @@ export default function CompetitiveComparisonSection({
         {/* CTA Button */}
         <FadeIn delay={400} className="flex justify-center mt-10">
           <button
-            onClick={onOpenModal}
+            onClick={() => {
+              trackCTAClicked("competitive_comparison", "Join the Waitlist");
+              onOpenModal();
+            }}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
               bg-gradient-to-r from-brand-600 to-brand-400 text-white
               shadow-[0_4px_30px_rgba(99,99,216,0.5)]

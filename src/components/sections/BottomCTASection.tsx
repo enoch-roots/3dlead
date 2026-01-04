@@ -24,7 +24,7 @@ export default function BottomCTASection() {
           </p>
         </div>
 
-        <EmailCapture hideHeader />
+        <EmailCapture hideHeader analyticsSource="bottom_cta" />
       </div>
     </section>
   );

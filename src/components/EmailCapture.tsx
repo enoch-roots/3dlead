@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
+import { trackEmailSubmitted, identifyUser } from "@/lib/analytics";
 
 // Meta Pixel fbq type declaration
 declare global {
@@ -28,6 +29,8 @@ interface EmailCaptureProps {
   onError?: (error: string) => void;
   /** Hide the header (useful when section already has its own heading) */
   hideHeader?: boolean;
+  /** Analytics source for tracking where the form was submitted from */
+  analyticsSource?: "hero" | "bottom_cta" | "modal" | "nav";
 }
 
 export default function EmailCapture({
@@ -37,6 +40,7 @@ export default function EmailCapture({
   onSuccess,
   onError,
   hideHeader = false,
+  analyticsSource = "hero",
 }: EmailCaptureProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -90,6 +94,10 @@ export default function EmailCapture({
       if (response.ok) {
         setSuccess(true);
         onSuccess?.(email);
+
+        // PostHog: Track email submission and identify user
+        trackEmailSubmitted(analyticsSource);
+        identifyUser(email);
 
         // Fire Meta Pixel Lead event (browser-side) with same eventID for dedup
         if (typeof window !== "undefined" && window.fbq) {

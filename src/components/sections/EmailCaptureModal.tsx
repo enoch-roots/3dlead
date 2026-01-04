@@ -57,6 +57,7 @@ export default function EmailCaptureModal({ isOpen, onClose }: EmailCaptureModal
         <EmailCapture
           variant="modal"
           onSuccess={onClose}
+          analyticsSource="modal"
         />
       </div>
     </div>

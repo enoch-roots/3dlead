@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
+import { trackSurveyStarted, trackSurveyCompleted, identifyUser } from "@/lib/analytics";
 
 // Survey steps configuration
 // Step 0: Name + Interest Level (combined)
@@ -112,9 +113,18 @@ function SurveyContent({ email }: { email: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasTrackedStart = useRef(false);
 
   const totalSteps = surveySteps.length;
   const progress = ((currentStep + 1) / totalSteps) * 100;
+
+  // Track survey start once on mount
+  useEffect(() => {
+    if (email && !hasTrackedStart.current) {
+      hasTrackedStart.current = true;
+      trackSurveyStarted(email);
+    }
+  }, [email]);
 
   const handleRadioChange = (fieldKey: string, value: string) => {
     setFormData((prev) => ({ ...prev, [fieldKey]: value }));
@@ -187,6 +197,19 @@ function SurveyContent({ email }: { email: string }) {
 
       if (data.success) {
         setSubmitted(true);
+
+        // PostHog: Track survey completion and update user profile
+        trackSurveyCompleted({
+          email,
+          firstName: formData.firstName,
+          interestLevel: formData["contact.ksinterestlevel"] as string,
+          budget: formData["contact.wellnessbudget"] as string,
+          backingLikelihood: formData["contact.dayonebackinglikelihood"] as string,
+          heardAboutUs: formData["contact.heardabout_us"] as string,
+        });
+
+        // Re-identify with first name now that we have it
+        identifyUser(email, { firstName: formData.firstName });
       } else {
         setError(data.message || "Failed to submit survey");
       }
