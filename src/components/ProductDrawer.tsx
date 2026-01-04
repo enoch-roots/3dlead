@@ -557,7 +557,7 @@ export default function ProductDrawer({
             <button
               onClick={() => {
                 trackCTAClicked("product_drawer", "Get Early Access");
-                onOpenModal();
+                onOpenModal?.();
               }}
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_16px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_24px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >

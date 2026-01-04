@@ -6,7 +6,15 @@ import { PostHogProvider as PHProvider } from "posthog-js/react"
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
+    // Skip initialization if PostHog key is not configured
+    // This allows local development without PostHog
+    const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
+    if (!posthogKey) {
+      console.info("[PostHog] Skipped - no API key configured")
+      return
+    }
+
+    posthog.init(posthogKey, {
       api_host: "/ingest",
       ui_host: "https://us.posthog.com",
       defaults: '2025-05-24',

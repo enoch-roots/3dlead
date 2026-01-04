@@ -15,6 +15,24 @@ import posthog from "posthog-js";
 import { getAttribution, type AttributionData } from "./utm-tracking";
 
 // ============================================================================
+// HELPERS
+// ============================================================================
+
+/**
+ * Check if PostHog is initialized and ready.
+ * Returns false if running on server or PostHog key is not configured.
+ */
+function isPostHogReady(): boolean {
+  if (typeof window === "undefined") return false;
+  // PostHog sets __loaded when initialized
+  try {
+    return posthog.__loaded === true;
+  } catch {
+    return false;
+  }
+}
+
+// ============================================================================
 // TYPES
 // ============================================================================
 
@@ -65,7 +83,7 @@ export function trackEvent<T extends CanonicalEvent>(
   event: T,
   properties: EventProperties[T]
 ): void {
-  if (typeof window === "undefined") return;
+  if (!isPostHogReady()) return;
 
   try {
     const attribution = getAttribution();
@@ -95,7 +113,7 @@ export function identifyUser(email: string, properties?: {
   firstName?: string;
   source?: string;
 }): void {
-  if (typeof window === "undefined") return;
+  if (!isPostHogReady()) return;
 
   try {
     const attribution = getAttribution();
@@ -126,7 +144,7 @@ export function identifyUser(email: string, properties?: {
  * Enriches the user profile with survey responses for segmentation.
  */
 export function updateUserProperties(properties: Record<string, unknown>): void {
-  if (typeof window === "undefined") return;
+  if (!isPostHogReady()) return;
 
   try {
     posthog.people.set(properties);
@@ -196,10 +214,12 @@ export function trackSurveyStarted(email: string): void {
 
   // Start session recording for high-intent users only
   // This keeps recording costs low while capturing the users who matter
-  try {
-    posthog.startSessionRecording();
-  } catch (error) {
-    console.error("[Analytics] Failed to start session recording:", error);
+  if (isPostHogReady()) {
+    try {
+      posthog.startSessionRecording();
+    } catch (error) {
+      console.error("[Analytics] Failed to start session recording:", error);
+    }
   }
 }
 
