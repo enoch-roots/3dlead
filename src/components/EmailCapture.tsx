@@ -96,7 +96,7 @@ export default function EmailCapture({
         onSuccess?.(email);
 
         // PostHog: Track email submission and identify user
-        trackEmailSubmitted(analyticsSource);
+        trackEmailSubmitted(analyticsSource, email);
         identifyUser(email);
 
         // Fire Meta Pixel Lead event (browser-side) with same eventID for dedup
