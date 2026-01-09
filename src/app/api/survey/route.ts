@@ -429,14 +429,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Helper function to update an existing contact
-    const updateContact = async (id: string) => {
+    const updateContact = async (id: string, skipPhone = false) => {
       const updatePayload: Record<string, unknown> = {
         firstName,
         customFields,
         tags,
       };
       if (lastName) updatePayload.lastName = lastName;
-      // Don't update phone/email if they caused a duplicate - just update other fields
+      // Add phone if provided and not the cause of a duplicate
+      if (phone && !skipPhone) updatePayload.phone = phone;
 
       await axios.put(
         `https://services.leadconnectorhq.com/contacts/${id}`,
@@ -496,7 +497,9 @@ export async function POST(request: NextRequest) {
               `Duplicate contact found (${errorData.meta.matchingField}), updating instead:`,
               errorData.meta.contactId
             );
-            contactId = await updateContact(errorData.meta.contactId);
+            // Skip phone update only if phone caused the duplicate
+            const skipPhone = errorData.meta.matchingField === "phone";
+            contactId = await updateContact(errorData.meta.contactId, skipPhone);
           } else {
             // Not a duplicate error, re-throw
             throw createError;

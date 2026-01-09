@@ -44,6 +44,7 @@ export type CanonicalEvent =
 
 interface EmailSubmittedProperties {
   source: "hero" | "bottom_cta" | "modal" | "nav";
+  email: string;
 }
 
 interface SurveyStartedProperties {
@@ -93,9 +94,13 @@ export function trackEvent<T extends CanonicalEvent>(
       // Enrich with attribution for breakdown analysis
       ...(attribution.utm_source && { utm_source: attribution.utm_source }),
       ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
-      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
+      ...(attribution.utm_campaign && {
+        utm_campaign: attribution.utm_campaign,
+      }),
       ...(attribution.utm_content && { utm_content: attribution.utm_content }),
-      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
+      ...(attribution.landing_page && {
+        landing_page: attribution.landing_page,
+      }),
     });
   } catch (error) {
     console.error("[Analytics] Failed to track event:", error);
@@ -109,10 +114,13 @@ export function trackEvent<T extends CanonicalEvent>(
  * This links all past anonymous events to this user and enriches
  * their profile with acquisition data.
  */
-export function identifyUser(email: string, properties?: {
-  firstName?: string;
-  source?: string;
-}): void {
+export function identifyUser(
+  email: string,
+  properties?: {
+    firstName?: string;
+    source?: string;
+  }
+): void {
   if (!isPostHogReady()) return;
 
   try {
@@ -129,8 +137,12 @@ export function identifyUser(email: string, properties?: {
       // Store all attribution for later analysis
       ...(attribution.utm_source && { utm_source: attribution.utm_source }),
       ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
-      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
-      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
+      ...(attribution.utm_campaign && {
+        utm_campaign: attribution.utm_campaign,
+      }),
+      ...(attribution.landing_page && {
+        landing_page: attribution.landing_page,
+      }),
       ...(attribution.referrer && { referrer: attribution.referrer }),
       ...(attribution.first_touch && { first_touch: attribution.first_touch }),
     });
@@ -143,7 +155,9 @@ export function identifyUser(email: string, properties?: {
  * Update user properties after survey completion.
  * Enriches the user profile with survey responses for segmentation.
  */
-export function updateUserProperties(properties: Record<string, unknown>): void {
+export function updateUserProperties(
+  properties: Record<string, unknown>
+): void {
   if (!isPostHogReady()) return;
 
   try {
@@ -200,9 +214,10 @@ function getAcquisitionSource(attribution: AttributionData): string {
  * Track email submission - top of funnel.
  */
 export function trackEmailSubmitted(
-  source: "hero" | "bottom_cta" | "modal" | "nav"
+  source: "hero" | "bottom_cta" | "modal" | "nav",
+  email: string
 ): void {
-  trackEvent("email_submitted", { source });
+  trackEvent("email_submitted", { source, email });
 }
 
 /**
@@ -241,7 +256,9 @@ export function trackSurveyCompleted(data: {
     vip_status: true,
     interest_level: data.interestLevel,
     ...(data.budget && { wellness_budget: data.budget }),
-    ...(data.backingLikelihood && { backing_likelihood: data.backingLikelihood }),
+    ...(data.backingLikelihood && {
+      backing_likelihood: data.backingLikelihood,
+    }),
     ...(data.heardAboutUs && { heard_about_us: data.heardAboutUs }),
   });
 }
@@ -255,4 +272,3 @@ export function trackCTAClicked(location: string, text: string): void {
     cta_text: text,
   });
 }
-
