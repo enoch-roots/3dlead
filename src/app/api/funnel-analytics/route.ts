@@ -14,11 +14,6 @@ interface PostHogEvent {
   };
 }
 
-interface FunnelStep {
-  event: string;
-  users: Map<string, { email: string; timestamp: string }>;
-}
-
 export async function GET() {
   if (!POSTHOG_API_KEY || !POSTHOG_PROJECT_ID) {
     return NextResponse.json(

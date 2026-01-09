@@ -995,6 +995,206 @@ export default function AnalyticsPage() {
           </>
         )}
 
+        {/* Budget Insights */}
+        {contacts.length > 0 && (
+          <section className="mt-8">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="px-2 py-1 rounded bg-amber-600 text-white text-xs font-bold">BUDGET</span>
+              <h2 className="text-lg font-semibold text-white">Wellness Budget Distribution</h2>
+            </div>
+            
+            {(() => {
+              // Budget ranges from tags
+              const BUDGET_RANGES = [
+                { tag: "budget:under-300", label: "<$299", color: "gray", tier: "low" },
+                { tag: "budget:300-499", label: "$300-$499", color: "slate", tier: "low" },
+                { tag: "budget:500-749", label: "$500-$749", color: "blue", tier: "mid" },
+                { tag: "budget:750-999", label: "$750-$999", color: "purple", tier: "high" },
+                { tag: "budget:1000-plus", label: "$1000+", color: "amber", tier: "whale" },
+              ];
+
+              // Count contacts per budget range
+              const budgetData = BUDGET_RANGES.map(range => {
+                const matchingContacts = contacts.filter(c => 
+                  (c.tags || []).some(t => normalizeTag(t) === normalizeTag(range.tag))
+                );
+                return {
+                  ...range,
+                  count: matchingContacts.length,
+                  contacts: matchingContacts,
+                };
+              });
+
+              const totalWithBudget = budgetData.reduce((acc, b) => acc + b.count, 0);
+              const maxCount = Math.max(...budgetData.map(b => b.count), 1);
+
+              // Calculate high-value totals
+              const highValueContacts = budgetData
+                .filter(b => b.tier === "high" || b.tier === "whale")
+                .reduce((acc, b) => acc + b.count, 0);
+              
+              const highValueRevenuePotential = budgetData
+                .filter(b => b.tier === "high" || b.tier === "whale")
+                .reduce((acc, b) => {
+                  const avgValue = b.tier === "whale" ? 1250 : 875;
+                  return acc + (b.count * avgValue);
+                }, 0);
+
+              return (
+                <div className="space-y-4">
+                  {/* Summary Stats */}
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="bg-brand-900/50 border border-amber-500/30 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-amber-400">{totalWithBudget}</p>
+                      <p className="text-xs text-brand-400 mt-1">Reported Budget</p>
+                    </div>
+                    <div className="bg-brand-900/50 border border-purple-500/30 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-purple-400">{highValueContacts}</p>
+                      <p className="text-xs text-brand-400 mt-1">High-Value ($750+)</p>
+                    </div>
+                    <div className="bg-brand-900/50 border border-emerald-500/30 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-emerald-400">
+                        ${highValueRevenuePotential.toLocaleString()}
+                      </p>
+                      <p className="text-xs text-brand-400 mt-1">Potential Revenue</p>
+                    </div>
+                  </div>
+
+                  {/* Distribution Chart */}
+                  <div className="bg-brand-900/50 border border-amber-500/30 rounded-xl p-4">
+                    <h3 className="text-sm font-semibold text-amber-400 mb-4">Distribution by Range</h3>
+                    <div className="space-y-3">
+                      {budgetData.map((range) => {
+                        const percentage = totalWithBudget > 0 
+                          ? Math.round((range.count / totalWithBudget) * 100) 
+                          : 0;
+                        const barWidth = (range.count / maxCount) * 100;
+                        
+                        const colorClasses: Record<string, { bar: string; text: string }> = {
+                          gray: { bar: "bg-gray-500", text: "text-gray-400" },
+                          slate: { bar: "bg-slate-500", text: "text-slate-400" },
+                          blue: { bar: "bg-blue-500", text: "text-blue-400" },
+                          purple: { bar: "bg-purple-500", text: "text-purple-400" },
+                          amber: { bar: "bg-amber-500", text: "text-amber-400" },
+                        };
+                        const colors = colorClasses[range.color] || colorClasses.gray;
+
+                        return (
+                          <div key={range.tag}>
+                            <div className="flex items-center justify-between mb-1">
+                              <span className={`text-sm font-medium ${colors.text}`}>{range.label}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-white font-bold">{range.count}</span>
+                                <span className="text-brand-500 text-xs">({percentage}%)</span>
+                              </div>
+                            </div>
+                            <div className="h-3 bg-brand-800 rounded-full overflow-hidden">
+                              <div 
+                                className={`h-full ${colors.bar} rounded-full transition-all`}
+                                style={{ width: `${barWidth}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* High-Value Contact List */}
+                  {budgetData.filter(b => b.tier === "whale" && b.count > 0).map(range => (
+                    <div key={range.tag} className="bg-brand-900/50 border border-amber-500/30 rounded-xl p-4">
+                      <h3 className="text-sm font-semibold text-amber-400 mb-3">
+                        🐋 Whales ({range.label}) — {range.count} contacts
+                      </h3>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {range.contacts.map(contact => (
+                          <div 
+                            key={contact.id}
+                            className="flex items-center justify-between p-2 rounded-lg bg-brand-800/30 text-sm"
+                          >
+                            <div>
+                              <span className="text-white font-medium">
+                                {contact.firstName} {contact.lastName}
+                              </span>
+                              <span className="text-brand-500 ml-2 font-mono text-xs">
+                                {contact.email}
+                              </span>
+                            </div>
+                            <div className="flex gap-1">
+                              {(contact.tags || [])
+                                .filter(t => t.includes("backing:"))
+                                .slice(0, 1)
+                                .map((tag, i) => (
+                                  <span 
+                                    key={i}
+                                    className="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400"
+                                  >
+                                    {tag.replace("backing:", "")}
+                                  </span>
+                                ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Premium Buyers List */}
+                  {budgetData.filter(b => b.tier === "high" && b.count > 0).map(range => (
+                    <div key={range.tag} className="bg-brand-900/50 border border-purple-500/30 rounded-xl p-4">
+                      <h3 className="text-sm font-semibold text-purple-400 mb-3">
+                        💎 Premium Buyers ({range.label}) — {range.count} contacts
+                      </h3>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {range.contacts.map(contact => (
+                          <div 
+                            key={contact.id}
+                            className="flex items-center justify-between p-2 rounded-lg bg-brand-800/30 text-sm"
+                          >
+                            <div>
+                              <span className="text-white font-medium">
+                                {contact.firstName} {contact.lastName}
+                              </span>
+                              <span className="text-brand-500 ml-2 font-mono text-xs">
+                                {contact.email}
+                              </span>
+                            </div>
+                            <div className="flex gap-1">
+                              {(contact.tags || [])
+                                .filter(t => t.includes("backing:"))
+                                .slice(0, 1)
+                                .map((tag, i) => (
+                                  <span 
+                                    key={i}
+                                    className="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400"
+                                  >
+                                    {tag.replace("backing:", "")}
+                                  </span>
+                                ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Insight */}
+                  {totalWithBudget > 0 && (
+                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                      <p className="text-sm text-amber-200">
+                        💡 <span className="font-semibold">
+                          {Math.round((highValueContacts / totalWithBudget) * 100)}% of respondents
+                        </span> are high-value prospects ($750+), representing{" "}
+                        <span className="font-semibold">${highValueRevenuePotential.toLocaleString()}</span> in potential revenue.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </section>
+        )}
+
         {/* Funnel Efficiency by Persona */}
         <section className="mt-8">
           <div className="flex items-center justify-between mb-4">
@@ -1180,9 +1380,6 @@ export default function AnalyticsPage() {
                           indigo: { text: "text-indigo-400", bg: "bg-indigo-500/20", bar: "bg-indigo-500" },
                         };
                         const colors = colorClasses[persona.color] || colorClasses.blue;
-                        const multiplier = bestRate > 0 && persona.conversionRate > 0
-                          ? (persona.conversionRate / (bestRate === persona.conversionRate ? bestRate : personaFunnels.find(p => p.conversionRate < bestRate)?.conversionRate || bestRate)).toFixed(1)
-                          : "—";
 
                         return (
                           <div key={persona.id} className={`p-3 rounded-lg ${colors.bg} border border-white/5`}>
