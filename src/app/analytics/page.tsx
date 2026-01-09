@@ -1367,9 +1367,6 @@ export default function AnalyticsPage() {
                     };
                   }).sort((a, b) => b.conversionRate - a.conversionRate);
 
-                  // Find the best performer for comparison
-                  const bestRate = Math.max(...personaFunnels.map(p => p.conversionRate));
-
                   return (
                     <div className="space-y-3">
                       {personaFunnels.map((persona) => {
