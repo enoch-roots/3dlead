@@ -1,10 +1,23 @@
 "use client";
 
 import Script from "next/script";
+import { useEffect, useState } from "react";
 
 const META_PIXEL_ID = "866059692847691";
 
 export default function MetaPixel() {
+  const [isLocalhost, setIsLocalhost] = useState(true); // Default to true to prevent flash
+
+  useEffect(() => {
+    const hostname = window.location.hostname;
+    setIsLocalhost(hostname === "localhost" || hostname === "127.0.0.1");
+  }, []);
+
+  // Disable Meta Pixel on localhost
+  if (isLocalhost) {
+    return null;
+  }
+
   return (
     <>
       <Script

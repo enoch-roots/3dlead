@@ -5,16 +5,28 @@ import posthog from "posthog-js";
 import { captureAttribution, getAttribution } from "@/lib/utm-tracking";
 
 /**
+ * Check if we're running on localhost (disable analytics)
+ */
+function isLocalhost(): boolean {
+  if (typeof window === "undefined") return false;
+  const hostname = window.location.hostname;
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+/**
  * Captures UTM parameters and click IDs from URL on mount.
  * Sends attribution to PostHog immediately (before email submission).
  * Add this to layout.tsx to capture attribution on every page load.
  */
 export default function AttributionCapture() {
   useEffect(() => {
-    // 1. Capture to localStorage (persists 90 days)
+    // 1. Capture to localStorage (persists 90 days) - always do this even on localhost
     captureAttribution();
 
-    // 2. Send to PostHog immediately (even before email submission)
+    // 2. Skip PostHog on localhost
+    if (isLocalhost()) return;
+
+    // 3. Send to PostHog immediately (even before email submission)
     // Small delay to ensure PostHog is initialized
     const timer = setTimeout(() => {
       try {

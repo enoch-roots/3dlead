@@ -55,7 +55,8 @@ export async function GET(request: Request) {
         },
       });
       
-      return new NextResponse(buffer, {
+      // Convert Buffer to Uint8Array for NextResponse compatibility
+      return new NextResponse(new Uint8Array(buffer), {
         headers: {
           "Content-Type": "image/png",
           "Cache-Control": "public, max-age=31536000",

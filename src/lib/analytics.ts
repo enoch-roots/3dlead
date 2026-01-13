@@ -19,11 +19,22 @@ import { getAttribution, type AttributionData } from "./utm-tracking";
 // ============================================================================
 
 /**
+ * Check if we're running on localhost (disable analytics)
+ */
+function isLocalhost(): boolean {
+  if (typeof window === "undefined") return false;
+  const hostname = window.location.hostname;
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+/**
  * Check if PostHog is initialized and ready.
- * Returns false if running on server or PostHog key is not configured.
+ * Returns false if running on server, localhost, or PostHog key is not configured.
  */
 function isPostHogReady(): boolean {
   if (typeof window === "undefined") return false;
+  // Disable all analytics on localhost
+  if (isLocalhost()) return false;
   // PostHog sets __loaded when initialized
   try {
     return posthog.__loaded === true;
