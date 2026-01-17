@@ -29,7 +29,8 @@ export interface AttributionData {
   // Metadata
   landing_page?: string;
   referrer?: string; // document.referrer (where they came from)
-  first_touch?: string; // ISO timestamp of first visit
+  first_touch?: string; // ISO timestamp of first visit (first_seen_at)
+  last_touch?: string; // ISO timestamp of most recent visit (last_seen_at)
 }
 
 interface StoredAttribution {
@@ -78,34 +79,50 @@ export function captureAttribution(): void {
     // Always capture on first visit, or if new tracking params found
     const isFirstVisit = !existing.first_touch;
 
-    if (isFirstVisit || hasNewParams) {
-      // Clean up referrer (remove your own domain, keep external only)
-      let referrer = document.referrer;
-      try {
-        if (referrer) {
-          const referrerHost = new URL(referrer).hostname;
-          const currentHost = window.location.hostname;
-          // Only keep referrer if it's from a different domain
-          if (referrerHost === currentHost) {
-            referrer = existing.referrer || ""; // Keep existing external referrer
-          }
+    // Clean up referrer (remove your own domain, keep external only)
+    let referrer = document.referrer;
+    try {
+      if (referrer) {
+        const referrerHost = new URL(referrer).hostname;
+        const currentHost = window.location.hostname;
+        // Only keep referrer if it's from a different domain
+        if (referrerHost === currentHost) {
+          referrer = existing.referrer || ""; // Keep existing external referrer
         }
-      } catch {
-        referrer = "";
       }
+    } catch {
+      referrer = "";
+    }
 
+    const now = new Date().toISOString();
+
+    // Always update last_touch on every visit
+    // Only update other fields on first visit or when new params found
+    if (isFirstVisit || hasNewParams) {
       const merged: AttributionData = {
         ...existing,
         ...newData,
         // Only set these on first touch (don't overwrite)
         landing_page: existing.landing_page || window.location.pathname,
         referrer: existing.referrer || referrer || undefined,
-        first_touch: existing.first_touch || new Date().toISOString(),
+        first_touch: existing.first_touch || now,
+        last_touch: now, // Always update
       };
 
       // Store with expiration timestamp (90 days from now)
       const stored: StoredAttribution = {
         data: merged,
+        expiresAt: Date.now() + ATTRIBUTION_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } else {
+      // Even if no new params, update last_touch timestamp
+      const updated: AttributionData = {
+        ...existing,
+        last_touch: now,
+      };
+      const stored: StoredAttribution = {
+        data: updated,
         expiresAt: Date.now() + ATTRIBUTION_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));

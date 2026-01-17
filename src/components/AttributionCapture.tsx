@@ -37,31 +37,44 @@ export default function AttributionCapture() {
         // Set attribution as user properties on the anonymous user
         // These will be preserved when we later identify them by email
         if (Object.keys(attribution).length > 0) {
+          // set_once: only set if not already set (first touch attribution)
           posthog.people.set_once({
             initial_utm_source: attribution.utm_source,
             initial_utm_medium: attribution.utm_medium,
             initial_utm_campaign: attribution.utm_campaign,
             initial_landing_page: attribution.landing_page,
             initial_referrer: attribution.referrer,
-            first_seen: attribution.first_touch,
+            first_seen_at: attribution.first_touch,
+          });
+          
+          // set: always update (last touch)
+          posthog.people.set({
+            last_seen_at: attribution.last_touch,
+            last_landing_page: window.location.pathname,
           });
         }
 
-        // Track page view with attribution data
+        // Track page view with full attribution data
         posthog.capture("$pageview", {
-          // Attribution data
+          // UTM Parameters
           utm_source: attribution.utm_source || null,
           utm_medium: attribution.utm_medium || null,
           utm_campaign: attribution.utm_campaign || null,
           utm_content: attribution.utm_content || null,
           utm_term: attribution.utm_term || null,
-          // Click IDs
+          // Click IDs (all platforms)
           fbclid: attribution.fbclid || null,
           gclid: attribution.gclid || null,
           ttclid: attribution.ttclid || null,
+          msclkid: attribution.msclkid || null,
           // Context
           landing_page: attribution.landing_page || window.location.pathname,
           referrer: attribution.referrer || document.referrer || null,
+          first_seen_at: attribution.first_touch || null,
+          last_seen_at: attribution.last_touch || null,
+          // Page metadata
+          page_title: document.title || null,
+          page_url: window.location.href,
           // Derived source for easy filtering
           acquisition_source: deriveAcquisitionSource(attribution),
         });
