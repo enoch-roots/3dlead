@@ -50,6 +50,12 @@ function hashData(data: string): string {
 export async function sendMetaConversionEvent(
   eventData: EventData
 ): Promise<boolean> {
+  // Skip all analytics in development
+  if (process.env.NODE_ENV === "development") {
+    console.log("[Meta CAPI] Skipped - development mode");
+    return false;
+  }
+
   const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
 
   // Skip if no token configured (graceful degradation)

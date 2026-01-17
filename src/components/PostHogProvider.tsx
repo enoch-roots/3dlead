@@ -4,10 +4,24 @@ import { useEffect } from "react"
 import posthog from "posthog-js"
 import { PostHogProvider as PHProvider } from "posthog-js/react"
 
+/**
+ * Check if we're running on localhost
+ */
+function isLocalhost(): boolean {
+  if (typeof window === "undefined") return false
+  const hostname = window.location.hostname
+  return hostname === "localhost" || hostname === "127.0.0.1"
+}
+
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // Disable all analytics on localhost
+    if (isLocalhost()) {
+      console.info("[PostHog] Disabled on localhost")
+      return
+    }
+
     // Skip initialization if PostHog key is not configured
-    // This allows local development without PostHog
     const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
     if (!posthogKey) {
       console.info("[PostHog] Skipped - no API key configured")
