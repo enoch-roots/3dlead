@@ -86,6 +86,7 @@ export default function EmailCapture({
           fbp: getCookie("_fbp"), // Facebook browser ID
           eventId, // For CAPI deduplication
           attribution, // UTM params + click IDs for GHL
+          pageSubmittedFrom: window.location.pathname, // Page where form was submitted
         }),
       });
 

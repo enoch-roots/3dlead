@@ -18,6 +18,7 @@ const attributionSchema = z.object({
   landing_page: z.string().optional(),
   referrer: z.string().optional(),
   first_touch: z.string().optional(),
+  last_touch: z.string().optional(),
 }).optional();
 
 // Email capture schema
@@ -32,12 +33,14 @@ const emailCaptureSchema = z.object({
   eventId: z.string().optional(),
   // UTM params and click IDs
   attribution: attributionSchema,
+  // Page where form was submitted
+  pageSubmittedFrom: z.string().optional(),
 });
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, source, tags, fbc, fbp, eventId, attribution } = emailCaptureSchema.parse(body);
+    const { email, source, tags, fbc, fbp, eventId, attribution, pageSubmittedFrom } = emailCaptureSchema.parse(body);
 
     // Get request metadata for CAPI
     const clientIp =
@@ -86,27 +89,61 @@ export async function POST(request: NextRequest) {
       // Build custom fields from attribution data
       const customFields: Array<{ key: string; field_value: string }> = [];
 
-      if (attribution) {
-        // Map attribution data to GHL custom fields
-        const fieldMap: Record<string, string | undefined> = {
-          utm_source: attribution.utm_source,
-          utm_medium: attribution.utm_medium,
-          utm_campaign: attribution.utm_campaign,
-          utm_content: attribution.utm_content,
-          utm_term: attribution.utm_term,
-          fbclid: attribution.fbclid,
-          gclid: attribution.gclid,
-          ttclid: attribution.ttclid,
-          msclkid: attribution.msclkid,
-          landing_page: attribution.landing_page,
-          referrer: attribution.referrer,
-          first_touch: attribution.first_touch,
-        };
+      // ===========================================
+      // DERIVED FIELDS (computed from raw fields)
+      // ===========================================
+      
+      // traffic_platform: Which platform did they come from?
+      const deriveTrafficPlatform = (): string => {
+        if (attribution?.ttclid) return "TikTok";
+        if (attribution?.fbclid) return "Meta";
+        if (attribution?.gclid) return "Google";
+        if (attribution?.msclkid) return "Microsoft";
+        if (attribution?.utm_source) return attribution.utm_source;
+        return "Direct";
+      };
 
-        for (const [key, value] of Object.entries(fieldMap)) {
-          if (value) {
-            customFields.push({ key, field_value: value });
-          }
+      // traffic_type: Paid or Organic?
+      const deriveTrafficType = (): string => {
+        // Any click ID = paid traffic
+        if (attribution?.fbclid || attribution?.gclid || attribution?.ttclid || attribution?.msclkid) {
+          return "Paid";
+        }
+        // Check utm_medium for "paid" keyword
+        if (attribution?.utm_medium?.toLowerCase().includes("paid")) {
+          return "Paid";
+        }
+        return "Organic";
+      };
+
+      // Map attribution data to GHL custom fields
+      const fieldMap: Record<string, string | undefined> = {
+        // UTM Parameters
+        utm_source: attribution?.utm_source,
+        utm_medium: attribution?.utm_medium,
+        utm_campaign: attribution?.utm_campaign,
+        utm_content: attribution?.utm_content,
+        utm_term: attribution?.utm_term,
+        // Click IDs
+        fbclid: attribution?.fbclid,
+        gclid: attribution?.gclid,
+        ttclid: attribution?.ttclid,
+        msclkid: attribution?.msclkid,
+        // Context
+        landing_page: attribution?.landing_page,
+        referrer: attribution?.referrer,
+        first_touch: attribution?.first_touch,
+        // Submission metadata
+        page_submitted_from: pageSubmittedFrom,
+        email_submitted_at: new Date().toISOString(),
+        // Derived fields
+        traffic_platform: deriveTrafficPlatform(),
+        traffic_type: deriveTrafficType(),
+      };
+
+      for (const [key, value] of Object.entries(fieldMap)) {
+        if (value) {
+          customFields.push({ key, field_value: value });
         }
       }
 

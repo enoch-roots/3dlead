@@ -88,8 +88,35 @@ type EventProperties = {
 // ============================================================================
 
 /**
+ * Derive traffic_platform from attribution data
+ */
+function deriveTrafficPlatform(attribution: AttributionData): string {
+  if (attribution.ttclid) return "TikTok";
+  if (attribution.fbclid) return "Meta";
+  if (attribution.gclid) return "Google";
+  if (attribution.msclkid) return "Microsoft";
+  if (attribution.utm_source) return attribution.utm_source;
+  return "Direct";
+}
+
+/**
+ * Derive traffic_type from attribution data
+ */
+function deriveTrafficType(attribution: AttributionData): string {
+  // Any click ID = paid traffic
+  if (attribution.fbclid || attribution.gclid || attribution.ttclid || attribution.msclkid) {
+    return "Paid";
+  }
+  // Check utm_medium for "paid" keyword
+  if (attribution.utm_medium?.toLowerCase().includes("paid")) {
+    return "Paid";
+  }
+  return "Organic";
+}
+
+/**
  * Track a canonical event with type-safe properties.
- * Automatically enriches with attribution data.
+ * Automatically enriches with full attribution data.
  */
 export function trackEvent<T extends CanonicalEvent>(
   event: T,
@@ -102,16 +129,28 @@ export function trackEvent<T extends CanonicalEvent>(
 
     posthog.capture(event, {
       ...properties,
-      // Enrich with attribution for breakdown analysis
+      // Timestamp
+      submitted_at: new Date().toISOString(),
+      // Page where form was submitted (may differ from landing_page)
+      page_submitted_from: window.location.pathname,
+      // UTM Parameters
       ...(attribution.utm_source && { utm_source: attribution.utm_source }),
       ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
-      ...(attribution.utm_campaign && {
-        utm_campaign: attribution.utm_campaign,
-      }),
+      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
       ...(attribution.utm_content && { utm_content: attribution.utm_content }),
-      ...(attribution.landing_page && {
-        landing_page: attribution.landing_page,
-      }),
+      ...(attribution.utm_term && { utm_term: attribution.utm_term }),
+      // Click IDs
+      ...(attribution.fbclid && { fbclid: attribution.fbclid }),
+      ...(attribution.gclid && { gclid: attribution.gclid }),
+      ...(attribution.ttclid && { ttclid: attribution.ttclid }),
+      ...(attribution.msclkid && { msclkid: attribution.msclkid }),
+      // Context
+      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
+      ...(attribution.referrer && { referrer: attribution.referrer }),
+      ...(attribution.first_touch && { first_seen_at: attribution.first_touch }),
+      // Derived fields
+      traffic_platform: deriveTrafficPlatform(attribution),
+      traffic_type: deriveTrafficType(attribution),
     });
   } catch (error) {
     console.error("[Analytics] Failed to track event:", error);
