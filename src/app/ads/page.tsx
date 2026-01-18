@@ -1018,7 +1018,7 @@ export default function AdsPerformancePage() {
                             </tr>
                           </thead>
                           <tbody>
-                            {audienceRows.map((row, idx) => (
+                            {audienceRows.map((row) => (
                               <tr 
                                 key={row.key} 
                                 className={`border-b border-brand-800/50 hover:bg-brand-800/30 ${row.vipRate === bestVipRate && bestVipRate > 0 ? "bg-cyan-500/5" : ""}`}
@@ -1807,7 +1807,6 @@ export default function AdsPerformancePage() {
 
                 // Calculate max values for chart scaling
                 const maxLeads = Math.max(...rows.map(r => r.leads), 1);
-                const maxVipRate = Math.max(...rows.map(r => r.vipRate), 1);
 
                 return (
                   <>
@@ -1877,7 +1876,7 @@ export default function AdsPerformancePage() {
                         
                         {/* Chart */}
                         <div className="relative h-48 flex items-end gap-1">
-                          {rows.slice(-30).map((row, idx) => (
+                          {rows.slice(-30).map((row) => (
                             <div key={row.date} className="flex-1 flex flex-col items-center gap-1 group relative">
                               {/* Tooltip */}
                               <div className="absolute bottom-full mb-2 hidden group-hover:block z-10">
