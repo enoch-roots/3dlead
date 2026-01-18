@@ -63,12 +63,13 @@ interface SurveyStartedProperties {
 }
 
 interface SurveyCompletedProperties {
+  // Required
+  contact_id: string;
   email: string;
-  firstName: string;
-  interestLevel: string;
-  budget?: string;
-  backingLikelihood?: string;
-  heardAboutUs?: string;
+  // Survey-specific (bucketed, high-signal only)
+  vip_goal: string;           // sleep | stress | emf | wellness | mixed
+  purchase_intent: string;    // immediate | 30_days | considering | unlikely
+  price_sensitivity: string;  // low | medium | high
 }
 
 interface CTAClickedProperties {
@@ -289,27 +290,105 @@ export function trackSurveyStarted(email: string): void {
 }
 
 /**
+ * Derive vip_goal from challenges/reasons
+ */
+function deriveVipGoal(challenges?: string[], reasons?: string[]): string {
+  const all = [...(challenges || []), ...(reasons || [])].map(s => s.toLowerCase());
+  
+  // Check for specific goals in priority order
+  if (all.some(s => s.includes("sleep") || s.includes("waking") || s.includes("falling asleep"))) {
+    return "sleep";
+  }
+  if (all.some(s => s.includes("stress") || s.includes("anxiety") || s.includes("relaxation"))) {
+    return "stress";
+  }
+  if (all.some(s => s.includes("emf") || s.includes("tech overload"))) {
+    return "emf";
+  }
+  if (all.some(s => s.includes("grounding") || s.includes("bio-electric"))) {
+    return "wellness";
+  }
+  if (all.length > 2) {
+    return "mixed";
+  }
+  return "general";
+}
+
+/**
+ * Derive purchase_intent from backing likelihood
+ */
+function derivePurchaseIntent(backingLikelihood?: string): string {
+  switch (backingLikelihood?.toLowerCase()) {
+    case "definitely":
+      return "immediate";
+    case "probably":
+      return "30_days";
+    case "maybe":
+      return "considering";
+    case "probably not":
+    default:
+      return "unlikely";
+  }
+}
+
+/**
+ * Derive price_sensitivity from budget
+ * Higher budget = lower sensitivity
+ */
+function derivePriceSensitivity(budget?: string): string {
+  if (!budget) return "unknown";
+  
+  // $1000+ or $1500+ = low sensitivity (willing to pay premium)
+  if (budget.includes("1000") || budget.includes("1500")) {
+    return "low";
+  }
+  // $500-$999 = medium sensitivity
+  if (budget.includes("500") || budget.includes("750")) {
+    return "medium";
+  }
+  // <$499 = high sensitivity (price conscious)
+  return "high";
+}
+
+/**
  * Track VIP survey completion - high intent signal.
+ * 
+ * @param data.contactId - GHL contact ID
+ * @param data.email - User email
+ * @param data.challenges - Array of sleep challenges selected
+ * @param data.reasons - Array of interest reasons selected
+ * @param data.budget - Budget range selected
+ * @param data.backingLikelihood - Day one backing likelihood
  */
 export function trackSurveyCompleted(data: {
+  contactId: string;
   email: string;
-  firstName: string;
-  interestLevel: string;
+  firstName?: string;
+  challenges?: string[];
+  reasons?: string[];
   budget?: string;
   backingLikelihood?: string;
-  heardAboutUs?: string;
 }): void {
-  trackEvent("vip_survey_completed", data);
+  // Derive bucketed properties
+  const vip_goal = deriveVipGoal(data.challenges, data.reasons);
+  const purchase_intent = derivePurchaseIntent(data.backingLikelihood);
+  const price_sensitivity = derivePriceSensitivity(data.budget);
+
+  trackEvent("vip_survey_completed", {
+    contact_id: data.contactId,
+    email: data.email,
+    vip_goal,
+    purchase_intent,
+    price_sensitivity,
+  });
 
   // Also update user properties for segmentation
   updateUserProperties({
     vip_status: true,
-    interest_level: data.interestLevel,
-    ...(data.budget && { wellness_budget: data.budget }),
-    ...(data.backingLikelihood && {
-      backing_likelihood: data.backingLikelihood,
-    }),
-    ...(data.heardAboutUs && { heard_about_us: data.heardAboutUs }),
+    vip_goal,
+    purchase_intent,
+    price_sensitivity,
+    ...(data.firstName && { first_name: data.firstName }),
   });
 }
 
