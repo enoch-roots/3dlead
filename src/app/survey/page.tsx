@@ -198,14 +198,15 @@ function SurveyContent({ email }: { email: string }) {
       if (data.success) {
         setSubmitted(true);
 
-        // PostHog: Track survey completion and update user profile
+        // PostHog: Track survey completion with bucketed properties
         trackSurveyCompleted({
+          contactId: data.contactId,
           email,
           firstName: formData.firstName,
-          interestLevel: formData["contact.ksinterestlevel"] as string,
+          challenges: formData["contact.sleepchallenges"] as string[] | undefined,
+          reasons: formData["contact.reasonsforinterest"] as string[] | undefined,
           budget: formData["contact.wellnessbudget"] as string,
           backingLikelihood: formData["contact.dayonebackinglikelihood"] as string,
-          heardAboutUs: formData["contact.heardabout_us"] as string,
         });
 
         // Re-identify with first name now that we have it
