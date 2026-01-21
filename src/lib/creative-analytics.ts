@@ -493,9 +493,10 @@ export function syncFromContacts(
     });
   }
   
-  for (const [id, counts] of Object.entries(campaignCounts)) {
+  for (const [id, _counts] of Object.entries(campaignCounts)) {
     updatedStore = updateCampaign(updatedStore, id, {
       // campaigns don't have leads/vips in the type, but we could add them
+      // _counts contains { leads, vips } if needed in the future
     });
   }
   

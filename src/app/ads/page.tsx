@@ -2054,7 +2054,6 @@ export default function AdsPerformancePage() {
                 <div className="p-4 border-t border-brand-800">
                   {/* Filter tabs */}
                   {(() => {
-                    const allLeads = contacts;
                     const vipLeads = contacts.filter(c => c.tags?.includes("vip-survey-complete"));
                     const nonVipLeads = contacts.filter(c => !c.tags?.includes("vip-survey-complete"));
 

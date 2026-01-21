@@ -15,7 +15,6 @@ import {
   Sankey,
   Layer,
   Rectangle,
-  BarChart,
   Bar,
   ComposedChart,
   Area,
@@ -1138,31 +1137,6 @@ export default function ContentPage() {
   // ============================================================================
   // CREATIVE SIMILARITY CLUSTERS
   // ============================================================================
-
-  // Calculate Jaccard similarity between two creatives based on attributes
-  const calculateSimilarity = (a: DbCreative, b: DbCreative): number => {
-    const getFeatureSet = (c: DbCreative): Set<string> => {
-      const features = new Set<string>();
-      c.hookType.forEach(h => features.add(`hook:${h}`));
-      c.tone.forEach(t => features.add(`tone:${t}`));
-      c.angle.forEach(a => features.add(`angle:${a}`));
-      c.ctaType.forEach(ct => features.add(`cta:${ct}`));
-      c.format.forEach(f => features.add(`format:${f}`));
-      c.platform.forEach(p => features.add(`platform:${p}`));
-      c.visualStylePrimary.forEach(v => features.add(`visual:${v}`));
-      c.voiceType.forEach(v => features.add(`voice:${v}`));
-      c.editingPacing.forEach(e => features.add(`pacing:${e}`));
-      return features;
-    };
-
-    const setA = getFeatureSet(a);
-    const setB = getFeatureSet(b);
-    
-    const intersection = new Set(Array.from(setA).filter(x => setB.has(x)));
-    const union = new Set(Array.from(setA).concat(Array.from(setB)));
-    
-    return union.size > 0 ? intersection.size / union.size : 0;
-  };
 
   // Generate cluster data
   const generateClusterData = () => {
