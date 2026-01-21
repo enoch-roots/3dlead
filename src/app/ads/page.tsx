@@ -47,6 +47,30 @@ const TARGETS = {
   vipRate: 40,    // Target VIP rate %
 };
 
+// Emails to exclude from analytics (test accounts)
+const EXCLUDED_EMAILS = [
+  "test2@gmail.com",
+  "asdf@g.com",
+  "b@c.com",
+  "enoch.roots@gmail.com",
+  "jmsdevx@gmail.com",
+];
+
+// Filter function to exclude test emails
+const isTestEmail = (email: string | undefined): boolean => {
+  if (!email) return false;
+  const emailLower = email.toLowerCase();
+  // Exclude specific emails
+  if (EXCLUDED_EMAILS.some(e => e.toLowerCase() === emailLower)) return true;
+  // Exclude any email containing 'test'
+  if (emailLower.includes("test")) return true;
+  return false;
+};
+
+const filterTestContacts = (contacts: Contact[]): Contact[] => {
+  return contacts.filter(c => !isTestEmail(c.email));
+};
+
 export default function AdsPerformancePage() {
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -203,7 +227,9 @@ export default function AdsPerformancePage() {
       const res = await fetch("/api/contacts");
       const data = await res.json();
       if (res.ok) {
-        setContacts(data.contacts || []);
+        // Filter out test emails
+        const filteredContacts = filterTestContacts(data.contacts || []);
+        setContacts(filteredContacts);
       } else {
         setContactsError(data.error || "Failed to fetch contacts");
       }
@@ -2017,6 +2043,120 @@ export default function AdsPerformancePage() {
                   </>
                 );
               })()}
+            </div>
+
+            {/* Leads Verification Section */}
+            <div className="mt-12 pt-8 border-t border-brand-800">
+              <details className="bg-brand-900/50 border border-brand-800 rounded-xl">
+                <summary className="p-4 cursor-pointer text-brand-400 hover:text-white transition-colors font-medium">
+                  📋 All Leads ({contacts.length} total, {contacts.filter(c => c.tags?.includes("vip-survey-complete")).length} VIPs) — Click to verify data
+                </summary>
+                <div className="p-4 border-t border-brand-800">
+                  {/* Filter tabs */}
+                  {(() => {
+                    const allLeads = contacts;
+                    const vipLeads = contacts.filter(c => c.tags?.includes("vip-survey-complete"));
+                    const nonVipLeads = contacts.filter(c => !c.tags?.includes("vip-survey-complete"));
+
+                    return (
+                      <div className="space-y-6">
+                        {/* VIP Leads */}
+                        <div>
+                          <h4 className="text-emerald-400 font-semibold mb-3 flex items-center gap-2">
+                            <span>⭐</span> VIP Leads ({vipLeads.length})
+                          </h4>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                              <thead>
+                                <tr className="border-b border-brand-800 text-left">
+                                  <th className="p-2 text-brand-400 font-medium">Email</th>
+                                  <th className="p-2 text-brand-400 font-medium">Date</th>
+                                  <th className="p-2 text-brand-400 font-medium">Source</th>
+                                  <th className="p-2 text-brand-400 font-medium">Medium</th>
+                                  <th className="p-2 text-brand-400 font-medium">Campaign</th>
+                                  <th className="p-2 text-brand-400 font-medium">Content</th>
+                                  <th className="p-2 text-brand-400 font-medium">Term</th>
+                                  <th className="p-2 text-brand-400 font-medium">Platform</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {vipLeads.length === 0 ? (
+                                  <tr>
+                                    <td colSpan={8} className="p-4 text-center text-brand-500">No VIP leads yet</td>
+                                  </tr>
+                                ) : (
+                                  vipLeads.map((contact) => (
+                                    <tr key={contact.id} className="border-b border-brand-800/50 hover:bg-brand-800/30">
+                                      <td className="p-2 text-white font-mono text-xs">{contact.email || "—"}</td>
+                                      <td className="p-2 text-brand-300 text-xs">{contact.dateAdded?.split("T")[0] || "—"}</td>
+                                      <td className="p-2 text-cyan-400">{getUtmValue(contact, "utm_source") || "—"}</td>
+                                      <td className="p-2 text-brand-300">{getUtmValue(contact, "utm_medium") || "—"}</td>
+                                      <td className="p-2 text-brand-300">{getUtmValue(contact, "utm_campaign") || "—"}</td>
+                                      <td className="p-2 text-purple-400">{getUtmValue(contact, "utm_content") || "—"}</td>
+                                      <td className="p-2 text-amber-400">{getUtmValue(contact, "utm_term") || "—"}</td>
+                                      <td className="p-2 text-blue-400">{getTrafficPlatform(contact)}</td>
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {/* Non-VIP Leads */}
+                        <div>
+                          <h4 className="text-brand-300 font-semibold mb-3 flex items-center gap-2">
+                            <span>📧</span> Email Leads (Not VIP) ({nonVipLeads.length})
+                          </h4>
+                          <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                            <table className="w-full text-sm">
+                              <thead className="sticky top-0 bg-brand-900">
+                                <tr className="border-b border-brand-800 text-left">
+                                  <th className="p-2 text-brand-400 font-medium">Email</th>
+                                  <th className="p-2 text-brand-400 font-medium">Date</th>
+                                  <th className="p-2 text-brand-400 font-medium">Source</th>
+                                  <th className="p-2 text-brand-400 font-medium">Medium</th>
+                                  <th className="p-2 text-brand-400 font-medium">Campaign</th>
+                                  <th className="p-2 text-brand-400 font-medium">Content</th>
+                                  <th className="p-2 text-brand-400 font-medium">Term</th>
+                                  <th className="p-2 text-brand-400 font-medium">Platform</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {nonVipLeads.length === 0 ? (
+                                  <tr>
+                                    <td colSpan={8} className="p-4 text-center text-brand-500">No non-VIP leads</td>
+                                  </tr>
+                                ) : (
+                                  nonVipLeads.map((contact) => (
+                                    <tr key={contact.id} className="border-b border-brand-800/50 hover:bg-brand-800/30">
+                                      <td className="p-2 text-white font-mono text-xs">{contact.email || "—"}</td>
+                                      <td className="p-2 text-brand-300 text-xs">{contact.dateAdded?.split("T")[0] || "—"}</td>
+                                      <td className="p-2 text-cyan-400">{getUtmValue(contact, "utm_source") || "—"}</td>
+                                      <td className="p-2 text-brand-300">{getUtmValue(contact, "utm_medium") || "—"}</td>
+                                      <td className="p-2 text-brand-300">{getUtmValue(contact, "utm_campaign") || "—"}</td>
+                                      <td className="p-2 text-purple-400">{getUtmValue(contact, "utm_content") || "—"}</td>
+                                      <td className="p-2 text-amber-400">{getUtmValue(contact, "utm_term") || "—"}</td>
+                                      <td className="p-2 text-blue-400">{getTrafficPlatform(contact)}</td>
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {/* Data Source Note */}
+                        <div className="text-xs text-brand-500 p-3 bg-brand-800/30 rounded-lg">
+                          <strong>Data Source:</strong> GHL Contacts API<br/>
+                          <strong>VIP Criteria:</strong> Tag &quot;vip-survey-complete&quot;<br/>
+                          <strong>UTM Fields:</strong> Reading from GHL custom fields (IDs mapped in FIELD_IDS)
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </details>
             </div>
           </>
         )}
