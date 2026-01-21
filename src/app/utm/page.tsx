@@ -32,6 +32,28 @@ const FIELD_IDS = {
   backing: "nvbCoXpGl6QoeTTwC6c2",
 };
 
+// Emails to exclude from analytics (test accounts)
+const EXCLUDED_EMAILS = [
+  "test2@gmail.com",
+  "asdf@g.com",
+  "b@c.com",
+  "enoch.roots@gmail.com",
+  "jmsdevx@gmail.com",
+];
+
+// Filter function to exclude test emails
+const isTestEmail = (email: string | undefined): boolean => {
+  if (!email) return false;
+  const emailLower = email.toLowerCase();
+  if (EXCLUDED_EMAILS.some(e => e.toLowerCase() === emailLower)) return true;
+  if (emailLower.includes("test")) return true;
+  return false;
+};
+
+const filterTestContacts = (contacts: Contact[]): Contact[] => {
+  return contacts.filter(c => !isTestEmail(c.email));
+};
+
 export default function UTMAnalyticsPage() {
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -82,7 +104,9 @@ export default function UTMAnalyticsPage() {
       const res = await fetch("/api/contacts");
       const data = await res.json();
       if (res.ok) {
-        setContacts(data.contacts || []);
+        // Filter out test emails
+        const filteredContacts = filterTestContacts(data.contacts || []);
+        setContacts(filteredContacts);
       } else {
         setContactsError(data.error || "Failed to fetch contacts");
       }

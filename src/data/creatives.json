@@ -1,0 +1,209 @@
+{
+  "_schema": {
+    "description": "Creative metadata for ad performance analysis. Key is utm_content value.",
+    "version": 1
+  },
+
+  "meta-video-testimonial-v1": {
+    "creative_name": "Testimonial - Sleep Quality",
+    "platform_intent": ["Meta"],
+    "format": "video",
+    "length_seconds": 30,
+
+    "hook": {
+      "type": "question",
+      "text": "Still waking up exhausted?",
+      "timestamp_seconds": 0
+    },
+
+    "tone": "empathetic",
+    "angle": "sleep-improvement",
+
+    "visual_style": {
+      "primary": "lifestyle",
+      "secondary": ["product-in-use", "before-after"]
+    },
+
+    "voice": {
+      "type": "voiceover",
+      "speaker": "female-calm"
+    },
+
+    "cta": {
+      "type": "soft",
+      "text": "Learn more"
+    },
+
+    "editing": {
+      "pacing": "medium",
+      "text_overlays": true,
+      "captions": true
+    },
+
+    "production": {
+      "shot_type": "mixed",
+      "location": "bedroom",
+      "lighting": "warm-natural"
+    },
+
+    "notes": "First testimonial creative. Testing empathy-first approach.",
+    "version": 1,
+    "created_at": "2026-01-10"
+  },
+
+  "tt-ugc-review-v1": {
+    "creative_name": "UGC Review - TikTok Native",
+    "platform_intent": ["TikTok"],
+    "format": "video",
+    "length_seconds": 15,
+
+    "hook": {
+      "type": "statement",
+      "text": "This changed my sleep forever",
+      "timestamp_seconds": 0
+    },
+
+    "tone": "excited",
+    "angle": "discovery",
+
+    "visual_style": {
+      "primary": "ugc",
+      "secondary": ["unboxing", "reaction"]
+    },
+
+    "voice": {
+      "type": "on-camera",
+      "speaker": "creator"
+    },
+
+    "cta": {
+      "type": "native",
+      "text": "Link in bio"
+    },
+
+    "editing": {
+      "pacing": "fast",
+      "text_overlays": true,
+      "captions": true
+    },
+
+    "production": {
+      "shot_type": "selfie",
+      "location": "home",
+      "lighting": "natural"
+    },
+
+    "notes": "TikTok native style. Testing fast-paced UGC format.",
+    "version": 1,
+    "created_at": "2026-01-12"
+  },
+
+  "meta-carousel-benefits-v1": {
+    "creative_name": "Benefits Carousel",
+    "platform_intent": ["Meta"],
+    "format": "carousel",
+    "length_seconds": null,
+
+    "hook": {
+      "type": "list",
+      "text": "5 reasons your sleep is suffering",
+      "timestamp_seconds": null
+    },
+
+    "tone": "educational",
+    "angle": "problem-solution",
+
+    "visual_style": {
+      "primary": "graphic",
+      "secondary": ["icons", "stats"]
+    },
+
+    "voice": {
+      "type": "none",
+      "speaker": null
+    },
+
+    "cta": {
+      "type": "direct",
+      "text": "Shop now"
+    },
+
+    "editing": {
+      "pacing": "user-controlled",
+      "text_overlays": true,
+      "captions": false
+    },
+
+    "production": {
+      "shot_type": "designed",
+      "location": "studio",
+      "lighting": "controlled"
+    },
+
+    "notes": "Carousel for education. Each card addresses one pain point.",
+    "version": 1,
+    "created_at": "2026-01-11"
+  },
+
+  "_template": {
+    "creative_name": "",
+    "platform_intent": [],
+    "format": "",
+    "length_seconds": null,
+
+    "hook": {
+      "type": "",
+      "text": "",
+      "timestamp_seconds": null
+    },
+
+    "tone": "",
+    "angle": "",
+
+    "visual_style": {
+      "primary": "",
+      "secondary": []
+    },
+
+    "voice": {
+      "type": "",
+      "speaker": ""
+    },
+
+    "cta": {
+      "type": "",
+      "text": ""
+    },
+
+    "editing": {
+      "pacing": "",
+      "text_overlays": false,
+      "captions": false
+    },
+
+    "production": {
+      "shot_type": "",
+      "location": "",
+      "lighting": ""
+    },
+
+    "notes": "",
+    "version": 1,
+    "created_at": ""
+  },
+
+  "_options": {
+    "platform_intent": ["Meta", "TikTok", "Google", "YouTube", "Pinterest"],
+    "format": ["video", "image", "carousel", "collection", "stories"],
+    "hook_type": ["question", "statement", "statistic", "list", "problem", "curiosity"],
+    "tone": ["empathetic", "excited", "educational", "urgent", "calm", "humorous", "aspirational"],
+    "angle": ["sleep-improvement", "emf-protection", "wellness", "discovery", "problem-solution", "social-proof", "founder-story"],
+    "visual_style_primary": ["lifestyle", "ugc", "graphic", "feature-focus", "testimonial", "b-roll"],
+    "voice_type": ["voiceover", "on-camera", "text-only", "none"],
+    "cta_type": ["soft", "direct", "native", "urgency"],
+    "pacing": ["slow", "medium", "fast", "user-controlled"],
+    "shot_type": ["selfie", "professional", "mixed", "screen-record", "animation"],
+    "lighting": ["natural", "warm-natural", "studio", "controlled", "low-light"],
+    "style": ["high-contrast", "low-contrast", "neutral-contrast", "high-saturation", "low-saturation", "neutral-saturation"]
+  }
+}

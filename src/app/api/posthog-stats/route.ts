@@ -10,6 +10,26 @@ import { NextResponse } from "next/server";
 
 const POSTHOG_HOST = "https://us.posthog.com";
 
+// Emails to exclude from analytics (test accounts)
+const EXCLUDED_EMAILS = [
+  "test2@gmail.com",
+  "asdf@g.com",
+  "b@c.com",
+  "enoch.roots@gmail.com",
+  "jmsdevx@gmail.com",
+];
+
+// Build HogQL exclusion clause for test emails
+const buildEmailExclusionClause = (): string => {
+  const exclusions = EXCLUDED_EMAILS.map(e => `'${e}'`).join(", ");
+  return `
+    AND (properties.email IS NULL OR properties.email NOT IN (${exclusions}))
+    AND (properties.email IS NULL OR properties.email NOT LIKE '%test%')
+    AND (distinct_id NOT IN (${exclusions}))
+    AND (distinct_id NOT LIKE '%test%')
+  `;
+};
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const days = parseInt(searchParams.get("days") || "30", 10);
@@ -37,7 +57,9 @@ export async function GET(request: Request) {
     const dateAfter = startDate.toISOString().split("T")[0];
     const dateBefore = endDate.toISOString().split("T")[0];
 
-    // Query for pageviews using HogQL
+    const emailExclusion = buildEmailExclusionClause();
+
+    // Query for pageviews using HogQL (exclude test users by distinct_id)
     const pageviewQuery = {
       kind: "HogQLQuery",
       query: `
@@ -46,10 +68,11 @@ export async function GET(request: Request) {
         WHERE event = '$pageview'
         AND timestamp >= toDateTime('${dateAfter}')
         AND timestamp <= toDateTime('${dateBefore} 23:59:59')
+        ${emailExclusion}
       `,
     };
 
-    // Query for email_submitted events
+    // Query for email_submitted events (exclude test emails)
     const emailQuery = {
       kind: "HogQLQuery",
       query: `
@@ -58,10 +81,11 @@ export async function GET(request: Request) {
         WHERE event = 'email_submitted'
         AND timestamp >= toDateTime('${dateAfter}')
         AND timestamp <= toDateTime('${dateBefore} 23:59:59')
+        ${emailExclusion}
       `,
     };
 
-    // Query for vip_survey_completed events
+    // Query for vip_survey_completed events (exclude test emails)
     const vipQuery = {
       kind: "HogQLQuery",
       query: `
@@ -70,6 +94,7 @@ export async function GET(request: Request) {
         WHERE event = 'vip_survey_completed'
         AND timestamp >= toDateTime('${dateAfter}')
         AND timestamp <= toDateTime('${dateBefore} 23:59:59')
+        ${emailExclusion}
       `,
     };
 

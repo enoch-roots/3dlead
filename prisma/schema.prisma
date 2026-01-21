@@ -1,0 +1,153 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =============================================================================
+// CREATIVE ANALYTICS MODELS
+// =============================================================================
+
+model Creative {
+  id        String   @id @default(cuid())
+  utmContent String  @unique @map("utm_content")
+  
+  // Basic info
+  name      String?
+  platform  String[] // ["Meta", "TikTok"]
+  format    String[] @default([]) // ["video", "carousel"]
+  lengthSeconds Int? @map("length_seconds")
+  
+  // Hook
+  hookType  String[] @default([]) @map("hook_type") // ["question", "statement"]
+  hookText  String?  @map("hook_text")
+  hookTimestampSeconds Int? @map("hook_timestamp_seconds")
+  
+  // Style
+  tone      String[] @default([]) // ["empathetic", "educational"]
+  angle     String[] @default([]) // ["sleep-improvement", "social-proof"]
+  visualStylePrimary   String[] @default([]) @map("visual_style_primary")
+  visualStyleSecondary String[] @default([]) @map("visual_style_secondary")
+  
+  // Voice
+  voiceType    String[] @default([]) @map("voice_type") // ["voiceover", "on-camera"]
+  voiceSpeaker String? @map("voice_speaker")
+  
+  // CTA
+  ctaType String[] @default([]) @map("cta_type") // ["soft", "direct"]
+  ctaText String? @map("cta_text")
+  
+  // Editing
+  editingPacing       String[] @default([]) @map("editing_pacing") // ["fast", "medium"]
+  editingTextOverlays Boolean @default(false) @map("editing_text_overlays")
+  editingCaptions     Boolean @default(false) @map("editing_captions")
+  
+  // Production
+  productionShotType  String[] @default([]) @map("production_shot_type")
+  productionLocation  String[] @default([]) @map("production_location")
+  productionLighting  String[] @default([]) @map("production_lighting")
+  
+  // Performance (synced from GHL/PostHog)
+  spend     Float   @default(0)
+  leads     Int     @default(0)
+  vips      Int     @default(0)
+  vipRate   Float?  @map("vip_rate")
+  cpl       Float?
+  cpv       Float?
+  
+  // Status
+  status    String[] @default([]) // ["testing", "scaling"]
+  score     Int?
+  
+  // Meta
+  notes     String?
+  tags      String[] @default([]) // Custom tags
+  version   Int     @default(1)
+  assetUrl  String? @map("asset_url")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  // Relations
+  spendHistory SpendRecord[]
+  
+  @@map("creatives")
+}
+
+model SpendRecord {
+  id         String   @id @default(cuid())
+  creativeId String   @map("creative_id")
+  creative   Creative @relation(fields: [creativeId], references: [id], onDelete: Cascade)
+  
+  date       DateTime @db.Date
+  amount     Float
+  
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  @@unique([creativeId, date])
+  @@map("spend_records")
+}
+
+model Audience {
+  id        String   @id @default(cuid())
+  utmTerm   String   @unique @map("utm_term")
+  
+  name      String?
+  platform  String[] @default([]) // ["Meta", "TikTok"]
+  type      String[] @default([]) // ["broad", "interest", "lookalike"]
+  
+  spend     Float    @default(0)
+  leads     Int      @default(0)
+  vips      Int      @default(0)
+  
+  notes     String?
+  tags      String[] @default([])
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  @@map("audiences")
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  utmCampaign String   @unique @map("utm_campaign")
+  
+  name        String?
+  platform    String[] @default([]) // ["Meta", "TikTok"]
+  objective   String[] @default([]) // ["conversions", "traffic"]
+  
+  spend       Float    @default(0)
+  budget      Float?
+  
+  startDate   DateTime? @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  status      String[] @default([]) // ["active", "scaling"]
+  
+  notes       String?
+  tags        String[] @default([])
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  @@map("campaigns")
+}
+
+model PlatformSpend {
+  id        String   @id @default(cuid())
+  platform  String
+  period    String   // e.g., "2026-01" for monthly
+  spend     Float
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  @@unique([platform, period])
+  @@map("platform_spend")
+}
