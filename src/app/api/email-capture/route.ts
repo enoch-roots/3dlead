@@ -4,8 +4,19 @@ import { z } from "zod";
 import * as Sentry from "@sentry/nextjs";
 import { trackLeadEvent } from "@/lib/meta-capi";
 
-// Attribution data schema
+// Attribution data schema - includes both INITIAL (first-touch) and LATEST (last-touch)
 const attributionSchema = z.object({
+  // INITIAL (First-Touch) - for affiliate credit, never overwritten
+  initial_utm_source: z.string().optional(),
+  initial_utm_medium: z.string().optional(),
+  initial_utm_campaign: z.string().optional(),
+  initial_utm_content: z.string().optional(), // AFFILIATE ID!
+  initial_utm_term: z.string().optional(),
+  initial_fbclid: z.string().optional(),
+  initial_gclid: z.string().optional(),
+  initial_ttclid: z.string().optional(),
+  initial_msclkid: z.string().optional(),
+  // LATEST (Last-Touch) - always updated
   utm_source: z.string().optional(),
   utm_medium: z.string().optional(),
   utm_campaign: z.string().optional(),
@@ -15,6 +26,7 @@ const attributionSchema = z.object({
   gclid: z.string().optional(),
   ttclid: z.string().optional(),
   msclkid: z.string().optional(),
+  // Metadata
   landing_page: z.string().optional(),
   referrer: z.string().optional(),
   first_touch: z.string().optional(),
@@ -90,27 +102,27 @@ export async function POST(request: NextRequest) {
       const customFields: Array<{ key: string; field_value: string }> = [];
 
       // ===========================================
-      // DERIVED FIELDS (computed from raw fields)
+      // DERIVED FIELDS (computed from INITIAL/first-touch fields)
       // ===========================================
       
-      // traffic_platform: Which platform did they come from?
+      // traffic_platform: Which platform did they FIRST come from?
       const deriveTrafficPlatform = (): string => {
-        if (attribution?.ttclid) return "TikTok";
-        if (attribution?.fbclid) return "Meta";
-        if (attribution?.gclid) return "Google";
-        if (attribution?.msclkid) return "Microsoft";
-        if (attribution?.utm_source) return attribution.utm_source;
+        if (attribution?.initial_ttclid) return "TikTok";
+        if (attribution?.initial_fbclid) return "Meta";
+        if (attribution?.initial_gclid) return "Google";
+        if (attribution?.initial_msclkid) return "Microsoft";
+        if (attribution?.initial_utm_source) return attribution.initial_utm_source;
         return "Direct";
       };
 
-      // traffic_type: Paid or Organic?
+      // traffic_type: Paid or Organic? (based on first touch)
       const deriveTrafficType = (): string => {
         // Any click ID = paid traffic
-        if (attribution?.fbclid || attribution?.gclid || attribution?.ttclid || attribution?.msclkid) {
+        if (attribution?.initial_fbclid || attribution?.initial_gclid || attribution?.initial_ttclid || attribution?.initial_msclkid) {
           return "Paid";
         }
         // Check utm_medium for "paid" keyword
-        if (attribution?.utm_medium?.toLowerCase().includes("paid")) {
+        if (attribution?.initial_utm_medium?.toLowerCase().includes("paid")) {
           return "Paid";
         }
         return "Organic";
@@ -118,17 +130,33 @@ export async function POST(request: NextRequest) {
 
       // Map attribution data to GHL custom fields
       const fieldMap: Record<string, string | undefined> = {
-        // UTM Parameters
+        // ===========================================
+        // INITIAL (First-Touch) - for affiliate credit
+        // These should NEVER be overwritten in GHL!
+        // ===========================================
+        initial_utm_source: attribution?.initial_utm_source,
+        initial_utm_medium: attribution?.initial_utm_medium,
+        initial_utm_campaign: attribution?.initial_utm_campaign,
+        initial_utm_content: attribution?.initial_utm_content, // AFFILIATE ID!
+        initial_utm_term: attribution?.initial_utm_term,
+        initial_fbclid: attribution?.initial_fbclid,
+        initial_gclid: attribution?.initial_gclid,
+        initial_ttclid: attribution?.initial_ttclid,
+        initial_msclkid: attribution?.initial_msclkid,
+
+        // ===========================================
+        // LATEST (Last-Touch) - for conversion path
+        // ===========================================
         utm_source: attribution?.utm_source,
         utm_medium: attribution?.utm_medium,
         utm_campaign: attribution?.utm_campaign,
         utm_content: attribution?.utm_content,
         utm_term: attribution?.utm_term,
-        // Click IDs
         fbclid: attribution?.fbclid,
         gclid: attribution?.gclid,
         ttclid: attribution?.ttclid,
         msclkid: attribution?.msclkid,
+
         // Context
         landing_page: attribution?.landing_page,
         referrer: attribution?.referrer,
@@ -136,7 +164,7 @@ export async function POST(request: NextRequest) {
         // Submission metadata
         page_submitted_from: pageSubmittedFrom,
         email_submitted_at: new Date().toISOString(),
-        // Derived fields
+        // Derived fields (based on first-touch)
         traffic_platform: deriveTrafficPlatform(),
         traffic_type: deriveTrafficType(),
       };

@@ -37,18 +37,35 @@ export default function AttributionCapture() {
         // Set attribution as user properties on the anonymous user
         // These will be preserved when we later identify them by email
         if (Object.keys(attribution).length > 0) {
-          // set_once: only set if not already set (first touch attribution)
+          // set_once: only set if not already set (FIRST-TOUCH attribution)
+          // CRITICAL: initial_utm_content is used for affiliate credit!
           posthog.people.set_once({
-            initial_utm_source: attribution.utm_source,
-            initial_utm_medium: attribution.utm_medium,
-            initial_utm_campaign: attribution.utm_campaign,
+            // Initial UTM (first-touch - never overwritten)
+            initial_utm_source: attribution.initial_utm_source,
+            initial_utm_medium: attribution.initial_utm_medium,
+            initial_utm_campaign: attribution.initial_utm_campaign,
+            initial_utm_content: attribution.initial_utm_content, // AFFILIATE ID!
+            initial_utm_term: attribution.initial_utm_term,
+            // Initial click IDs
+            initial_fbclid: attribution.initial_fbclid,
+            initial_gclid: attribution.initial_gclid,
+            initial_ttclid: attribution.initial_ttclid,
+            initial_msclkid: attribution.initial_msclkid,
+            // First visit metadata
             initial_landing_page: attribution.landing_page,
             initial_referrer: attribution.referrer,
             first_seen_at: attribution.first_touch,
           });
           
-          // set: always update (last touch)
+          // set: always update (LAST-TOUCH attribution)
           posthog.people.set({
+            // Latest UTM (always updated)
+            latest_utm_source: attribution.utm_source,
+            latest_utm_medium: attribution.utm_medium,
+            latest_utm_campaign: attribution.utm_campaign,
+            latest_utm_content: attribution.utm_content,
+            latest_utm_term: attribution.utm_term,
+            // Latest visit metadata
             last_seen_at: attribution.last_touch,
             last_landing_page: window.location.pathname,
           });
@@ -56,13 +73,19 @@ export default function AttributionCapture() {
 
         // Track page view with full attribution data
         posthog.capture("$pageview", {
-          // UTM Parameters
+          // INITIAL UTM Parameters (first-touch - for affiliate credit)
+          initial_utm_source: attribution.initial_utm_source || null,
+          initial_utm_medium: attribution.initial_utm_medium || null,
+          initial_utm_campaign: attribution.initial_utm_campaign || null,
+          initial_utm_content: attribution.initial_utm_content || null, // AFFILIATE ID!
+          initial_utm_term: attribution.initial_utm_term || null,
+          // LATEST UTM Parameters (last-touch)
           utm_source: attribution.utm_source || null,
           utm_medium: attribution.utm_medium || null,
           utm_campaign: attribution.utm_campaign || null,
           utm_content: attribution.utm_content || null,
           utm_term: attribution.utm_term || null,
-          // Click IDs (all platforms)
+          // Click IDs (latest)
           fbclid: attribution.fbclid || null,
           gclid: attribution.gclid || null,
           ttclid: attribution.ttclid || null,
@@ -91,27 +114,28 @@ export default function AttributionCapture() {
 
 /**
  * Derive a clean acquisition source label from attribution data
+ * Uses INITIAL (first-touch) data for accurate affiliate attribution
  */
 function deriveAcquisitionSource(attribution: {
-  utm_source?: string;
-  fbclid?: string;
-  gclid?: string;
-  ttclid?: string;
-  msclkid?: string;
+  initial_utm_source?: string;
+  initial_fbclid?: string;
+  initial_gclid?: string;
+  initial_ttclid?: string;
+  initial_msclkid?: string;
   referrer?: string;
 }): string {
-  // Direct UTM source
-  if (attribution.utm_source) {
-    return attribution.utm_source;
+  // Direct UTM source (first-touch)
+  if (attribution.initial_utm_source) {
+    return attribution.initial_utm_source;
   }
 
-  // Click ID based (paid traffic)
-  if (attribution.fbclid) return "facebook_ads";
-  if (attribution.gclid) return "google_ads";
-  if (attribution.ttclid) return "tiktok_ads";
-  if (attribution.msclkid) return "bing_ads";
+  // Click ID based (paid traffic) - first-touch
+  if (attribution.initial_fbclid) return "facebook_ads";
+  if (attribution.initial_gclid) return "google_ads";
+  if (attribution.initial_ttclid) return "tiktok_ads";
+  if (attribution.initial_msclkid) return "bing_ads";
 
-  // Referrer based
+  // Referrer based (first visit)
   if (attribution.referrer) {
     try {
       const referrerHost = new URL(attribution.referrer).hostname;
