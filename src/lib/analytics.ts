@@ -91,25 +91,32 @@ type EventProperties = {
 /**
  * Derive traffic_platform from attribution data
  */
+/**
+ * Derive traffic_platform from attribution data.
+ * Uses INITIAL (first-touch) data for accurate affiliate attribution.
+ */
 function deriveTrafficPlatform(attribution: AttributionData): string {
-  if (attribution.ttclid) return "TikTok";
-  if (attribution.fbclid) return "Meta";
-  if (attribution.gclid) return "Google";
-  if (attribution.msclkid) return "Microsoft";
-  if (attribution.utm_source) return attribution.utm_source;
+  // First-touch click IDs
+  if (attribution.initial_ttclid) return "TikTok";
+  if (attribution.initial_fbclid) return "Meta";
+  if (attribution.initial_gclid) return "Google";
+  if (attribution.initial_msclkid) return "Microsoft";
+  // First-touch UTM source
+  if (attribution.initial_utm_source) return attribution.initial_utm_source;
   return "Direct";
 }
 
 /**
- * Derive traffic_type from attribution data
+ * Derive traffic_type from attribution data.
+ * Uses INITIAL (first-touch) data for accurate affiliate attribution.
  */
 function deriveTrafficType(attribution: AttributionData): string {
-  // Any click ID = paid traffic
-  if (attribution.fbclid || attribution.gclid || attribution.ttclid || attribution.msclkid) {
+  // Any first-touch click ID = paid traffic
+  if (attribution.initial_fbclid || attribution.initial_gclid || attribution.initial_ttclid || attribution.initial_msclkid) {
     return "Paid";
   }
-  // Check utm_medium for "paid" keyword
-  if (attribution.utm_medium?.toLowerCase().includes("paid")) {
+  // Check first-touch utm_medium for "paid" keyword
+  if (attribution.initial_utm_medium?.toLowerCase().includes("paid")) {
     return "Paid";
   }
   return "Organic";
@@ -134,13 +141,19 @@ export function trackEvent<T extends CanonicalEvent>(
       submitted_at: new Date().toISOString(),
       // Page where form was submitted (may differ from landing_page)
       page_submitted_from: window.location.pathname,
-      // UTM Parameters
+      // INITIAL UTM Parameters (First-Touch - for affiliate credit)
+      ...(attribution.initial_utm_source && { initial_utm_source: attribution.initial_utm_source }),
+      ...(attribution.initial_utm_medium && { initial_utm_medium: attribution.initial_utm_medium }),
+      ...(attribution.initial_utm_campaign && { initial_utm_campaign: attribution.initial_utm_campaign }),
+      ...(attribution.initial_utm_content && { initial_utm_content: attribution.initial_utm_content }),
+      ...(attribution.initial_utm_term && { initial_utm_term: attribution.initial_utm_term }),
+      // LATEST UTM Parameters (Last-Touch)
       ...(attribution.utm_source && { utm_source: attribution.utm_source }),
       ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
       ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
       ...(attribution.utm_content && { utm_content: attribution.utm_content }),
       ...(attribution.utm_term && { utm_term: attribution.utm_term }),
-      // Click IDs
+      // Click IDs (latest)
       ...(attribution.fbclid && { fbclid: attribution.fbclid }),
       ...(attribution.gclid && { gclid: attribution.gclid }),
       ...(attribution.ttclid && { ttclid: attribution.ttclid }),
@@ -149,7 +162,7 @@ export function trackEvent<T extends CanonicalEvent>(
       ...(attribution.landing_page && { landing_page: attribution.landing_page }),
       ...(attribution.referrer && { referrer: attribution.referrer }),
       ...(attribution.first_touch && { first_seen_at: attribution.first_touch }),
-      // Derived fields
+      // Derived fields (based on first-touch)
       traffic_platform: deriveTrafficPlatform(attribution),
       traffic_type: deriveTrafficType(attribution),
     });
@@ -184,16 +197,20 @@ export function identifyUser(
       email,
       ...(properties?.firstName && { first_name: properties.firstName }),
       acquisition_source: acquisitionSource,
-      campaign: attribution.utm_campaign || "organic",
-      // Store all attribution for later analysis
+      // Use initial (first-touch) campaign for primary attribution
+      campaign: attribution.initial_utm_campaign || attribution.utm_campaign || "organic",
+      // INITIAL (First-Touch) - for affiliate credit
+      ...(attribution.initial_utm_source && { initial_utm_source: attribution.initial_utm_source }),
+      ...(attribution.initial_utm_medium && { initial_utm_medium: attribution.initial_utm_medium }),
+      ...(attribution.initial_utm_campaign && { initial_utm_campaign: attribution.initial_utm_campaign }),
+      ...(attribution.initial_utm_content && { initial_utm_content: attribution.initial_utm_content }),
+      ...(attribution.initial_utm_term && { initial_utm_term: attribution.initial_utm_term }),
+      // LATEST (Last-Touch)
       ...(attribution.utm_source && { utm_source: attribution.utm_source }),
       ...(attribution.utm_medium && { utm_medium: attribution.utm_medium }),
-      ...(attribution.utm_campaign && {
-        utm_campaign: attribution.utm_campaign,
-      }),
-      ...(attribution.landing_page && {
-        landing_page: attribution.landing_page,
-      }),
+      ...(attribution.utm_campaign && { utm_campaign: attribution.utm_campaign }),
+      // Context
+      ...(attribution.landing_page && { landing_page: attribution.landing_page }),
       ...(attribution.referrer && { referrer: attribution.referrer }),
       ...(attribution.first_touch && { first_touch: attribution.first_touch }),
     });
@@ -224,19 +241,19 @@ export function updateUserProperties(
 
 /**
  * Derive acquisition source from attribution data.
- * Prioritizes UTM source, then click IDs, then referrer.
+ * Uses INITIAL (first-touch) data for accurate affiliate attribution.
  */
 function getAcquisitionSource(attribution: AttributionData): string {
-  // Direct UTM source
-  if (attribution.utm_source) {
-    return attribution.utm_source;
+  // First-touch UTM source (for affiliate credit)
+  if (attribution.initial_utm_source) {
+    return attribution.initial_utm_source;
   }
 
-  // Click ID based (paid traffic)
-  if (attribution.fbclid) return "facebook_ads";
-  if (attribution.gclid) return "google_ads";
-  if (attribution.ttclid) return "tiktok_ads";
-  if (attribution.msclkid) return "bing_ads";
+  // Click ID based (paid traffic) - first touch
+  if (attribution.initial_fbclid) return "facebook_ads";
+  if (attribution.initial_gclid) return "google_ads";
+  if (attribution.initial_ttclid) return "tiktok_ads";
+  if (attribution.initial_msclkid) return "bing_ads";
 
   // Referrer based
   if (attribution.referrer) {

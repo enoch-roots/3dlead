@@ -15,6 +15,17 @@ const customFieldIds: Record<string, string> = {
 };
 
 interface AttributionData {
+  // INITIAL (First-Touch) - for affiliate credit
+  initial_utm_source?: string;
+  initial_utm_medium?: string;
+  initial_utm_campaign?: string;
+  initial_utm_content?: string; // AFFILIATE ID!
+  initial_utm_term?: string;
+  initial_fbclid?: string;
+  initial_gclid?: string;
+  initial_ttclid?: string;
+  initial_msclkid?: string;
+  // LATEST (Last-Touch)
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -24,6 +35,7 @@ interface AttributionData {
   gclid?: string;
   ttclid?: string;
   msclkid?: string;
+  // Metadata
   landing_page?: string;
   referrer?: string;
   first_touch?: string;
@@ -373,8 +385,20 @@ export async function POST(request: NextRequest) {
 
     // Add attribution data as custom fields (using key-based approach)
     // These will be created in GHL if they don't exist
+    // IMPORTANT: Includes both INITIAL (first-touch for affiliate credit) and LATEST (last-touch)
     if (attribution) {
       const attributionFieldMap: Record<keyof AttributionData, string> = {
+        // INITIAL (First-Touch) - for affiliate credit
+        initial_utm_source: "initial_utm_source",
+        initial_utm_medium: "initial_utm_medium",
+        initial_utm_campaign: "initial_utm_campaign",
+        initial_utm_content: "initial_utm_content", // AFFILIATE ID!
+        initial_utm_term: "initial_utm_term",
+        initial_fbclid: "initial_fbclid",
+        initial_gclid: "initial_gclid",
+        initial_ttclid: "initial_ttclid",
+        initial_msclkid: "initial_msclkid",
+        // LATEST (Last-Touch)
         utm_source: "utm_source",
         utm_medium: "utm_medium",
         utm_campaign: "utm_campaign",
@@ -384,6 +408,7 @@ export async function POST(request: NextRequest) {
         gclid: "gclid",
         ttclid: "ttclid",
         msclkid: "msclkid",
+        // Metadata
         landing_page: "landing_page",
         referrer: "referrer",
         first_touch: "first_touch",
