@@ -13,6 +13,7 @@
 
 import posthog from "posthog-js";
 import { getAttribution, type AttributionData } from "./utm-tracking";
+import { optOutIfInternal } from "@/components/PostHogProvider";
 
 // ============================================================================
 // HELPERS
@@ -177,6 +178,8 @@ export function trackEvent<T extends CanonicalEvent>(
  *
  * This links all past anonymous events to this user and enriches
  * their profile with acquisition data.
+ * 
+ * Also checks if user is internal/dev and opts them out of tracking.
  */
 export function identifyUser(
   email: string,
@@ -188,6 +191,9 @@ export function identifyUser(
   if (!isPostHogReady()) return;
 
   try {
+    // Check if this is an internal/dev email and opt them out
+    optOutIfInternal(email);
+
     const attribution = getAttribution();
 
     // Build acquisition source from UTM or fallback
