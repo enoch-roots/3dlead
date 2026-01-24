@@ -1,112 +1,180 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
 import { trackSurveyStarted, trackSurveyCompleted, identifyUser } from "@/lib/analytics";
 
-// Survey steps configuration
-// Step 0: Name + Interest Level (combined)
-// Steps 1-7: Individual questions
-// Final: Success state
-const surveySteps = [
-  {
-    id: "name-interest",
-    title: "Become a VIP",
-    subtitle: "Unlock exclusive offers & early access",
-    fields: ["name", "contact.ksinterestlevel"],
-  },
-  {
-    id: "reasons",
-    title: "Your Interest",
-    subtitle: "What draws you to our technology?",
-    fieldKey: "contact.reasonsforinterest",
-    dataType: "CHECKBOX",
-    options: [
-      "Improved sleep quality",
-      "EMF protection",
-      "Stress reduction + relaxation",
-      "Bio-electric grounding",
-      "Immersive sound + vibration experience",
-      "Creating a sleep sanctuary",
-    ],
-  },
-  {
-    id: "sleep-challenges",
-    title: "Your Challenges",
-    subtitle: "What are you struggling with?",
-    fieldKey: "contact.sleepchallenges",
-    dataType: "CHECKBOX",
-    options: [
-      "Difficulty falling asleep",
-      "Waking up at night",
-      "High stress or anxiety",
-      "EMF Sensitivity / Tech overload",
-      "I just want deeper, restorative sleep",
-    ],
-  },
-  {
-    id: "budget",
-    title: "Your Wellness Budget",
-    subtitle: "What are you comfortable investing in a sleep solution?",
-    fieldKey: "contact.wellnessbudget",
-    dataType: "RADIO",
-    options: ["<$499", "$500–$749", "$750–$999", "$1000–$1499", "$1500+"],
-  },
-  {
-    id: "backing",
-    title: "Launch Support",
-    subtitle: "Will you back us on day one?",
-    fieldKey: "contact.dayonebackinglikelihood",
-    dataType: "RADIO",
-    options: ["Probably not", "Maybe", "Probably", "Definitely"],
-  },
-  {
-    id: "source",
-    title: "Your Discovery",
-    subtitle: "How did you find us?",
-    fieldKey: "contact.heardabout_us",
-    dataType: "RADIO",
-    options: [
-      "Instagram",
-      "TikTok",
-      "Youtube",
-      "Referral / Friend",
-      "Search",
-      "Other",
-    ],
-  },
-  {
-    id: "email-pref",
-    title: "Stay Connected",
-    subtitle: "How often should we reach out?",
-    fieldKey: "contact.emailpreference",
-    dataType: "RADIO",
-    options: [
-      "Big announcements only",
-      "Monthly updates",
-      "All updates (I love this stuff!)",
-    ],
-  },
-  {
-    id: "region",
-    title: "Your Location",
-    subtitle: "Where should we ship to?",
-    fieldKey: "contact.countryregion",
-    dataType: "RADIO",
-    options: ["USA", "Canada", "UK", "EU", "Other"],
-  },
-];
-
-const interestOptions = ["Low Intent", "Medium Intent", "High Intent"];
+// GHL Field Keys Reference (values are hardcoded in form UI with emojis):
+// - contact.reasonsforinterest (CHECKBOX): "Improved sleep quality", "EMF protection", "Stress reduction + relaxation", "Bio-electric grounding", "Immersive sound + vibration experience", "Creating a sleep sanctuary"
+// - contact.sleepchallenges (CHECKBOX): "Difficulty falling asleep", "Waking up at night", "High stress or anxiety", "EMF Sensitivity / Tech overload", "I just want deeper, restorative sleep"
+// - contact.wellnessbudget (RADIO): "<$499", "$500–$749", "$750–$999", "$1000–$1499", "$1500+"
+// - contact.dayonebackinglikelihood (RADIO): "Probably not", "Maybe", "Probably", "Definitely"
+// - contact.heardabout_us (RADIO): "Instagram", "TikTok", "Youtube", "Referral / Friend", "Search", "Other"
+// - contact.emailpreference (RADIO): "Big announcements only", "Monthly updates", "All updates (I love this stuff!)"
+// - contact.countryregion (RADIO): "USA", "Canada", "UK", "EU", "Other"
 
 type FormData = {
   firstName: string;
   [key: string]: string | string[];
 };
 
+// VIP Intro Screen - shown before survey
+function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
+  return (
+    <div className="h-[calc(100dvh-56px)] max-h-[calc(100dvh-56px)] relative overflow-hidden bg-brand-950 flex flex-col">
+      {/* === BACKGROUND === */}
+      <div className="fixed inset-0 bg-gradient-to-br from-brand-900 via-brand-950 to-brand-900" />
+      <div className="fixed inset-0 bg-[linear-gradient(135deg,transparent_0%,rgba(83,44,151,0.12)_25%,transparent_50%,rgba(99,99,216,0.08)_75%,transparent_100%)]" />
+      
+      {/* Ambient glows */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)] pointer-events-none" />
+      <div className="fixed top-1/3 -left-40 w-[500px] h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(83,44,151,0.25)_0%,transparent_60%)] pointer-events-none blur-2xl" />
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_60%)] pointer-events-none" />
+
+      {/* === CONTENT === */}
+      <div className="relative z-10 flex-1 flex flex-col px-5 py-4 safe-area-inset overflow-hidden">
+        
+        {/* TOP: Waitlist Confirmation (compact) */}
+        <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl
+          bg-gradient-to-r from-emerald-500/15 via-emerald-400/10 to-teal-500/15
+          border border-emerald-400/30
+          shadow-[0_0_20px_rgba(52,211,153,0.1)]
+          backdrop-blur-sm"
+        >
+          <div className="shrink-0 w-8 h-8 rounded-full 
+            bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500
+            flex items-center justify-center
+            shadow-[0_0_15px_rgba(52,211,153,0.4)]"
+          >
+            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-emerald-300">You&apos;re on the waitlist!</p>
+            <p className="text-xs text-emerald-400/70">Check your inbox for confirmation</p>
+          </div>
+        </div>
+
+        {/* MIDDLE: VIP Benefits - Big & Prominent */}
+        <div className="flex-1 flex flex-col justify-center py-4 min-h-0 overflow-y-auto">
+          {/* Main Headline */}
+          <div className="text-center mb-5">
+            <h1 className="text-3xl sm:text-4xl font-display font-extrabold mb-2 tracking-tight leading-tight">
+              <span className="text-white">Unlock Exclusive</span>
+              <br />
+              <span className="bg-gradient-to-r from-brand-400 via-teal-400 to-emerald-400 bg-clip-text text-transparent">
+              VIP Benefits&nbsp;
+              </span>
+            </h1>
+            <p className="text-base text-brand-200/80 font-medium">
+              Complete a quick 1-minute quiz
+            </p>
+          </div>
+
+          {/* Benefits Cards - Big & Clear */}
+          <div className="space-y-2.5 max-w-sm mx-auto w-full">
+            {/* Benefit 1: Priority Access */}
+            <div className="flex items-center gap-3 p-3 rounded-xl
+              bg-gradient-to-r from-brand-800/60 to-brand-900/40
+              border border-brand-400/20
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+            >
+              <div className="shrink-0 w-11 h-11 rounded-lg
+                bg-gradient-to-br from-brand-500/30 to-brand-600/20
+                border border-brand-400/30
+                flex items-center justify-center"
+              >
+                <svg className="w-5 h-5 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-white">Priority Access</h3>
+                <p className="text-xs text-brand-300/80">First in line when we launch</p>
+              </div>
+            </div>
+
+            {/* Benefit 2: Early Bird Pricing */}
+            <div className="flex items-center gap-3 p-3 rounded-xl
+              bg-gradient-to-r from-emerald-500/15 to-teal-500/10
+              border border-emerald-400/25
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+            >
+              <div className="shrink-0 w-11 h-11 rounded-lg
+                bg-gradient-to-br from-emerald-500/30 to-teal-500/20
+                border border-emerald-400/30
+                flex items-center justify-center"
+              >
+                <svg className="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-white">Founder Pricing</h3>
+                <p className="text-xs text-emerald-300/80">Lock in the lowest price ever</p>
+              </div>
+            </div>
+
+            {/* Benefit 3: Limited Quantities */}
+            <div className="flex items-center gap-3 p-3 rounded-xl
+              bg-gradient-to-r from-amber-500/15 to-orange-500/10
+              border border-amber-400/25
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+            >
+              <div className="shrink-0 w-11 h-11 rounded-lg
+                bg-gradient-to-br from-amber-500/30 to-orange-500/20
+                border border-amber-400/30
+                flex items-center justify-center"
+              >
+                <svg className="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-white">Limited Quantities</h3>
+                <p className="text-xs text-amber-300/80">First batch is extremely limited</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM: CTA Button - Fixed at bottom */}
+        <div className="pt-2 pb-1">
+          <button
+            onClick={onStartSurvey}
+            className="w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300
+              bg-gradient-to-r from-brand-500 via-teal-500 to-emerald-500 
+              text-white 
+              shadow-[0_4px_30px_rgba(52,211,153,0.4),0_0_20px_rgba(99,99,216,0.3)]
+              hover:shadow-[0_4px_40px_rgba(52,211,153,0.6),0_0_30px_rgba(99,99,216,0.4)]
+              hover:scale-[1.02] active:scale-[0.98]
+              relative overflow-hidden group"
+          >
+            {/* Shimmer effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
+              -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+            
+            <span className="relative z-10 flex items-center justify-center gap-3">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+              </svg>
+              Become a VIP
+            </span>
+          </button>
+          
+          <p className="text-center text-xs text-brand-400/60 mt-2">
+            Takes less than 60 seconds
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SurveyContent({ email }: { email: string }) {
-  const [currentStep, setCurrentStep] = useState(0);
+  const [showVipIntro, setShowVipIntro] = useState(true);
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
   });
@@ -115,16 +183,19 @@ function SurveyContent({ email }: { email: string }) {
   const [error, setError] = useState<string | null>(null);
   const hasTrackedStart = useRef(false);
 
-  const totalSteps = surveySteps.length;
-  const progress = ((currentStep + 1) / totalSteps) * 100;
-
-  // Track survey start once on mount
-  useEffect(() => {
+  // Track survey start when user clicks "Become a VIP"
+  const handleStartSurvey = () => {
+    setShowVipIntro(false);
     if (email && !hasTrackedStart.current) {
       hasTrackedStart.current = true;
       trackSurveyStarted(email);
     }
-  }, [email]);
+  };
+
+  // Show VIP intro screen first
+  if (showVipIntro) {
+    return <VipIntroScreen onStartSurvey={handleStartSurvey} />;
+  }
 
   const handleRadioChange = (fieldKey: string, value: string) => {
     setFormData((prev) => ({ ...prev, [fieldKey]: value }));
@@ -141,39 +212,25 @@ function SurveyContent({ email }: { email: string }) {
     });
   };
 
-  const canProceed = () => {
-    const step = surveySteps[currentStep];
-    if (currentStep === 0) {
-      return (
-        formData.firstName.trim() !== "" &&
-        !!formData["contact.ksinterestlevel"]
-      );
-    }
-    if (step.dataType === "CHECKBOX") {
-      const values = (formData[step.fieldKey] as string[]) || [];
-      return values.length > 0;
-    }
-    if (step.dataType === "RADIO") {
-      return !!formData[step.fieldKey];
-    }
+  // Check if form can be submitted (all required fields filled)
+  const canSubmit = () => {
+    // Name is required
+    if (!formData.firstName.trim()) return false;
+    // At least one reason for interest
+    const reasons = (formData["contact.reasonsforinterest"] as string[]) || [];
+    if (reasons.length === 0) return false;
+    // At least one sleep challenge
+    const challenges = (formData["contact.sleepchallenges"] as string[]) || [];
+    if (challenges.length === 0) return false;
+    // Budget is required
+    if (!formData["contact.wellnessbudget"]) return false;
+    // Backing likelihood is required
+    if (!formData["contact.dayonebackinglikelihood"]) return false;
+    // Source is required
+    if (!formData["contact.heardabout_us"]) return false;
+    // Region is required
+    if (!formData["contact.countryregion"]) return false;
     return true;
-  };
-
-  const nextStep = () => {
-    if (currentStep < totalSteps - 1) {
-      setCurrentStep((prev) => prev + 1);
-      // Scroll to top so headline is visible on mobile
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      handleSubmit();
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 0) {
-      setCurrentStep((prev) => prev - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
   };
 
   const handleSubmit = async () => {
@@ -309,557 +366,324 @@ function SurveyContent({ email }: { email: string }) {
     );
   }
 
-  const currentStepData = surveySteps[currentStep];
-
+  // Single scrollable form view
   return (
-    <div className="min-h-screen relative overflow-hidden bg-brand-950">
+    <div className="min-h-screen relative bg-brand-950">
       {/* === BACKGROUND === */}
       <div className="fixed inset-0 bg-gradient-to-br from-brand-900 via-brand-950 to-brand-900" />
       <div className="fixed inset-0 bg-[linear-gradient(135deg,transparent_0%,rgba(83,44,151,0.12)_25%,transparent_50%,rgba(99,99,216,0.08)_75%,transparent_100%)]" />
 
-      {/* Ambient glows */}
-      <div
-        className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] 
-        bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.2)_0%,transparent_60%)] pointer-events-none"
-      />
-      <div
-        className="fixed top-1/3 -left-40 w-[500px] h-[600px] 
-        bg-[radial-gradient(ellipse_at_center,rgba(83,44,151,0.25)_0%,transparent_60%)] pointer-events-none blur-2xl"
-      />
-      <div
-        className="fixed top-1/2 -right-40 w-[400px] h-[500px] 
-        bg-[radial-gradient(ellipse_at_center,rgba(99,99,216,0.15)_0%,transparent_60%)] pointer-events-none blur-2xl"
-      />
-
       {/* === CONTENT === */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        {/* Progress bar */}
-        <div className="fixed top-0 left-0 right-0 z-50">
-          <div className="h-1 bg-brand-900/80 backdrop-blur-sm">
-            <div
-              className="h-full bg-gradient-to-r from-brand-600 via-teal-500 to-emerald-400 transition-all duration-500 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Step indicator */}
-        <div className="pt-4 pb-2 px-4">
-          <div className="max-w-md mx-auto flex items-center justify-between">
+      <div className="relative z-10 pb-24">
+        {/* Header with back button */}
+        <div className="sticky top-0 z-20 bg-brand-950/90 backdrop-blur-sm border-b border-brand-800/50">
+          <div className="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
             <button
-              onClick={prevStep}
-              disabled={currentStep === 0}
-              className={`p-2 rounded-xl transition-all ${
-                currentStep === 0
-                  ? "opacity-0 cursor-default"
-                  : "text-brand-300 hover:text-white hover:bg-brand-800/50"
-              }`}
+              onClick={() => setShowVipIntro(true)}
+              className="p-2 -ml-2 rounded-xl text-brand-300 hover:text-white hover:bg-brand-800/50 transition-all"
             >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-
-            <div className="flex items-center gap-2">
-              {surveySteps.map((_, index) => (
-                <div
-                  key={index}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    index === currentStep
-                      ? "w-8 bg-gradient-to-r from-brand-600 via-teal-500 to-emerald-400"
-                      : index < currentStep
-                      ? "w-2 bg-emerald-400"
-                      : "w-2 bg-brand-800"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <div className="text-brand-400 text-sm font-medium">
-              {currentStep + 1} / {totalSteps}
+            <div className="flex-1">
+              <h1 className="text-lg font-bold text-white">VIP Survey</h1>
+              <p className="text-xs text-brand-400">Complete all fields to become a VIP</p>
             </div>
           </div>
         </div>
 
-        {/* Waitlist Confirmation + VIP Upsell - only on first step */}
-        {currentStep === 0 && (
-          <div className="px-4 pt-2 space-y-2">
-            <div className="max-w-md mx-auto">
-              {/* Part 1: Waitlist Confirmation (Green) */}
-              <div
-                className="flex items-center gap-3 px-4 py-3 rounded-2xl
-                bg-gradient-to-r from-emerald-500/15 via-emerald-400/10 to-teal-500/15
-                border border-emerald-400/30
-                shadow-[0_0_20px_rgba(52,211,153,0.1)]
-                backdrop-blur-sm"
-              >
-                {/* Checkmark icon */}
-                <div
-                  className="shrink-0 w-9 h-9 rounded-full 
-                  bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500
-                  flex items-center justify-center
-                  shadow-[0_0_15px_rgba(52,211,153,0.4)]"
-                >
-                  <svg
-                    className="w-4 h-4 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={3}
+        {/* Scrollable Form Content */}
+        <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
+          
+          {/* Section 1: Reasons for Interest - Visual Icons */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">✨</span>
+              <h2 className="text-sm font-semibold text-brand-200">What draws you to Sound Blanket?</h2>
+            </div>
+            <p className="text-xs text-brand-500">Tap all that apply</p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: "Better sleep", icon: "😴", value: "Improved sleep quality" },
+                { label: "EMF protection", icon: "🛡️", value: "EMF protection" },
+                { label: "Stress relief", icon: "🧘", value: "Stress reduction + relaxation" },
+                { label: "Grounding", icon: "⚡", value: "Bio-electric grounding" },
+                { label: "Sound + vibration", icon: "🔊", value: "Immersive sound + vibration experience" },
+                { label: "Sleep sanctuary", icon: "🏠", value: "Creating a sleep sanctuary" },
+              ].map(({ label, icon, value }) => {
+                const isSelected = ((formData["contact.reasonsforinterest"] as string[]) || []).includes(value);
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleCheckboxChange("contact.reasonsforinterest", value)}
+                    className={`flex items-center gap-2.5 p-3 rounded-xl text-left transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 scale-[1.02] shadow-[0_0_15px_rgba(52,211,153,0.2)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.98]"
+                    }`}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-
-                {/* Text */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-emerald-300">
-                    You&apos;re on the waitlist!
-                  </p>
-                  <p className="text-xs text-emerald-400/60">
-                    Check your inbox for a confirmation email.
-                  </p>
-                </div>
-              </div>
-
-              {/* Part 2: VIP Upsell (Purple/Brand) */}
-              <div
-                className="mt-2 relative overflow-hidden rounded-2xl
-                bg-gradient-to-r from-brand-600/20 via-brand-500/15 to-brand-400/20
-                border border-brand-400/30
-                shadow-[0_0_25px_rgba(99,99,216,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]
-                backdrop-blur-sm"
-              >
-                {/* Header */}
-                <div className="px-4 py-3 border-b border-brand-400/20">
-                  <p className="text-sm font-semibold text-brand-200 text-center">
-                    Complete this one-minute quiz to get VIP perks
-                  </p>
-                </div>
-
-                {/* Perks grid */}
-                <div className="px-4 py-3">
-                  <div className="flex items-center justify-center gap-4 text-[11px] text-brand-300/90">
-                    <span className="flex items-center gap-1.5">
-                      <svg
-                        className="w-3.5 h-3.5 text-brand-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                        />
-                      </svg>
-                      Priority access
-                    </span>
-                    <span className="w-px h-3 bg-brand-400/30" />
-                    <span className="flex items-center gap-1.5">
-                      <svg
-                        className="w-3.5 h-3.5 text-brand-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
-                      Early bird pricing
-                    </span>
-                    <span className="w-px h-3 bg-brand-400/30" />
-                    <span className="flex items-center gap-1.5">
-                      <svg
-                        className="w-3.5 h-3.5 text-brand-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-                        />
-                      </svg>
-                      Limited quantities
-                    </span>
-                  </div>
-                </div>
-              </div>
+                    <span className="text-xl">{icon}</span>
+                    <span className={`text-sm font-medium ${isSelected ? "text-emerald-200" : "text-brand-300"}`}>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        )}
 
-        {/* Main content area */}
-        <div className="flex-1 flex flex-col justify-center px-4 py-4 -mt-8">
-          <div className="w-full max-w-md mx-auto">
-            {/* Step content with animation */}
-            <div
-              key={currentStep}
-              className={`animate-fade-up`}
-              style={{ animationDuration: "0.4s" }}
-            >
-              {/* VIP Badge - only on first step */}
-              {currentStep === 0 && (
-                <div className="text-center mb-3">
-                  <span
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider
-                    bg-gradient-to-r from-brand-600/30 to-brand-400/20
-                    border border-brand-400/40 text-brand-300
-                    shadow-[0_0_20px_rgba(99,99,216,0.2)]"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
-                    Join the VIP List
-                  </span>
-                </div>
-              )}
-
-              {/* Header */}
-              <div className="text-center mb-6">
-                <h1 className="text-4xl md:text-5xl font-display font-extrabold mb-3 tracking-tight">
-                  <span className="text-white">
-                    {currentStepData.title.split(" ").slice(0, -1).join(" ")}
-                  </span>{" "}
-                  <span className="bg-gradient-to-r from-brand-500 to-emerald-400 bg-clip-text text-transparent">
-                    {currentStepData.title.split(" ").slice(-1)}
-                  </span>
-                </h1>
-                <p className="text-lg md:text-xl text-brand-200 font-medium">
-                  {currentStepData.subtitle}
-                </p>
-              </div>
-
-              {/* Step 0: Name + Interest */}
-              {currentStep === 0 && (
-                <div className="space-y-4">
-                  {/* Name input */}
-                  <div
-                    className="relative rounded-2xl overflow-hidden
-                    bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                    border border-white/10
-                    shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]
-                    backdrop-blur-sm p-5"
-                  >
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
-
-                    <label className="block text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent mb-2">
-                      What should we call you?
-                    </label>
-                    <input
-                      type="text"
-                      name="given-name"
-                      autoComplete="given-name"
-                      value={formData.firstName}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          firstName: e.target.value,
-                        }))
-                      }
-                      className="w-full px-4 py-3 rounded-xl
-                        bg-brand-950/70 border border-white/10
-                        text-white font-medium placeholder-brand-400/40
-                        focus:outline-none focus:border-brand-400/50 focus:bg-brand-900/50
-                        shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
-                        transition-all"
-                      placeholder="Your first name"
-                      autoFocus
-                    />
-                  </div>
-
-                  {/* Interest Level */}
-                  <div
-                    className="relative rounded-2xl overflow-hidden
-                    bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                    border border-white/10
-                    shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]
-                    backdrop-blur-sm p-5"
-                  >
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
-
-                    <label className="block text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent mb-3">
-                      How interested are you?
-                    </label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {interestOptions.map((option) => {
-                        const isSelected =
-                          formData["contact.ksinterestlevel"] === option;
-                        return (
-                          <button
-                            key={option}
-                            type="button"
-                            onClick={() =>
-                              handleRadioChange(
-                                "contact.ksinterestlevel",
-                                option
-                              )
-                            }
-                            className={`py-3 px-4 rounded-xl text-center transition-all duration-300 border
-                              ${
-                                isSelected
-                                  ? "bg-gradient-to-r from-emerald-600/40 via-teal-500/30 to-brand-500/40 border-emerald-400/50 shadow-[0_0_20px_rgba(52,211,153,0.3),inset_0_1px_0_rgba(255,255,255,0.1)]"
-                                  : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-emerald-400/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
-                              }`}
-                          >
-                            <span
-                              className={`font-semibold transition-colors ${
-                                isSelected
-                                  ? "text-emerald-50"
-                                  : "text-brand-300/80"
-                              }`}
-                            >
-                              {option.replace(" Intent", "")}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Other steps: Radio/Checkbox options */}
-              {currentStep > 0 && currentStepData.options && (
-                <div
-                  className="relative rounded-2xl overflow-hidden
-                  bg-gradient-to-b from-brand-800/70 to-brand-900/50
-                  border border-white/10
-                  shadow-[0_4px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]
-                  backdrop-blur-sm p-5"
-                >
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
-
-                  <div className="space-y-2.5">
-                    {currentStepData.options.map((option) => {
-                      const isSelected =
-                        currentStepData.dataType === "CHECKBOX"
-                          ? (
-                              (formData[
-                                currentStepData.fieldKey
-                              ] as string[]) || []
-                            ).includes(option)
-                          : formData[currentStepData.fieldKey] === option;
-
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => {
-                            if (currentStepData.dataType === "CHECKBOX") {
-                              handleCheckboxChange(
-                                currentStepData.fieldKey,
-                                option
-                              );
-                            } else {
-                              handleRadioChange(
-                                currentStepData.fieldKey,
-                                option
-                              );
-                            }
-                          }}
-                          className={`w-full flex items-center gap-4 p-3.5 rounded-xl text-left transition-all duration-300 border
-                            ${
-                              isSelected
-                                ? "bg-gradient-to-r from-emerald-600/30 via-teal-500/20 to-brand-500/30 border-emerald-400/50 shadow-[0_0_25px_rgba(52,211,153,0.25),0_0_10px_rgba(99,99,216,0.15),inset_0_1px_0_rgba(255,255,255,0.1)]"
-                                : "bg-brand-950/50 border-white/5 hover:bg-brand-900/60 hover:border-emerald-400/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
-                            }`}
-                        >
-                          {/* Custom checkbox/radio indicator */}
-                          <div
-                            className={`shrink-0 w-5 h-5 flex items-center justify-center transition-all duration-300
-                            ${
-                              currentStepData.dataType === "CHECKBOX"
-                                ? "rounded-md"
-                                : "rounded-full"
-                            }
-                            ${
-                              isSelected
-                                ? "bg-gradient-to-br from-emerald-400 via-teal-400 to-emerald-500 shadow-[0_0_12px_rgba(52,211,153,0.6)]"
-                                : "border-2 border-brand-400/40 group-hover:border-emerald-400/40"
-                            }`}
-                          >
-                            {isSelected &&
-                              (currentStepData.dataType === "CHECKBOX" ? (
-                                <svg
-                                  className="w-3 h-3 text-white"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  strokeWidth={3}
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M5 13l4 4L19 7"
-                                  />
-                                </svg>
-                              ) : (
-                                <div className="w-2 h-2 rounded-full bg-white" />
-                              ))}
-                          </div>
-
-                          <span
-                            className={`font-medium transition-colors ${
-                              isSelected
-                                ? "text-emerald-50"
-                                : "text-brand-300/80"
-                            }`}
-                          >
-                            {option}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {currentStepData.dataType === "CHECKBOX" && (
-                    <p className="text-brand-400/70 text-sm mt-3 text-center font-medium">
-                      Select all that apply
-                    </p>
-                  )}
-
-                  {/* SMS Phone Number - only on email-pref step */}
-                  {currentStepData.id === "email-pref" && (
-                    <div className="mt-5 pt-5 border-t border-white/10">
-                      <div className="flex items-start gap-2 mb-3">
-                        <label className="block text-sm font-semibold bg-gradient-to-r from-brand-200 to-brand-300 bg-clip-text text-transparent">
-                          SMS Updates
-                        </label>
-                        <span className="text-xs text-brand-400/60 font-medium px-2 py-0.5 rounded-full bg-brand-800/50 border border-brand-400/20">
-                          Optional (recommended)
-                        </span>
-                      </div>
-
-                      <input
-                        type="tel"
-                        name="phone"
-                        autoComplete="tel"
-                        value={(formData.phone as string) || ""}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            phone: e.target.value,
-                          }))
-                        }
-                        className="w-full px-4 py-3 rounded-xl
-                          bg-brand-950/70 border border-white/10
-                          text-white font-medium placeholder-brand-400/40
-                          focus:outline-none focus:border-brand-400/50 focus:bg-brand-900/50
-                          shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
-                          transition-all"
-                        placeholder="(555) 555-5555"
-                      />
-
-                      <div className="mt-3 flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/20">
-                        <svg
-                          className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M12 0L14.59 8.41L23 11L14.59 13.59L12 22L9.41 13.59L1 11L9.41 8.41L12 0Z" />
-                        </svg>
-                        <p className="text-xs text-emerald-300/90 leading-relaxed">
-                          <span className="font-semibold">Pro tip:</span> SMS
-                          subscribers get priority access to lock in the best
-                          Kickstarter pricing before it sells out.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Error */}
-              {error && (
-                <div className="mt-4 p-4 rounded-xl bg-red-500/20 border border-red-400/30">
-                  <p className="text-red-300 text-center">{error}</p>
-                </div>
-              )}
-
-              {/* Navigation - inside content for tighter spacing */}
-              <div className="mt-6">
-                <button
-                  onClick={nextStep}
-                  disabled={!canProceed() || submitting}
-                  className={`w-full py-4 px-8 rounded-xl font-bold text-lg transition-all duration-300
-                    ${
-                      canProceed()
-                        ? currentStep === totalSteps - 1
-                          ? "bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 text-white shadow-[0_4px_30px_rgba(52,211,153,0.4),0_0_20px_rgba(52,211,153,0.2)] hover:shadow-[0_4px_40px_rgba(52,211,153,0.6),0_0_30px_rgba(52,211,153,0.3)] hover:scale-[1.02] active:scale-[0.99]"
-                          : "bg-gradient-to-r from-brand-500 to-emerald-400 text-white shadow-[0_4px_30px_rgba(52,211,153,0.25),0_0_15px_rgba(99,99,216,0.2)] hover:shadow-[0_4px_40px_rgba(52,211,153,0.4),0_0_20px_rgba(99,99,216,0.3)] hover:scale-[1.02] active:scale-[0.99]"
-                        : "bg-brand-800/50 text-brand-400/50 cursor-not-allowed"
-                    }
-                    disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
-                    relative overflow-hidden group`}
-                >
-                  {/* Shimmer */}
-                  {canProceed() && (
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
-                      -translate-x-full group-hover:translate-x-full transition-transform duration-700`}
-                    />
-                  )}
-
-                  {submitting ? (
-                    <span className="flex items-center justify-center gap-3 relative z-10">
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Submitting...
-                    </span>
-                  ) : (
-                    <span className="relative z-10 flex items-center justify-center gap-2">
-                      {currentStep === totalSteps - 1 && (
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          strokeWidth={2.5}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
-                      )}
-                      {currentStep === totalSteps - 1
-                        ? "Become a VIP"
-                        : "Continue"}
-                    </span>
-                  )}
-                </button>
-
-                {currentStep > 0 && (
-                  <button
-                    onClick={prevStep}
-                    className="w-full mt-2 py-2 text-brand-300 hover:text-white transition-colors text-sm font-medium"
-                  >
-                    ← Go Back
-                  </button>
-                )}
-              </div>
+          {/* Section 2: Sleep Challenges - Visual Icons */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🌙</span>
+              <h2 className="text-sm font-semibold text-brand-200">What keeps you up at night?</h2>
             </div>
+            <p className="text-xs text-brand-500">Tap all that apply</p>
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                { label: "Hard to fall asleep", icon: "🛏️", key: "Difficulty falling asleep" },
+                { label: "Waking up at night", icon: "⏰", key: "Waking up at night" },
+                { label: "Stress & anxiety", icon: "😰", key: "High stress or anxiety" },
+                { label: "EMF / Tech overload", icon: "📱", key: "EMF Sensitivity / Tech overload" },
+                { label: "Need deeper sleep", icon: "💤", key: "I just want deeper, restorative sleep" },
+              ].map(({ label, icon, key }) => {
+                const isSelected = ((formData["contact.sleepchallenges"] as string[]) || []).includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleCheckboxChange("contact.sleepchallenges", key)}
+                    className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 shadow-[0_0_15px_rgba(52,211,153,0.2)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.98]"
+                    }`}
+                  >
+                    <span className="text-xl">{icon}</span>
+                    <span className={`text-sm font-medium ${isSelected ? "text-emerald-200" : "text-brand-300"}`}>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 3: Budget - Visual Scale */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">💰</span>
+              <h2 className="text-sm font-semibold text-brand-200">Your wellness budget?</h2>
+            </div>
+            <div className="space-y-2">
+              {[
+                { label: "Under $500", value: "<$499", dots: 1 },
+                { label: "$500 – $749", value: "$500–$749", dots: 2 },
+                { label: "$750 – $999", value: "$750–$999", dots: 3 },
+                { label: "$1,000 – $1,499", value: "$1000–$1499", dots: 4 },
+                { label: "$1,500+", value: "$1500+", dots: 5 },
+              ].map(({ label, value, dots }) => {
+                const isSelected = formData["contact.wellnessbudget"] === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleRadioChange("contact.wellnessbudget", value)}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 shadow-[0_0_15px_rgba(52,211,153,0.2)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.98]"
+                    }`}
+                  >
+                    <span className={`text-sm font-medium ${isSelected ? "text-emerald-200" : "text-brand-300"}`}>{label}</span>
+                    <div className="flex gap-1">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`w-2 h-2 rounded-full transition-all ${
+                            i < dots
+                              ? isSelected ? "bg-emerald-400" : "bg-brand-500"
+                              : "bg-brand-800"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 4: Day One Backing - Emoji Scale */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🚀</span>
+              <h2 className="text-sm font-semibold text-brand-200">Will you back us on launch day?</h2>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { label: "Nope", emoji: "😅", value: "Probably not" },
+                { label: "Maybe", emoji: "🤷", value: "Maybe" },
+                { label: "Likely", emoji: "👍", value: "Probably" },
+                { label: "Yes!", emoji: "🙌", value: "Definitely" },
+              ].map(({ label, emoji, value }) => {
+                const isSelected = formData["contact.dayonebackinglikelihood"] === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleRadioChange("contact.dayonebackinglikelihood", value)}
+                    className={`flex flex-col items-center gap-1 p-2.5 rounded-xl transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 scale-[1.05] shadow-[0_0_20px_rgba(52,211,153,0.25)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.95]"
+                    }`}
+                  >
+                    <span className="text-xl">{emoji}</span>
+                    <span className={`text-[10px] font-medium ${isSelected ? "text-emerald-200" : "text-brand-400"}`}>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 5: How did you find us - Platform Icons */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🔍</span>
+              <h2 className="text-sm font-semibold text-brand-200">How did you find us?</h2>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: "Instagram", icon: "📸", value: "Instagram" },
+                { label: "TikTok", icon: "🎵", value: "TikTok" },
+                { label: "YouTube", icon: "▶️", value: "Youtube" },
+                { label: "Friend", icon: "👋", value: "Referral / Friend" },
+                { label: "Search", icon: "🔎", value: "Search" },
+                { label: "Other", icon: "✨", value: "Other" },
+              ].map(({ label, icon, value }) => {
+                const isSelected = formData["contact.heardabout_us"] === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleRadioChange("contact.heardabout_us", value)}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-xl transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 scale-[1.02] shadow-[0_0_15px_rgba(52,211,153,0.2)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.95]"
+                    }`}
+                  >
+                    <span className="text-xl">{icon}</span>
+                    <span className={`text-xs font-medium ${isSelected ? "text-emerald-200" : "text-brand-400"}`}>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 6: Region - Flags */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🌍</span>
+              <h2 className="text-sm font-semibold text-brand-200">Where should we ship?</h2>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {[
+                { label: "USA", flag: "🇺🇸", value: "USA" },
+                { label: "Canada", flag: "🇨🇦", value: "Canada" },
+                { label: "UK", flag: "🇬🇧", value: "UK" },
+                { label: "EU", flag: "🇪🇺", value: "EU" },
+                { label: "Other", flag: "🌐", value: "Other" },
+              ].map(({ label, flag, value }) => {
+                const isSelected = formData["contact.countryregion"] === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleRadioChange("contact.countryregion", value)}
+                    className={`flex flex-col items-center gap-1 p-2.5 rounded-xl transition-all border ${
+                      isSelected
+                        ? "bg-emerald-500/20 border-emerald-500/50 scale-[1.05] shadow-[0_0_15px_rgba(52,211,153,0.2)]"
+                        : "bg-brand-900/40 border-brand-700/50 hover:border-brand-500 active:scale-[0.95]"
+                    }`}
+                  >
+                    <span className="text-xl">{flag}</span>
+                    <span className={`text-[10px] font-medium ${isSelected ? "text-emerald-200" : "text-brand-400"}`}>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 7: Name & Phone (Last - Sunk Cost) */}
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">👤</span>
+              <h2 className="text-sm font-semibold text-brand-200">Preferred Name</h2>
+            </div>
+            
+            <div>
+              <input
+                type="text"
+                name="given-name"
+                autoComplete="given-name"
+                value={formData.firstName}
+                onChange={(e) => setFormData((prev) => ({ ...prev, firstName: e.target.value }))}
+                className="w-full px-4 py-3 rounded-xl bg-brand-900/50 border border-brand-700 text-white placeholder-brand-500 focus:outline-none focus:border-emerald-500/50 focus:bg-brand-900/70 transition-all"
+                placeholder="First name is fine"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-brand-200 mb-1.5">
+                📱 Launch Day Text <span className="text-brand-400">(optional)</span>
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                value={(formData.phone as string) || ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                className="w-full px-4 py-3 rounded-xl bg-brand-900/50 border border-brand-700 text-white placeholder-brand-500 focus:outline-none focus:border-emerald-500/50 focus:bg-brand-900/70 transition-all"
+                placeholder="(555) 555-5555"
+              />
+              <p className="text-xs text-brand-200 mt-1.5">One message when we launch — first chance to order</p>
+            </div>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30">
+              <p className="text-red-300 text-sm text-center">{error}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Submit Button */}
+        <div className="fixed bottom-0 left-0 right-0 z-20 bg-brand-950/95 backdrop-blur-sm border-t border-brand-800/50 p-4">
+          <div className="max-w-lg mx-auto">
+            <button
+              onClick={handleSubmit}
+              disabled={!canSubmit() || submitting}
+              className={`w-full py-3.5 px-6 rounded-xl font-bold text-base transition-all ${
+                canSubmit()
+                  ? "bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 text-white shadow-[0_4px_20px_rgba(52,211,153,0.3)] hover:shadow-[0_4px_30px_rgba(52,211,153,0.5)] active:scale-[0.98]"
+                  : "bg-brand-800/50 text-brand-500 cursor-not-allowed"
+              }`}
+            >
+              {submitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Submitting...
+                </span>
+              ) : (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Become a VIP
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </div>
