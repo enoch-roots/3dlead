@@ -21,6 +21,13 @@ type FormData = {
 
 // VIP Intro Screen - shown before survey
 function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
+  // Force scroll to top when this screen appears
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   return (
     <div className="h-[calc(100dvh-56px)] max-h-[calc(100dvh-56px)] relative overflow-hidden bg-brand-950 flex flex-col">
       {/* === BACKGROUND === */}
@@ -33,7 +40,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_60%)] pointer-events-none" />
 
       {/* === CONTENT === */}
-      <div className="relative z-10 flex-1 flex flex-col px-5 py-4 safe-area-inset overflow-hidden">
+      <div className="relative z-10 flex-1 flex flex-col px-5 pt-4 pb-[env(safe-area-inset-bottom,8px)] overflow-hidden">
         
         {/* TOP: Waitlist Confirmation (compact) */}
         <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl
@@ -154,7 +161,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
         </div>
 
         {/* BOTTOM: CTA Button - Fixed at bottom */}
-        <div className="pt-2 pb-1 max-w-sm mx-auto w-full">
+        <div className="pt-2 max-w-sm mx-auto w-full">
           <button
             onClick={onStartSurvey}
             className="w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300
@@ -195,13 +202,6 @@ function SurveyContent({ email }: { email: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasTrackedStart = useRef(false);
-
-  // Scroll to top when page loads
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  }, []);
 
   // Track survey start when user clicks "Become a VIP"
   const handleStartSurvey = () => {
