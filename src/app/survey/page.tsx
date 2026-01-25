@@ -21,15 +21,25 @@ type FormData = {
 
 // VIP Intro Screen - shown before survey
 function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
-  // Force scroll to top when this screen appears
+  // Force scroll to top when this screen appears - multiple attempts
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+    // Immediate
+    window.scrollTo(0, 0);
+    // After paint
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+    });
+    // After a tiny delay (for mobile browsers)
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+    }, 50);
   }, []);
 
   return (
-    <div className="h-[calc(100dvh-56px)] max-h-[calc(100dvh-56px)] relative overflow-hidden bg-brand-950 flex flex-col">
+    <div 
+      className="min-h-[calc(100dvh-56px)] relative bg-brand-950 flex flex-col"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+    >
       {/* === BACKGROUND === */}
       <div className="fixed inset-0 bg-gradient-to-br from-brand-900 via-brand-950 to-brand-900" />
       <div className="fixed inset-0 bg-[linear-gradient(135deg,transparent_0%,rgba(83,44,151,0.12)_25%,transparent_50%,rgba(99,99,216,0.08)_75%,transparent_100%)]" />
@@ -40,7 +50,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_60%)] pointer-events-none" />
 
       {/* === CONTENT === */}
-      <div className="relative z-10 flex-1 flex flex-col px-5 pt-4 pb-[env(safe-area-inset-bottom,8px)] overflow-hidden">
+      <div className="relative z-10 flex-1 flex flex-col justify-between px-5 py-4">
         
         {/* TOP: Waitlist Confirmation (compact) */}
         <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl
@@ -66,7 +76,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
         </div>
 
         {/* MIDDLE: VIP Benefits - Big & Prominent */}
-        <div className="flex-1 flex flex-col justify-center py-4 min-h-0">
+        <div className="flex flex-col justify-center py-4">
           {/* Main Headline */}
           <div className="text-center mb-5">
             <h1 className="text-3xl sm:text-4xl font-display font-extrabold mb-2 tracking-tight leading-tight">
