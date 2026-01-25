@@ -87,26 +87,29 @@ export default function SolutionSection() {
             delay={200}
             className="relative flex items-center justify-center mt-8 lg:mt-0"
           >
-            {/* Outer glow ring - blurs outward from edge */}
-            <div
-              className="absolute aspect-square w-full max-w-[500px] lg:max-w-[580px] rounded-full
-                bg-[radial-gradient(circle_at_center,transparent_45%,rgba(139,92,246,0.25)_50%,rgba(99,99,216,0.15)_60%,rgba(79,70,229,0.08)_70%,transparent_85%)]
-                blur-2xl pointer-events-none scale-110"
-            />
-            {/* Inner soft glow */}
-            <div
-              className="absolute aspect-square w-full max-w-[500px] lg:max-w-[580px] rounded-full
-                shadow-[0_0_60px_20px_rgba(139,92,246,0.15),0_0_100px_40px_rgba(99,99,216,0.1),0_0_140px_60px_rgba(79,70,229,0.05)]
-                pointer-events-none"
-            />
-            <div className="relative aspect-square w-full max-w-[500px] lg:max-w-[580px] rounded-full overflow-hidden">
-              <Image
-                src="/images/iki-3.png"
-                alt="Sound Blanket - Ikigai visualization"
-                fill
-                className="object-cover"
-                loading="lazy"
+            <div className="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px] lg:w-[580px] lg:h-[580px]">
+              {/* Outer glow ring - blurs outward from edge */}
+              <div
+                className="absolute inset-0 rounded-full
+                  bg-[radial-gradient(circle_at_center,transparent_45%,rgba(139,92,246,0.25)_50%,rgba(99,99,216,0.15)_60%,rgba(79,70,229,0.08)_70%,transparent_85%)]
+                  blur-2xl pointer-events-none scale-110"
               />
+              {/* Inner soft glow */}
+              <div
+                className="absolute inset-0 rounded-full
+                  shadow-[0_0_60px_20px_rgba(139,92,246,0.15),0_0_100px_40px_rgba(99,99,216,0.1),0_0_140px_60px_rgba(79,70,229,0.05)]
+                  pointer-events-none"
+              />
+              <div className="relative w-full h-full rounded-full overflow-hidden">
+                <Image
+                  src="/images/iki-3.png"
+                  alt="Sound Blanket - Ikigai visualization"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 580px"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </FadeIn>
         </div>

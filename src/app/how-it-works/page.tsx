@@ -250,7 +250,7 @@ export default function HowItWorksPage() {
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
                   -translate-x-full group-hover:translate-x-full transition-transform duration-700"
               />
-              <span className="relative z-10">Get Early Access</span>
+              <span className="relative z-10">Join The Waitlist</span>
               <svg
                 className="w-5 h-5 relative z-10"
                 fill="none"

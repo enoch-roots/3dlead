@@ -567,13 +567,13 @@ export default function ComparisonTableSection({
           </p>
           <button
             onClick={() => {
-              trackCTAClicked("comparison_table", "Get Priority Access");
+              trackCTAClicked("comparison_table", "Join The Waitlist");
               onOpenModal();
             }}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
-              bg-gradient-to-r from-emerald-500 to-teal-500 text-white
-              shadow-[0_4px_30px_rgba(52,211,153,0.4)]
-              hover:shadow-[0_4px_50px_rgba(52,211,153,0.6)]
+              bg-gradient-to-r from-brand-500 to-brand-400 text-white
+              shadow-[0_4px_30px_rgba(99,99,216,0.4)]
+              hover:shadow-[0_4px_50px_rgba(99,99,216,0.6)]
               hover:scale-[1.03] active:scale-[0.98]
               transition-all duration-300
               relative overflow-hidden group"
@@ -582,7 +582,7 @@ export default function ComparisonTableSection({
               className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
               -translate-x-full group-hover:translate-x-full transition-transform duration-700"
             />
-            <span className="relative z-10">Get Priority Access</span>
+            <span className="relative z-10">Join The Waitlist</span>
             <svg
               className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform"
               fill="none"

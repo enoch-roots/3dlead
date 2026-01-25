@@ -146,7 +146,7 @@ export default function TopNav() {
                 hover:shadow-[0_4px_20px_rgba(99,99,216,0.4)]
                 transition-all duration-300"
             >
-              <span className="hidden sm:inline">Get Early Access</span>
+              <span className="hidden sm:inline">Join The Waitlist</span>
               <span className="sm:hidden">Join</span>
               <svg
                 className="w-4 h-4"
@@ -344,7 +344,7 @@ export default function TopNav() {
                   shadow-[0_4px_20px_rgba(99,99,216,0.3)]
                   active:scale-[0.98] transition-transform"
               >
-                Get Early Access
+                Join The Waitlist
                 <svg
                   className="w-4 h-4"
                   fill="none"

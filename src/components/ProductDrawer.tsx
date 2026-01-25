@@ -556,12 +556,12 @@ export default function ProductDrawer({
           <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/10">
             <button
               onClick={() => {
-                trackCTAClicked("product_drawer", "Get Early Access");
+                trackCTAClicked("product_drawer", "Join The Waitlist");
                 onOpenModal?.();
               }}
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-brand-600 to-brand-400 text-white shadow-[0_4px_16px_rgba(99,99,216,0.4)] hover:shadow-[0_4px_24px_rgba(99,99,216,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
-              Get Early Access
+              Join The Waitlist
               <svg
                 className="w-4 h-4"
                 fill="none"
