@@ -109,10 +109,15 @@ export default function EmailCapture({
           });
         }
 
+        // Blur any focused input to close mobile keyboard before navigation
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+
         if (redirectUrl) {
-          router.push(redirectUrl);
+          router.push(redirectUrl, { scroll: true });
         } else if (redirectToSurvey) {
-          router.push(`/survey?email=${encodeURIComponent(email)}`);
+          router.push(`/survey?email=${encodeURIComponent(email)}`, { scroll: true });
         }
       } else {
         const errorMsg =
