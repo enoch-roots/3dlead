@@ -64,7 +64,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
           shadow-[0_0_20px_rgba(52,211,153,0.1)]
           backdrop-blur-sm
           max-w-sm mx-auto w-full"
-        >
+          >
           <div className="shrink-0 w-8 h-8 rounded-full 
             bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500
             flex items-center justify-center
