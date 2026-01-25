@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, Suspense } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
 import { trackSurveyStarted, trackSurveyCompleted, identifyUser } from "@/lib/analytics";
@@ -40,7 +40,8 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
           bg-gradient-to-r from-emerald-500/15 via-emerald-400/10 to-teal-500/15
           border border-emerald-400/30
           shadow-[0_0_20px_rgba(52,211,153,0.1)]
-          backdrop-blur-sm"
+          backdrop-blur-sm
+          max-w-sm mx-auto w-full"
         >
           <div className="shrink-0 w-8 h-8 rounded-full 
             bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500
@@ -69,17 +70,21 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
               </span>
             </h1>
             <p className="text-base text-brand-200/80 font-medium">
-              Complete a quick 1-minute quiz
+              (Complete a quick 1-minute survey)
             </p>
           </div>
 
-          {/* Benefits Cards - Big & Clear */}
+          {/* Benefits Cards - Big & Clear - Clickable */}
           <div className="space-y-2.5 max-w-sm mx-auto w-full">
             {/* Benefit 1: Priority Access */}
-            <div className="flex items-center gap-3 p-3 rounded-xl
+            <button
+              onClick={onStartSurvey}
+              className="w-full flex items-center gap-3 p-3 rounded-xl text-left
               bg-gradient-to-r from-brand-800/60 to-brand-900/40
               border border-brand-400/20
-              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]
+              hover:border-brand-400/40 hover:shadow-[0_4px_25px_rgba(0,0,0,0.3)] 
+              active:scale-[0.98] transition-all"
             >
               <div className="shrink-0 w-11 h-11 rounded-lg
                 bg-gradient-to-br from-brand-500/30 to-brand-600/20
@@ -94,13 +99,17 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
                 <h3 className="text-base font-bold text-white">Priority Access</h3>
                 <p className="text-xs text-brand-300/80">First in line when we launch</p>
               </div>
-            </div>
+            </button>
 
             {/* Benefit 2: Early Bird Pricing */}
-            <div className="flex items-center gap-3 p-3 rounded-xl
+            <button
+              onClick={onStartSurvey}
+              className="w-full flex items-center gap-3 p-3 rounded-xl text-left
               bg-gradient-to-r from-emerald-500/15 to-teal-500/10
               border border-emerald-400/25
-              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]
+              hover:border-emerald-400/40 hover:shadow-[0_4px_25px_rgba(0,0,0,0.3)]
+              active:scale-[0.98] transition-all"
             >
               <div className="shrink-0 w-11 h-11 rounded-lg
                 bg-gradient-to-br from-emerald-500/30 to-teal-500/20
@@ -115,13 +124,17 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
                 <h3 className="text-base font-bold text-white">Founder Pricing</h3>
                 <p className="text-xs text-emerald-300/80">Lock in the lowest price ever</p>
               </div>
-            </div>
+            </button>
 
             {/* Benefit 3: Limited Quantities */}
-            <div className="flex items-center gap-3 p-3 rounded-xl
+            <button
+              onClick={onStartSurvey}
+              className="w-full flex items-center gap-3 p-3 rounded-xl text-left
               bg-gradient-to-r from-amber-500/15 to-orange-500/10
               border border-amber-400/25
-              shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+              shadow-[0_4px_20px_rgba(0,0,0,0.2)]
+              hover:border-amber-400/40 hover:shadow-[0_4px_25px_rgba(0,0,0,0.3)]
+              active:scale-[0.98] transition-all"
             >
               <div className="shrink-0 w-11 h-11 rounded-lg
                 bg-gradient-to-br from-amber-500/30 to-orange-500/20
@@ -136,12 +149,12 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
                 <h3 className="text-base font-bold text-white">Limited Quantities</h3>
                 <p className="text-xs text-amber-300/80">First batch is extremely limited</p>
               </div>
-            </div>
+            </button>
           </div>
         </div>
 
         {/* BOTTOM: CTA Button - Fixed at bottom */}
-        <div className="pt-2 pb-1">
+        <div className="pt-2 pb-1 max-w-sm mx-auto w-full">
           <button
             onClick={onStartSurvey}
             className="w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300
@@ -182,6 +195,11 @@ function SurveyContent({ email }: { email: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasTrackedStart = useRef(false);
+
+  // Scroll to top when page loads
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // Track survey start when user clicks "Become a VIP"
   const handleStartSurvey = () => {
@@ -629,7 +647,7 @@ function SurveyContent({ email }: { email: string }) {
                 value={formData.firstName}
                 onChange={(e) => setFormData((prev) => ({ ...prev, firstName: e.target.value }))}
                 className="w-full px-4 py-3 rounded-xl bg-brand-900/50 border border-brand-700 text-white placeholder-brand-500 focus:outline-none focus:border-emerald-500/50 focus:bg-brand-900/70 transition-all"
-                placeholder="First name is fine"
+                placeholder="(First name is fine)"
               />
             </div>
 
