@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, Suspense } from "react";
+import { useState, useRef, useLayoutEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
 import { trackSurveyStarted, trackSurveyCompleted, identifyUser } from "@/lib/analytics";
@@ -59,7 +59,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
         </div>
 
         {/* MIDDLE: VIP Benefits - Big & Prominent */}
-        <div className="flex-1 flex flex-col justify-center py-4 min-h-0 overflow-y-auto">
+        <div className="flex-1 flex flex-col justify-center py-4 min-h-0">
           {/* Main Headline */}
           <div className="text-center mb-5">
             <h1 className="text-3xl sm:text-4xl font-display font-extrabold mb-2 tracking-tight leading-tight">
@@ -197,8 +197,10 @@ function SurveyContent({ email }: { email: string }) {
   const hasTrackedStart = useRef(false);
 
   // Scroll to top when page loads
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }, []);
 
   // Track survey start when user clicks "Become a VIP"
