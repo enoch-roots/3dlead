@@ -21,18 +21,21 @@ type FormData = {
 
 // VIP Intro Screen - shown before survey
 function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
-  // Force scroll to top when this screen appears - multiple attempts
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Force scroll to top when this screen appears
   useLayoutEffect(() => {
-    // Immediate
+    // Use scrollIntoView as primary method
+    topRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
+    // Fallback methods
     window.scrollTo(0, 0);
-    // After paint
-    requestAnimationFrame(() => {
-      window.scrollTo(0, 0);
-    });
-    // After a tiny delay (for mobile browsers)
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    // Delayed attempt for stubborn mobile browsers
     setTimeout(() => {
+      topRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
       window.scrollTo(0, 0);
-    }, 50);
+    }, 100);
   }, []);
 
   return (
@@ -40,6 +43,8 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
       className="min-h-[calc(100dvh-56px)] relative bg-brand-950 flex flex-col"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
+      {/* Scroll anchor */}
+      <div ref={topRef} className="absolute top-0 left-0" />
       {/* === BACKGROUND === */}
       <div className="fixed inset-0 bg-gradient-to-br from-brand-900 via-brand-950 to-brand-900" />
       <div className="fixed inset-0 bg-[linear-gradient(135deg,transparent_0%,rgba(83,44,151,0.12)_25%,transparent_50%,rgba(99,99,216,0.08)_75%,transparent_100%)]" />
@@ -50,7 +55,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.15)_0%,transparent_60%)] pointer-events-none" />
 
       {/* === CONTENT === */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between px-5 py-4">
+      <div className="relative z-10 flex-1 flex flex-col px-5 py-4 pb-32">
         
         {/* TOP: Waitlist Confirmation (compact) */}
         <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl
@@ -76,7 +81,7 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
         </div>
 
         {/* MIDDLE: VIP Benefits - Big & Prominent */}
-        <div className="flex flex-col justify-center py-4">
+        <div className="flex-1 flex flex-col justify-center py-4">
           {/* Main Headline */}
           <div className="text-center mb-5">
             <h1 className="text-3xl sm:text-4xl font-display font-extrabold mb-2 tracking-tight leading-tight">
@@ -170,8 +175,14 @@ function VipIntroScreen({ onStartSurvey }: { onStartSurvey: () => void }) {
           </div>
         </div>
 
-        {/* BOTTOM: CTA Button - Fixed at bottom */}
-        <div className="pt-2 max-w-sm mx-auto w-full">
+      </div>
+
+      {/* BOTTOM: CTA Button - Fixed to viewport bottom */}
+      <div 
+        className="fixed bottom-0 left-0 right-0 z-20 px-5 pb-4 pt-2 bg-gradient-to-t from-brand-950 via-brand-950 to-transparent"
+        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
+      >
+        <div className="max-w-sm mx-auto">
           <button
             onClick={onStartSurvey}
             className="w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300
