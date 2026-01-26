@@ -288,7 +288,7 @@ function getAcquisitionSource(attribution: AttributionData): string {
  * Track email submission - top of funnel.
  */
 export function trackEmailSubmitted(
-  source: "hero" | "bottom_cta" | "modal" | "nav",
+  source: "hero" | "bottom_cta" | "modal" | "nav" | "private_demo",
   email: string
 ): void {
   trackEvent("email_submitted", { source, email });
