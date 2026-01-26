@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
     const validatedData = privateDemoSchema.parse(body)
 
     // Extract attribution data if provided
-    const { attribution, fbc, fbp, eventId, ...contactData } = body
+    const { attribution } = body
 
     // Initialize GoHighLevel client
     const ghlClient = getGoHighLevelClient()

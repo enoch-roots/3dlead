@@ -4,12 +4,6 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  EXPERIENCE_VALUES,
-  REACTION_TAGS,
-  EVENT_ENV_VALUES,
-  EVENT_FORMAT_VALUES,
-  EVENT_INTIMACY_VALUES,
-  FOLLOWUP_TAGS,
   type ReactionTagKey,
   type FollowupTagKey,
 } from "@/lib/ghl-schema";
