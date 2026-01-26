@@ -55,7 +55,7 @@ export type CanonicalEvent =
   | "cta_primary_clicked";
 
 interface EmailSubmittedProperties {
-  source: "hero" | "bottom_cta" | "modal" | "nav";
+  source: "hero" | "bottom_cta" | "modal" | "nav" | "private_demo";
   email: string;
 }
 
@@ -185,6 +185,7 @@ export function identifyUser(
   email: string,
   properties?: {
     firstName?: string;
+    lastName?: string;
     source?: string;
   }
 ): void {
@@ -202,6 +203,7 @@ export function identifyUser(
     posthog.identify(email, {
       email,
       ...(properties?.firstName && { first_name: properties.firstName }),
+      ...(properties?.lastName && { last_name: properties.lastName }),
       acquisition_source: acquisitionSource,
       // Use initial (first-touch) campaign for primary attribution
       campaign: attribution.initial_utm_campaign || attribution.utm_campaign || "organic",
@@ -288,7 +290,7 @@ function getAcquisitionSource(attribution: AttributionData): string {
  * Track email submission - top of funnel.
  */
 export function trackEmailSubmitted(
-  source: "hero" | "bottom_cta" | "modal" | "nav",
+  source: "hero" | "bottom_cta" | "modal" | "nav" | "private_demo",
   email: string
 ): void {
   trackEvent("email_submitted", { source, email });

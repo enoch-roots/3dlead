@@ -166,8 +166,9 @@ export default function TopNav() {
         </div>
       </nav>
 
-      {/* Info Bar - slides behind nav on scroll (hidden on survey and analytics pages) */}
-      {!["/survey", "/analytics", "/utm", "/ads", "/content"].includes(pathname) && (
+      {/* Info Bar - slides behind nav on scroll (hidden on survey, analytics, admin, and booking pages) */}
+      {!["/survey", "/analytics", "/utm", "/ads", "/content", "/book-demo"].includes(pathname) && 
+       !pathname.startsWith("/admin") && (
         <div
           className="fixed left-0 right-0 z-40 overflow-hidden transition-all duration-300 ease-out"
           style={{
