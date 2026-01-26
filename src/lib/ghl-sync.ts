@@ -69,7 +69,7 @@ async function writeAuditLog(params: {
       bookingId: params.bookingId,
       outcomeId: params.outcomeId,
       action: params.action,
-      payloadJson: params.payload,
+      payloadJson: params.payload as Parameters<typeof prisma.syncAuditLog.create>[0]['data']['payloadJson'],
       status: params.status,
       errorMessage: params.errorMessage,
     },
@@ -342,26 +342,30 @@ async function stepSetCustomFields(
     // Build custom fields payload (only include fields that are mapped)
     const customFields: Record<string, string> = {};
 
-    if (fieldMappings[GHL_FIELD_KEYS.last_event_env]) {
-      customFields[fieldMappings[GHL_FIELD_KEYS.last_event_env]] = outcome.eventEnv;
+    const envFieldId = fieldMappings[GHL_FIELD_KEYS.last_event_env];
+    if (envFieldId) {
+      customFields[envFieldId] = outcome.eventEnv;
     }
 
-    if (fieldMappings[GHL_FIELD_KEYS.last_event_format]) {
-      customFields[fieldMappings[GHL_FIELD_KEYS.last_event_format]] = outcome.eventFormat;
+    const formatFieldId = fieldMappings[GHL_FIELD_KEYS.last_event_format];
+    if (formatFieldId) {
+      customFields[formatFieldId] = outcome.eventFormat;
     }
 
-    if (fieldMappings[GHL_FIELD_KEYS.last_event_intimacy]) {
-      customFields[fieldMappings[GHL_FIELD_KEYS.last_event_intimacy]] = outcome.eventIntimacy;
+    const intimacyFieldId = fieldMappings[GHL_FIELD_KEYS.last_event_intimacy];
+    if (intimacyFieldId) {
+      customFields[intimacyFieldId] = outcome.eventIntimacy;
     }
 
-    if (fieldMappings[GHL_FIELD_KEYS.last_experience]) {
-      customFields[fieldMappings[GHL_FIELD_KEYS.last_experience]] = outcome.experience;
+    const experienceFieldId = fieldMappings[GHL_FIELD_KEYS.last_experience];
+    if (experienceFieldId) {
+      customFields[experienceFieldId] = outcome.experience;
     }
 
-    if (fieldMappings[GHL_FIELD_KEYS.last_experience_at]) {
+    const experienceAtFieldId = fieldMappings[GHL_FIELD_KEYS.last_experience_at];
+    if (experienceAtFieldId) {
       // Format as ISO date string
-      customFields[fieldMappings[GHL_FIELD_KEYS.last_experience_at]] = 
-        outcome.createdAt.toISOString().split('T')[0];
+      customFields[experienceAtFieldId] = outcome.createdAt.toISOString().split('T')[0];
     }
 
     // Only proceed if we have fields to set
