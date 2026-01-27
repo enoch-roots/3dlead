@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 interface PendingFollowup {
   outcomeId: string;
@@ -33,16 +33,97 @@ const FOLLOWUP_LABELS: Record<string, { label: string; emoji: string; color: str
   not_a_fit: { label: "Not a Fit", emoji: "❌", color: "red" },
 };
 
+// Mock data for testing the UI
+const MOCK_FOLLOWUPS: PendingFollowup[] = [
+  {
+    outcomeId: "mock-1",
+    bookingId: "booking-1",
+    contactId: "contact-1",
+    contactName: "Sarah Johnson",
+    contactEmail: "sarah.j@email.com",
+    ghlContactId: "ghl-123",
+    followups: ["requested_pricing", "requested_booking"],
+    outcomeCreatedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
+    eventType: "demo",
+    eventLocationName: "Austin Pop-up",
+    experience: "full_session",
+  },
+  {
+    outcomeId: "mock-2",
+    bookingId: "booking-2",
+    contactId: "contact-2",
+    contactName: "Michael Chen",
+    contactEmail: "m.chen@company.com",
+    ghlContactId: "ghl-456",
+    followups: ["needs_partner_approval", "keep_warm"],
+    outcomeCreatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // Yesterday
+    eventType: "demo",
+    eventLocationName: "Private Demo",
+    experience: "demo_short",
+  },
+  {
+    outcomeId: "mock-3",
+    bookingId: "booking-3",
+    contactId: "contact-3",
+    contactName: "Emma Williams",
+    contactEmail: "emma.w@gmail.com",
+    ghlContactId: null, // Not linked to GHL
+    followups: ["requested_info", "needs_time"],
+    outcomeCreatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(), // 3 days ago
+    eventType: "session",
+    eventLocationName: "Wellness Expo",
+    experience: "full_session",
+  },
+  {
+    outcomeId: "mock-4",
+    bookingId: "booking-4",
+    contactId: "contact-4",
+    contactName: "David Park",
+    contactEmail: "dpark@startup.io",
+    ghlContactId: "ghl-789",
+    followups: ["needs_longer_session"],
+    outcomeCreatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
+    eventType: "demo",
+    eventLocationName: null,
+    experience: "demo_short",
+  },
+];
+
+const MOCK_STATS: FollowupStats = {
+  pending: 4,
+  resolvedToday: 2,
+  byType: {
+    requested_pricing: 1,
+    requested_booking: 1,
+    needs_partner_approval: 1,
+    keep_warm: 1,
+    requested_info: 1,
+    needs_time: 1,
+    needs_longer_session: 1,
+  },
+};
+
 export default function FollowupsPage() {
   const [followups, setFollowups] = useState<PendingFollowup[]>([]);
   const [stats, setStats] = useState<FollowupStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [resolving, setResolving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mockMode, setMockMode] = useState(false);
+
+  const loadMockData = useCallback(() => {
+    setFollowups([...MOCK_FOLLOWUPS]);
+    setStats({ ...MOCK_STATS });
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (mockMode) {
+      loadMockData();
+    } else {
+      fetchData();
+    }
+  }, [mockMode, loadMockData]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -73,6 +154,22 @@ export default function FollowupsPage() {
 
   const resolveAll = async (outcomeId: string) => {
     setResolving(outcomeId);
+    
+    if (mockMode) {
+      // Simulate API delay
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      setFollowups((prev) => prev.filter((f) => f.outcomeId !== outcomeId));
+      if (stats) {
+        setStats({
+          ...stats,
+          pending: stats.pending - 1,
+          resolvedToday: stats.resolvedToday + 1,
+        });
+      }
+      setResolving(null);
+      return;
+    }
+
     try {
       const response = await fetch(`/api/followups/${outcomeId}/resolve`, {
         method: "POST",
@@ -102,6 +199,33 @@ export default function FollowupsPage() {
 
   const resolveSingle = async (outcomeId: string, followup: string) => {
     setResolving(`${outcomeId}-${followup}`);
+
+    if (mockMode) {
+      // Simulate API delay
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      setFollowups((prev) =>
+        prev
+          .map((f) => {
+            if (f.outcomeId === outcomeId) {
+              const newFollowups = f.followups.filter((fu) => fu !== followup);
+              return { ...f, followups: newFollowups };
+            }
+            return f;
+          })
+          .filter((f) => f.followups.length > 0)
+      );
+      if (stats) {
+        setStats({
+          ...stats,
+          pending: followups.find(f => f.outcomeId === outcomeId)?.followups.length === 1 
+            ? stats.pending - 1 
+            : stats.pending,
+        });
+      }
+      setResolving(null);
+      return;
+    }
+
     try {
       const response = await fetch(`/api/followups/${outcomeId}/resolve`, {
         method: "POST",
@@ -150,13 +274,41 @@ export default function FollowupsPage() {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-white mb-1">
-              Follow-up Queue
-            </h1>
-            <p className="text-brand-400 text-sm">
-              Pending tasks from demo sessions
-            </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                Follow-up Queue
+              </h1>
+              <p className="text-brand-400 text-sm">
+                Pending tasks from demo sessions
+              </p>
+            </div>
+            <button
+              onClick={() => setMockMode(!mockMode)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                mockMode
+                  ? "bg-amber-500/20 text-amber-300 border border-amber-400/30"
+                  : "bg-brand-800/50 text-brand-400 border border-brand-700/50 hover:text-brand-300"
+              }`}
+            >
+              {mockMode ? "🧪 Mock Mode" : "Mock Mode"}
+            </button>
           </div>
+          {mockMode && (
+            <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-400/20">
+              <p className="text-xs text-amber-300">
+                <span className="font-semibold">Mock Mode Active:</span> Using sample data. 
+                Resolve actions are simulated and don&apos;t affect real data.
+                <button
+                  onClick={loadMockData}
+                  className="ml-2 underline hover:no-underline"
+                >
+                  Reset mock data
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
 
           {/* Stats */}
           {stats && (
