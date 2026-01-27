@@ -119,54 +119,8 @@ const competitors = [
   },
 ];
 
-const mobileCompetitors = [
-  {
-    name: "Vibroacoustic Furniture",
-    price: "$1.5k–$10k+",
-    focus: "Vibration Only",
-    materials: "Foam-Based",
-    frequencyResponse: "Low Frequency Only (Headphones)",
-    vibrationPartial: true,
-    noSubNo: true,
-  },
-  {
-    name: "Thermal Sleep Systems",
-    price: "$4,000+",
-    focus: "Temperature Only",
-    materials: "Synthetic",
-    frequencyResponse: "N/A",
-    noSubNo: true,
-  },
-  {
-    name: "EMF Blanket",
-    price: "~$600+",
-    focus: "Shielding Only",
-    materials: "Silver-lined",
-    frequencyResponse: "N/A",
-    emfYes: true,
-    noSubNA: true,
-  },
-  {
-    name: "Weighted Blankets",
-    price: "~$200+",
-    focus: "Pressure Only",
-    materials: "Polyester",
-    frequencyResponse: "N/A",
-    noSubNA: true,
-  },
-  {
-    name: "Grounding Sheets",
-    price: "~$150+",
-    focus: "Grounding Only",
-    materials: "Natural fibers",
-    frequencyResponse: "N/A",
-    groundingYes: true,
-    noSubNA: true,
-  },
-];
-
 export default function ComparisonTableSection({
-  onOpenModal,
+  onOpenModal: _onOpenModal,
 }: ComparisonTableSectionProps) {
   const [showAlternatives, setShowAlternatives] = useState(false);
 

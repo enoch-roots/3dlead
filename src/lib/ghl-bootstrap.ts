@@ -7,7 +7,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getGoHighLevelClient, GoHighLevelCustomField } from '@/lib/gohighlevel';
-import { GHL_FIELD_KEYS, GHL_FIELD_DEFINITIONS, GHL_FOLDERS, type GhlFolderKey } from '@/lib/ghl-schema';
+import { GHL_FIELD_KEYS, GHL_FIELD_DEFINITIONS, GHL_FOLDERS } from '@/lib/ghl-schema';
 
 // Map our field definitions to GHL data types
 const DATA_TYPE_MAP: Record<string, 'TEXT' | 'SINGLE_OPTIONS' | 'DATE'> = {
