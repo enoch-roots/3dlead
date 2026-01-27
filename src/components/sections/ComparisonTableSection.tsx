@@ -74,17 +74,6 @@ const competitors = [
     integrated: "Vibration Only",
   },
   {
-    name: "Thermal Sleep Systems",
-    price: "$4,000+",
-    frequency: { text: "N/A", sub: null },
-    vibration: false,
-    grounding: false,
-    emf: false,
-    noSub: false,
-    materials: { text: "Synthetic Based", sub: null },
-    integrated: "Temperature Only",
-  },
-  {
     name: "EMF Blanket",
     price: "~$600+",
     frequency: { text: "N/A", sub: null },
@@ -505,12 +494,6 @@ export default function ComparisonTableSection({
                       limitation: "Pressure only", 
                       tradeoff: "no frequency or grounding",
                       price: "~$200+" 
-                    },
-                    { 
-                      name: "Thermal systems", 
-                      limitation: "Temperature only", 
-                      tradeoff: "requires ongoing subscription",
-                      price: "~$4,000+" 
                     },
                   ].map((item, i) => (
                     <div
