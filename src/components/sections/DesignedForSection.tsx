@@ -21,7 +21,7 @@ export default function DesignedForSection() {
               You In Mind
             </span>
           </h2>
-          <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
+          <p className="text-brand-200 text-lg md:text-xl font-medium max-w-2xl mx-auto">
             Whether you&apos;re seeking better sleep, recovery, or holistic
             wellness, the Sound Blanket fits into any sleep or wellness routine.
           </p>
@@ -71,7 +71,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Restless Sleepers
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Designed to help calm racing thoughts and ease tension with gentle
               vibrations, while grounding your body to facilitate deeper rest.
             </p>
@@ -131,7 +131,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Meditators
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Enhance your practice with vibroacoustic frequencies that deepen
               relaxation and support mindfulness.
             </p>
@@ -174,7 +174,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Wellness Enthusiasts
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Fits naturally into recovery-focused wellness routines to support
               rest, comfort, and intentional unwinding.
             </p>
@@ -217,7 +217,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Energy Healers
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Designed to integrate into grounding-focused and energy-aware
               wellness practices, complementing sound, breath, and
               relaxation-centered modalities.
@@ -261,7 +261,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Athletes
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Complements structured training and recovery routines with
               vibration-based relaxation between sessions.
             </p>
@@ -304,7 +304,7 @@ export default function DesignedForSection() {
             <h3 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
               Health Optimizers
             </h3>
-            <p className="text-brand-300/70 leading-relaxed text-sm">
+            <p className="text-brand-200 leading-relaxed text-base">
               Made for those who approach their wellbeing with intention,
               consistency, and longevity at the forefront.
             </p>

@@ -35,7 +35,7 @@ export default function SolutionSection() {
               </span>
             </h2>
 
-            <p className="text-brand-300/90 text-base md:text-lg leading-relaxed mb-8">
+            <p className="text-brand-100 text-lg md:text-xl leading-relaxed mb-8">
               Searching for something that engages the body as deeply as the
               mind? Sound Blanket creates a grounded sleep environment designed
               to{" "}
