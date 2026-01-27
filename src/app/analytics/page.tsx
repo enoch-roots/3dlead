@@ -389,6 +389,20 @@ export default function AnalyticsPage() {
     setChecking(false);
   }, []);
 
+  // Auto-fetch data when authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchContacts();
+      fetchFunnelData();
+    }
+  }, [isAuthenticated, fetchContacts, fetchFunnelData]);
+
+  // Refresh all data
+  const refreshAllData = useCallback(() => {
+    fetchContacts();
+    fetchFunnelData();
+  }, [fetchContacts, fetchFunnelData]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -472,13 +486,34 @@ export default function AnalyticsPage() {
 
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-white">Analytics Reference</h1>
-          <button
-            onClick={handleLogout}
-            className="text-brand-400 hover:text-white text-sm transition-colors"
-          >
-            Logout
-          </button>
+          <h1 className="text-2xl font-bold text-white">Analytics Dashboard</h1>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={refreshAllData}
+              disabled={contactsLoading || funnelLoading}
+              className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 disabled:opacity-50 transition-colors flex items-center gap-2"
+            >
+              {(contactsLoading || funnelLoading) ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Refreshing...
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Refresh All
+                </>
+              )}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="text-brand-400 hover:text-white text-sm transition-colors"
+            >
+              Logout
+            </button>
+          </div>
         </div>
 
         {/* GHL Contacts */}
@@ -514,9 +549,21 @@ export default function AnalyticsPage() {
               <button
                 onClick={fetchContacts}
                 disabled={contactsLoading}
-                className="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-medium hover:bg-brand-600 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-medium hover:bg-brand-600 disabled:opacity-50 transition-colors flex items-center gap-2"
               >
-                {contactsLoading ? "Loading..." : "Fetch Contacts"}
+                {contactsLoading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refresh
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -531,7 +578,8 @@ export default function AnalyticsPage() {
             <div className="max-h-[300px] overflow-auto">
               {contacts.length === 0 && !contactsLoading && (
                 <div className="p-8 text-center text-brand-400">
-                  Click &quot;Fetch Contacts&quot; to load contacts from GHL
+                  <div className="w-6 h-6 border-2 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                  Loading contacts from GHL...
                 </div>
               )}
               {contacts.length > 0 && (
@@ -2375,9 +2423,21 @@ export default function AnalyticsPage() {
             <button
               onClick={fetchFunnelData}
               disabled={funnelLoading}
-              className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm font-medium hover:bg-cyan-600 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm font-medium hover:bg-cyan-600 disabled:opacity-50 transition-colors flex items-center gap-2"
             >
-              {funnelLoading ? "Loading..." : "Fetch Funnel Data"}
+              {funnelLoading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Loading...
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Refresh
+                </>
+              )}
             </button>
           </div>
 
@@ -2393,11 +2453,9 @@ export default function AnalyticsPage() {
 
           {!funnelData && !funnelLoading && !funnelError && (
             <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-8 text-center">
+              <div className="w-6 h-6 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
               <p className="text-brand-400">
-                Click &quot;Fetch Funnel Data&quot; to load PostHog events
-              </p>
-              <p className="text-brand-500 text-sm mt-2">
-                Cross-references PostHog events with GHL persona tags
+                Loading PostHog funnel data...
               </p>
             </div>
           )}

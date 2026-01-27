@@ -251,7 +251,7 @@ export default function CompetitiveComparisonSection() {
                   separate products
                 </span>
                 <span
-                  className="absolute inset-x-0 bottom-1 h-3 bg-gradient-to-r from-brand-500/40 via-brand-400/50 to-brand-500/40 -skew-x-3 rounded-sm group-hover:from-brand-500/60 group-hover:via-brand-400/70 group-hover:to-brand-500/60 transition-all"
+                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-brand-400/25 blur-xl rounded-full group-hover:bg-brand-400/35 transition-all"
                   aria-hidden="true"
                 />
               </span>
