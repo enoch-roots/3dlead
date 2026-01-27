@@ -1,8 +1,8 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 import FadeIn from "@/components/FadeIn";
-import ProductInspector from "@/components/ProductInspector";
+import ProductInspector, { ProductInspectorRef } from "@/components/ProductInspector";
 
 interface EngineeredSectionProps {
   id?: string;
@@ -13,6 +13,8 @@ export default function EngineeredSection({
   id,
   children,
 }: EngineeredSectionProps) {
+  const inspectorRef = useRef<ProductInspectorRef>(null);
+
   return (
     <section id={id} className="py-16 md:py-24 px-4 relative overflow-hidden">
       {/* Background effects */}
@@ -29,11 +31,29 @@ export default function EngineeredSection({
               Deep Recovery
             </span>
           </h2>
-          <p className="text-brand-300/70 text-base md:text-lg italic">
+          <p className="text-brand-200 text-lg md:text-xl font-medium">
             Every layer serves a purpose: supporting natural rhythms, reducing
             environmental interference, and reconnecting you to a grounded sleep
             environment.
           </p>
+          
+          {/* Go Deeper Button */}
+          <button
+            onClick={() => inspectorRef.current?.openHotspot("B")}
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full
+              bg-gradient-to-r from-[#7dd3a8]/20 to-brand-500/20
+              border border-[#7dd3a8]/40
+              text-white font-semibold text-base
+              hover:from-[#7dd3a8]/30 hover:to-brand-500/30
+              hover:border-[#7dd3a8]/60
+              hover:shadow-[0_0_20px_rgba(125,211,168,0.3)]
+              transition-all duration-300"
+          >
+            <span>Go Deeper</span>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
         </FadeIn>
 
         {/* Main content card */}
@@ -60,7 +80,7 @@ export default function EngineeredSection({
           <div className="relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-12 items-start">
             {/* Left: Product Inspector with Hotspots */}
             <FadeIn direction="right" className="relative">
-              <ProductInspector />
+              <ProductInspector ref={inspectorRef} />
             </FadeIn>
 
             {/* Right: Feature Cards */}

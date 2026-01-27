@@ -15,6 +15,7 @@ const NAV_SECTIONS = [
     label: "Demo System",
     items: [
       { href: "/admin/events", label: "Events", icon: "calendar" },
+      { href: "/admin/lifecycle", label: "Lifecycle", icon: "funnel" },
       { href: "/admin/followups", label: "Follow-ups", icon: "clipboard" },
       { href: "/admin/settings", label: "GHL Settings", icon: "cog" },
     ],
@@ -104,6 +105,11 @@ const ICONS: Record<string, JSX.Element> = {
   palette: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+    </svg>
+  ),
+  funnel: (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
     </svg>
   ),
 };

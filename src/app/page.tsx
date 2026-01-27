@@ -29,15 +29,13 @@ export default function HomePage() {
       <BackgroundLayers />
       <div className="relative z-10">
         <HeroSection onWatchVideo={() => setShowVideoModal(true)} />
-        <ThreeTechnologiesSection />
         <PainPointsSection />
-        <EngineeredSection id="how-it-works">
-          <PricingCard onOpenModal={() => setShowModal(true)} />
-        </EngineeredSection>
-        <SolutionSection />
-        <CompetitiveComparisonSection onOpenModal={() => setShowModal(true)} />
+        <ThreeTechnologiesSection />
+        <CompetitiveComparisonSection />
         <ComparisonTableSection onOpenModal={() => setShowModal(true)} />
-
+        <PricingCard onOpenModal={() => setShowModal(true)} />
+        <EngineeredSection id="how-it-works" />
+        <SolutionSection />
         <DesignedForSection />
         <BottomCTASection />
         <Footer />

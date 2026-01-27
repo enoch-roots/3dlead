@@ -23,8 +23,10 @@ interface GoHighLevelContact {
   email: string;
   phone: string;
   tags?: string[];
+  // v1 format: object with fieldId as key
   customField?: Record<string, string>;
-  // Add other fields as needed
+  // v2 format: array of {id, value} or {id, field_value}
+  customFields?: Array<{ id: string; value?: string; field_value?: string }>;
 }
 
 interface GoHighLevelNote {
@@ -53,6 +55,12 @@ interface CreateCustomFieldPayload {
   position?: number;
   acceptedFormat?: string[];
   isMultipleFile?: boolean;
+  parentId?: string; // ID of parent folder
+}
+
+interface CreateFolderPayload {
+  name: string;
+  model?: 'contact' | 'opportunity';
 }
 
 export class GoHighLevelClient {
@@ -220,7 +228,45 @@ export class GoHighLevelClient {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const message = error.response?.data?.message || error.message;
+        console.error('[GHL] createCustomField failed:', error.response?.data);
         throw new Error(`Failed to create custom field in GoHighLevel: ${message}`);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Create a folder for organizing custom fields
+   */
+  async createCustomFieldFolder(
+    payload: CreateFolderPayload
+  ): Promise<GoHighLevelCustomField> {
+    try {
+      const endpoint = this.isV2 
+        ? `/locations/${this.locationId}/customFields`
+        : `/custom-fields/`;
+      
+      // Folders in GHL are created as custom fields with specific properties
+      const folderPayload = {
+        name: payload.name,
+        dataType: 'TEXT', // Folders use TEXT type in GHL
+        model: payload.model || 'contact',
+        isFolder: true, // This marks it as a folder
+      };
+      
+      console.log('[GHL] Creating folder:', folderPayload);
+      
+      const response = await this.client.post<{ customField: GoHighLevelCustomField }>(
+        endpoint,
+        folderPayload
+      );
+
+      return response.data.customField;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message || error.message;
+        console.error('[GHL] createCustomFieldFolder failed:', error.response?.data);
+        throw new Error(`Failed to create folder in GoHighLevel: ${message}`);
       }
       throw error;
     }
@@ -387,19 +433,118 @@ export class GoHighLevelClient {
     customFields: Record<string, string>
   ): Promise<GoHighLevelContact> {
     try {
+      let payload: Record<string, unknown>;
+      
+      if (this.isV2) {
+        // v2 API expects customFields as array of {id, field_value}
+        payload = {
+          customFields: Object.entries(customFields).map(([id, value]) => ({
+            id,
+            field_value: value,
+          })),
+        };
+      } else {
+        // v1 API expects customField as object
+        payload = { customField: customFields };
+      }
+      
+      console.log(`[GHL] setCustomFields for ${contactId}:`, JSON.stringify(payload));
+      
       const response = await this.client.put<{ contact: GoHighLevelContact }>(
         `/contacts/${contactId}`,
-        { customField: customFields }
+        payload
       );
       return response.data.contact;
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const message = error.response?.data?.message || error.message;
+        console.error(`[GHL] setCustomFields failed:`, error.response?.data);
         throw new Error(`Failed to set custom fields in GoHighLevel: ${message}`);
       }
       throw error;
     }
   }
+
+  /**
+   * List all contacts with pagination
+   */
+  async listContacts(options: {
+    limit?: number;
+    offset?: number;
+    query?: string;
+  } = {}): Promise<{ contacts: GoHighLevelContact[]; total: number }> {
+    const { limit = 100, offset = 0, query } = options;
+    
+    try {
+      if (this.isV2) {
+        // v2 API: GET /contacts/ with locationId as query param
+        const response = await this.client.get<{
+          contacts: GoHighLevelContact[];
+          meta?: { total?: number };
+        }>(`/contacts/`, {
+          params: {
+            locationId: this.locationId,
+            limit,
+            startAfterId: offset > 0 ? undefined : undefined, // v2 uses cursor, not offset
+            ...(query && { query }),
+          },
+        });
+        return {
+          contacts: response.data.contacts || [],
+          total: response.data.meta?.total || response.data.contacts?.length || 0,
+        };
+      } else {
+        // v1 API uses GET /contacts/
+        const response = await this.client.get<{
+          contacts: GoHighLevelContact[];
+          total?: number;
+        }>(`/contacts/`, {
+          params: {
+            locationId: this.locationId,
+            limit,
+            offset,
+            ...(query && { query }),
+          },
+        });
+        return {
+          contacts: response.data.contacts || [],
+          total: response.data.total || response.data.contacts?.length || 0,
+        };
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message || error.message;
+        const status = error.response?.status;
+        console.error(`[GHL] listContacts failed (${status}):`, error.response?.data);
+        throw new Error(`Failed to list contacts from GoHighLevel (${status}): ${message}`);
+      }
+      throw error;
+    }
+  }
+}
+
+/**
+ * Helper to extract a custom field value from a contact.
+ * Handles both v1 (object) and v2 (array) formats.
+ */
+export function getContactCustomFieldValue(
+  contact: GoHighLevelContact,
+  fieldId: string
+): string | undefined {
+  // Try v2 format first (array)
+  if (contact.customFields && Array.isArray(contact.customFields)) {
+    const field = contact.customFields.find((f) => f.id === fieldId);
+    if (field) {
+      return field.value || field.field_value;
+    }
+  }
+  
+  // Try v1 format (object)
+  if (contact.customField && typeof contact.customField === 'object') {
+    return contact.customField[fieldId];
+  }
+  
+  return undefined;
 }
 
 // Singleton instance

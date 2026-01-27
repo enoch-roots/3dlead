@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import FadeIn from "@/components/FadeIn";
 import CircleDivider from "../CircleDivider";
 import { trackCTAClicked } from "@/lib/analytics";
@@ -74,7 +75,7 @@ const competitors = [
   },
   {
     name: "Thermal Sleep Systems",
-    price: "~$1,400+",
+    price: "$4,000+",
     frequency: { text: "N/A", sub: null },
     vibration: false,
     grounding: false,
@@ -130,7 +131,7 @@ const mobileCompetitors = [
   },
   {
     name: "Thermal Sleep Systems",
-    price: "~$1,400+",
+    price: "$4,000+",
     focus: "Temperature Only",
     materials: "Synthetic",
     frequencyResponse: "N/A",
@@ -167,6 +168,8 @@ const mobileCompetitors = [
 export default function ComparisonTableSection({
   onOpenModal,
 }: ComparisonTableSectionProps) {
+  const [showAlternatives, setShowAlternatives] = useState(false);
+
   const renderFeatureIcon = (value: boolean | string) => {
     if (value === true) return <CheckIcon />;
     if (value === false) return <XIcon />;
@@ -176,7 +179,7 @@ export default function ComparisonTableSection({
   };
 
   return (
-    <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+    <section className="pt-16 pb-8 md:pt-24 md:pb-12 px-4 relative overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-brand-950 via-brand-900/30 to-brand-950 pointer-events-none" />
 
@@ -188,19 +191,19 @@ export default function ComparisonTableSection({
         {/* Header */}
         <FadeIn className="text-center mb-10 md:mb-14">
           <p className="text-emerald-400 text-xs uppercase tracking-[0.3em] font-medium mb-4">
-            Compare & Decide
+            The Complete System
           </p>
-          <h2 className="text-4xl md:text-4xl lg:text-5xl font-display font-bold mb-5 leading-tight">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold leading-tight">
+            <span className="text-white">What </span>
             <span className="bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent">
-              Sound Blanket
+              One
             </span>
-            <br className="md:hidden" />
-            <span className="text-white md:ml-1"> Compared</span>
+            <span className="text-white"> Sound Blanket</span>
+            <br />
+            <span className="bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent">
+              Replaces
+            </span>
           </h2>
-          <p className="text-brand-300/70 text-base md:text-lg max-w-2xl mx-auto">
-            No other sleep product combines vibration therapy, grounding, EMF
-            shielding, and natural materials into one complete system.
-          </p>
         </FadeIn>
 
         {/* Desktop Table */}
@@ -268,14 +271,9 @@ export default function ComparisonTableSection({
                     </div>
                   </td>
                   <td className="p-3 text-center whitespace-nowrap">
-                    <div className="flex flex-col items-center">
-                      <span className="text-lg font-bold text-emerald-400">
-                        $699
-                      </span>
-                      <span className="text-[9px] text-emerald-400/80 font-medium">
-                        (Early Bird)
-                      </span>
-                    </div>
+                    <span className="inline-flex px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                      All-in-One
+                    </span>
                   </td>
                   <td className="p-3 text-center">
                     <div className="flex flex-col items-center">
@@ -404,173 +402,232 @@ export default function ComparisonTableSection({
         </FadeIn>
 
         {/* Mobile Cards */}
-        <FadeIn delay={200} className="lg:hidden space-y-4">
-          {/* Sound Blanket Card - Highlighted */}
+        <FadeIn delay={200} className="lg:hidden space-y-8">
+          {/* Sound Blanket Card - System Stack */}
           <div
             className="relative rounded-2xl overflow-hidden
               bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-brand-500/10
               border border-emerald-400/30
               shadow-[0_4px_40px_rgba(52,211,153,0.15)]
-              p-5"
+              p-6"
           >
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
 
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div>
-                  <h3 className="text-white font-bold text-lg">
-                    Sound Blanket
-                  </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                    Best Value
-                  </span>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="flex flex-col items-end">
-                  <span className="text-2xl font-bold text-emerald-400">
-                    $699
-                  </span>
-                  <span className="text-[10px] text-emerald-400/80 font-medium">
-                    (Early Bird)
-                  </span>
-                </div>
-              </div>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-brand-400 font-bold text-2xl">
+                Sound Blanket
+              </h3>
+              <span className="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Integrated System
+              </span>
             </div>
 
-            {/* Frequency Response */}
-            <div className="mb-3 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-400/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] text-emerald-400/70 uppercase tracking-wide">
-                  Frequency
-                </span>
-                <span className="text-xs text-emerald-300 font-medium">
-                  Full Spectrum (No Headphones Needed)
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2 mb-4">
-              {["Vibration", "Grounding", "EMF", "No Subscription"].map(
-                (feature, i) => (
-                  <div
-                    key={i}
-                    className="text-center p-2 rounded-xl bg-emerald-500/10 border border-emerald-400/20"
-                  >
-                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-1">
-                      <svg
-                        className="w-4 h-4 text-emerald-400"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <span className="text-[10px] text-emerald-300 font-medium">
-                      {feature}
-                    </span>
+            {/* System Stack - Bullet List */}
+            <div className="space-y-4">
+              {[
+                { text: "Vibroacoustic therapy", sub: "Full spectrum, no headphones" },
+                { text: "Bio-electric grounding", sub: null },
+                { text: "EMF shielding liner", sub: null },
+                { text: "Natural materials", sub: "Silver-infused bamboo & cotton" },
+                { text: "No subscription required", sub: "One-time purchase" },
+              ].map((item, i) => (
+                <div key={i} className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center mt-0.5">
+                    <svg
+                      className="w-5 h-5 text-emerald-400"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                   </div>
-                )
-              )}
-            </div>
-
-            <div className="flex items-center justify-between pt-3 border-t border-emerald-400/20">
-              <div className="flex flex-col">
-                <span className="text-sm text-emerald-300 font-medium">
-                  All-Natural Materials
-                </span>
-                <span className="text-[10px] text-emerald-400/70">
-                  + EMF Shielding
-                </span>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className="text-xs font-semibold text-emerald-300">
-                  Vibration + Grounding
-                </span>
-                <span className="text-[10px] text-emerald-400/70">
-                  + Shielding
-                </span>
-              </div>
+                  <div className="flex-1">
+                    <span className="text-white font-medium text-base">
+                      {item.text}
+                    </span>
+                    {item.sub && (
+                      <span className="text-emerald-400/70 text-sm block mt-0.5">
+                        {item.sub}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Competitor Cards */}
-          {mobileCompetitors.map((product, i) => (
-            <div
-              key={i}
-              className="relative rounded-xl overflow-hidden
-                bg-white/[0.03] border border-white/10
-                p-4"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-brand-200 font-medium text-sm">
-                  {product.name}
-                </span>
-                <span className="text-base font-semibold text-brand-300 whitespace-nowrap">
-                  {product.price}
-                </span>
-              </div>
+          {/* Typical Alternatives - Fragmentation Ladder */}
+          <div
+            className="relative rounded-xl overflow-hidden
+              bg-white/[0.02] border border-white/5 p-5 mt-4"
+          >
+            {/* Closed State - Minimal Tease */}
+            {!showAlternatives && (
+              <>
+                {/* One-liner */}
+                <p className="text-white text-lg font-semibold mb-4">
+                  Most alternatives solve one input.
+                </p>
 
-              {/* Frequency Response */}
-              <div className="mb-3 flex items-center justify-between px-2 py-1.5 rounded-lg bg-white/[0.02] border border-white/5">
-                <span className="text-[10px] text-brand-400/50 uppercase tracking-wide">
-                  Frequency
-                </span>
-                <span className="text-xs text-brand-400/70">
-                  {product.frequencyResponse}
-                </span>
-              </div>
+                {/* Stack Cost Preview */}
+                <div className="mb-5 pt-4 border-t border-white/10">
+                  <div className="flex items-start gap-2 mb-2">
+                    <svg className="w-5 h-5 text-red-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <p className="text-brand-100 text-base font-semibold">
+                        What people typically spend
+                      </p>
+                      <p className="text-red-400/80 text-sm font-medium uppercase tracking-wide">
+                        stacking alternatives
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-red-400 text-2xl font-bold">
+                    $1,500–$10,000+
+                  </p>
+                </div>
 
-              <div className="flex items-center gap-4 mb-3">
-                {/* Vibration */}
-                <div className="flex items-center gap-1">
-                  {product.vibrationPartial ? <PartialIcon /> : <XIcon />}
-                  <span className="text-xs text-brand-400/60">Vibration</span>
+                {/* Expand CTA */}
+                <div className="relative group">
+                  <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-red-500/50 via-orange-500/50 to-red-500/50 opacity-70 group-hover:opacity-100 transition-opacity" />
+                  <button
+                    onClick={() => setShowAlternatives(true)}
+                    className="relative w-full py-3.5 px-6 rounded-xl bg-brand-950/90 text-white text-base font-semibold 
+                      hover:bg-brand-950/80 transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>See what people usually stack</span>
+                    <svg
+                      className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13 7l5 5m0 0l-5 5m5-5H6"
+                      />
+                    </svg>
+                  </button>
                 </div>
-                {/* Grounding */}
-                <div className="flex items-center gap-1">
-                  {product.groundingYes ? <CheckIcon /> : <XIcon />}
-                  <span className="text-xs text-brand-400/60">Grounding</span>
-                </div>
-                {/* EMF */}
-                <div className="flex items-center gap-1">
-                  {product.emfYes ? <CheckIcon /> : <XIcon />}
-                  <span className="text-xs text-brand-400/60">EMF</span>
-                </div>
-                {/* No Subscription */}
-                <div className="flex items-center gap-1">
-                  {product.noSubNA ? (
-                    <NAIcon />
-                  ) : product.noSubNo ? (
-                    <XIcon />
-                  ) : (
-                    <CheckIcon />
-                  )}
-                  <span className="text-xs text-brand-400/60">
-                    No Subscription
-                  </span>
-                </div>
-              </div>
+              </>
+            )}
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-brand-400/50">{product.materials}</span>
-                <span className="text-brand-400/70">{product.focus}</span>
-              </div>
-            </div>
-          ))}
+            {/* Open State - Explanatory */}
+            {showAlternatives && (
+              <>
+                {/* Synthesis Line */}
+                <p className="text-white text-lg font-semibold mb-5">
+                  To match one Sound Blanket, people often combine 2–4 separate products.
+                </p>
+
+                {/* Expanded List with Tradeoffs */}
+                <div className="space-y-4 mb-5">
+                  {[
+                    { 
+                      name: "Sound beds", 
+                      limitation: "Vibration only", 
+                      tradeoff: "requires dedicated furniture",
+                      price: "~$1.5k–$10k+" 
+                    },
+                    { 
+                      name: "Grounding sheets", 
+                      limitation: "Grounding only", 
+                      tradeoff: "no nervous system regulation",
+                      price: "~$150+" 
+                    },
+                    { 
+                      name: "EMF blankets", 
+                      limitation: "Shielding only", 
+                      tradeoff: "no active relaxation input",
+                      price: "~$600+" 
+                    },
+                    { 
+                      name: "Weighted blankets", 
+                      limitation: "Pressure only", 
+                      tradeoff: "no frequency or grounding",
+                      price: "~$200+" 
+                    },
+                    { 
+                      name: "Thermal systems", 
+                      limitation: "Temperature only", 
+                      tradeoff: "requires ongoing subscription",
+                      price: "~$4,000+" 
+                    },
+                  ].map((item, i) => (
+                    <div
+                      key={i}
+                      className="pb-3 border-b border-white/5 last:border-0 last:pb-0"
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-brand-200 text-base font-medium">{item.name}</span>
+                        <span className="text-brand-200 text-base font-semibold">{item.price}</span>
+                      </div>
+                      <p className="text-base">
+                        <span className="text-red-400 font-medium">{item.limitation}</span>
+                        <span className="text-brand-200 font-semibold"> — {item.tradeoff}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Collapse Button */}
+                <button
+                  onClick={() => setShowAlternatives(false)}
+                  className="w-full py-2.5 text-brand-400/60 text-sm hover:text-brand-300 transition-colors flex items-center justify-center gap-1"
+                >
+                  <svg
+                    className="w-4 h-4 rotate-180"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                  <span>Collapse</span>
+                </button>
+              </>
+            )}
+          </div>
+
         </FadeIn>
 
         {/* Bottom CTA */}
-        <FadeIn delay={300} className="text-center mt-10">
-          <p className="text-brand-300/70 text-sm mb-4">
-            Choose a sleep system designed to support the whole body.
+        <FadeIn delay={300} className="text-center mt-12">
+          {/* Cost Reality Line */}
+          <p className="text-brand-300 text-base mb-3">
+            Most people end up stacking 2–3 separate products — and spend more in the process.
           </p>
+          
+          {/* Value Proposition */}
+          <p className="text-white text-xl font-semibold mb-6">
+            Choose a <span className="text-emerald-400">single system</span> designed to support the whole body.
+          </p>
+          
           <button
             onClick={() => {
-              trackCTAClicked("comparison_table", "Join The Waitlist");
-              onOpenModal();
+              trackCTAClicked("comparison_table", "See Early Bird Pricing");
+              const pricingSection = document.getElementById("pricing-section");
+              if (pricingSection) {
+                const offset = -80;
+                const elementPosition = pricingSection.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.scrollY + offset;
+                window.scrollTo({
+                  top: offsetPosition,
+                  behavior: "smooth",
+                });
+              }
             }}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
+            className="inline-flex items-center gap-2 px-10 py-4 rounded-full font-bold text-lg
               bg-gradient-to-r from-brand-500 to-brand-400 text-white
               shadow-[0_4px_30px_rgba(99,99,216,0.4)]
               hover:shadow-[0_4px_50px_rgba(99,99,216,0.6)]
@@ -582,7 +639,7 @@ export default function ComparisonTableSection({
               className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
               -translate-x-full group-hover:translate-x-full transition-transform duration-700"
             />
-            <span className="relative z-10">Join The Waitlist</span>
+            <span className="relative z-10">See Early Bird Pricing</span>
             <svg
               className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform"
               fill="none"
@@ -599,7 +656,7 @@ export default function ComparisonTableSection({
           </button>
         </FadeIn>
       </div>
-      <CircleDivider className="mt-16" />
+      <CircleDivider className="mt-8" />
     </section>
   );
 }

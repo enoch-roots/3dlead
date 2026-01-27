@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useImperativeHandle, forwardRef } from "react";
 import Image from "next/image";
 import ProductDrawer from "./ProductDrawer";
 import { EmailCaptureModal } from "./sections";
 import { preloadModel } from "./ModelViewer";
+
+export interface ProductInspectorRef {
+  openHotspot: (id: string) => void;
+}
 
 interface StructuredDescription {
   main: string; // Primary description sentence
@@ -29,15 +33,17 @@ interface HotspotData {
   matteBlack?: boolean; // render model in matte black material
   lightColor?: string; // custom light color for 3D model
   lightIntensity?: number; // multiplier for all light intensities (default: 1)
+  pillColor?: string; // color theme for pill (green, teal, purple, violet, indigo)
 }
 
 const hotspots: HotspotData[] = [
   {
     id: "A",
-    x: 37, // H7
-    y: 36.75,
+    x: 27,
+    y: 36.75, // moved down 10%
     label: "A",
     title: "Duvet Cover",
+    pillColor: "purple", // All-Natural Materials
     structured: {
       main: "The duvet cover is constructed from organic bamboo fabric woven with silver-threaded conductive fibers, forming a soft, breathable surface that supports electrical continuity through the system's integrated grounding connection.",
       points: [
@@ -58,10 +64,11 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "B",
-    x: 70, // swapped with C
-    y: 58,
+    x: 75, // moved right 5%
+    y: 53, // moved down 5%
     label: "B",
     title: "Haptic Resonator Array",
+    pillColor: "green", // Multi-Layer System
     structured: {
       main: "An array of 18 precision-tuned haptic resonators translates full-spectrum audio into physical vibration distributed evenly throughout the blanket, delivering deep bass sensation while preserving mid and high frequency detail without the need for headphones.",
       points: [
@@ -78,10 +85,11 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "C",
-    x: 52, // swapped with B
-    y: 66,
+    x: 49, // moved left 3%
+    y: 69, // moved down 3%
     label: "C",
     title: "EMF Shielding Liner",
+    pillColor: "green", // Multi-Layer System
     structured: {
       main: "The system incorporates a pure-silver mesh liner that passively attenuates electromagnetic interference (EMI) at the material level by reflecting and dissipating electromagnetic energy across commonly encountered frequency ranges.",
       points: [
@@ -101,10 +109,11 @@ const hotspots: HotspotData[] = [
   },
   {
     id: "D",
-    x: 79, // F17
-    y: 20,
+    x: 74,
+    y: 15, // moved down 5%
     label: "D",
     title: "Grounding Connection",
+    pillColor: "green", // Multi-Layer System
     structured: {
       main: "The system integrates an isolated copper grounding conductor within the duvet cover, creating a passive, controlled pathway that connects the cover’s conductive layer to earth for surface-level charge dissipation without introducing power or active electronics.",
       points: [
@@ -123,9 +132,10 @@ const hotspots: HotspotData[] = [
   {
     id: "E",
     x: 55, // intersection I15/I16/J15/J16
-    y: 48,
+    y: 28, // moved 20% up
     label: "E",
     title: "Comforter",
+    pillColor: "purple", // All-Natural Materials
     structured: {
       main: "The comforter is a 100% ethically sourced cotton layer that provides insulation and breathability while preserving a familiar bedding feel and allowing the underlying system components to function as designed.",
       points: [
@@ -146,7 +156,7 @@ const hotspots: HotspotData[] = [
   },
 ];
 
-export default function ProductInspector() {
+const ProductInspector = forwardRef<ProductInspectorRef>(function ProductInspector(_, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeHotspot, setActiveHotspot] = useState<HotspotData | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -157,6 +167,16 @@ export default function ProductInspector() {
     setActiveHotspot(hotspot);
     setIsDrawerOpen(true);
   };
+
+  // Expose openHotspot function via ref
+  useImperativeHandle(ref, () => ({
+    openHotspot: (id: string) => {
+      const hotspot = hotspots.find(h => h.id === id);
+      if (hotspot) {
+        handleHotspotClick(hotspot);
+      }
+    }
+  }));
 
   const handleClose = () => {
     setIsDrawerOpen(false);
@@ -250,46 +270,76 @@ export default function ProductInspector() {
         />
 
         {/* Hotspot dots */}
-        {hotspots.map((hotspot) => (
-          <button
-            key={hotspot.id}
-            onClick={() => handleHotspotClick(hotspot)}
-            className="absolute group cursor-pointer w-10 h-10 flex items-center justify-center"
-            style={{
-              left: `${hotspot.x}%`,
-              top: `${hotspot.y}%`,
-              transform: "translate(-50%, -50%)",
-            }}
-            aria-label={`View ${hotspot.title}`}
-          >
-            {/* Outer pulse ring */}
-            <span
-              className="absolute w-10 h-10 rounded-full bg-white/20 animate-ping"
-              style={{ animationDuration: "2s" }}
-            />
-            {/* Middle ring */}
-            <span
-              className="absolute w-8 h-8 rounded-full bg-white/10 border border-white/30
-              group-hover:bg-white/20 group-hover:border-white/50 transition-all duration-300"
-            />
-            {/* Center dot */}
-            <span
-              className="relative w-3 h-3 rounded-full bg-white 
-              shadow-[0_0_10px_rgba(255,255,255,0.8),0_0_20px_rgba(255,255,255,0.4)]
-              group-hover:scale-125 transition-transform duration-300"
-            />
-            {/* Label on hover */}
-            <span
-              className="absolute left-1/2 -translate-x-1/2 -top-2 
-              px-2 py-1 rounded-md bg-brand-800/90 backdrop-blur-sm border border-white/20
-              text-xs text-white font-medium whitespace-nowrap
-              opacity-0 group-hover:opacity-100 transition-opacity duration-300
-              pointer-events-none"
+        {hotspots.map((hotspot) => {
+          // Color themes matching the bullet points in EngineeredSection
+          // Green = Multi-Layer Sleep System (#7dd3a8), Purple = All-Natural Materials (brand-500)
+          const pillColors: Record<string, { bg: string; border: string; hoverBg: string; hoverBorder: string; glow: string }> = {
+            green: {
+              bg: "bg-black/30 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
+              border: "border-[#4ade80]/50",
+              hoverBg: "group-hover:bg-black/40",
+              hoverBorder: "group-hover:border-[#4ade80]/80",
+              glow: "group-hover:shadow-[0_0_25px_rgba(74,222,128,0.5),0_6px_20px_rgba(0,0,0,0.5)]",
+            },
+            purple: {
+              bg: "bg-black/30 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
+              border: "border-brand-400/50",
+              hoverBg: "group-hover:bg-black/40",
+              hoverBorder: "group-hover:border-brand-400/80",
+              glow: "group-hover:shadow-[0_0_20px_rgba(99,99,216,0.5),0_6px_20px_rgba(0,0,0,0.5)]",
+            },
+          };
+          const colors = pillColors[hotspot.pillColor || "green"];
+          
+          return (
+            <button
+              key={hotspot.id}
+              onClick={() => handleHotspotClick(hotspot)}
+              className="absolute group cursor-pointer"
+              style={{
+                left: `${hotspot.x}%`,
+                top: `${hotspot.y}%`,
+                transform: "translate(-50%, -50%)",
+              }}
+              aria-label={`View ${hotspot.title}`}
             >
-              {hotspot.title}
-            </span>
-          </button>
-        ))}
+              {/* Hotspot dot container */}
+              <div className="relative w-10 h-10 flex items-center justify-center">
+                {/* Outer pulse ring */}
+                <span
+                  className="absolute w-10 h-10 rounded-full bg-white/20 animate-ping"
+                  style={{ animationDuration: "2s" }}
+                />
+                {/* Middle ring - glows on hover */}
+                <span
+                  className="absolute w-8 h-8 rounded-full bg-white/10 border border-white/30
+                  group-hover:bg-white/30 group-hover:border-white/60 
+                  group-hover:shadow-[0_0_20px_rgba(255,255,255,0.5),0_0_40px_rgba(99,99,216,0.4)]
+                  transition-all duration-300"
+                />
+                {/* Center dot */}
+                <span
+                  className="relative w-3 h-3 rounded-full bg-white 
+                  shadow-[0_0_10px_rgba(255,255,255,0.8),0_0_20px_rgba(255,255,255,0.4)]
+                  group-hover:scale-125 group-hover:shadow-[0_0_15px_rgba(255,255,255,1),0_0_30px_rgba(255,255,255,0.6)]
+                  transition-all duration-300"
+                />
+              </div>
+              {/* Label pill - always visible, glows on hover */}
+              <span
+                className={`absolute left-1/2 -translate-x-1/2 -top-3 
+                px-3 py-1.5 rounded-full backdrop-blur-md 
+                text-sm text-white font-bold whitespace-nowrap
+                shadow-[0_2px_10px_rgba(0,0,0,0.2)]
+                group-hover:text-white group-hover:scale-105
+                transition-all duration-300
+                ${colors.bg} ${colors.border} ${colors.hoverBg} ${colors.hoverBorder} ${colors.glow}`}
+              >
+                {hotspot.title}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Product Drawer */}
@@ -314,4 +364,6 @@ export default function ProductInspector() {
       />
     </>
   );
-}
+});
+
+export default ProductInspector;

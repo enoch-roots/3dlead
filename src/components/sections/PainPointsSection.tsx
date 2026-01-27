@@ -30,10 +30,14 @@ export default function PainPointsSection() {
               Optimized?
             </span>
           </h2>
-          <p className="text-brand-300/80 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
-            Chronic stress, environmental noise, and constant stimulation
-            can quietly disrupt sleep while limiting recovery, repair, and
-            mental clarity.
+          <p className="text-brand-200/90 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+            <span className="text-white font-medium">Chronic stress</span>,{" "}
+            <span className="text-white font-medium">environmental noise</span>, and{" "}
+            <span className="text-white font-medium">constant stimulation</span>{" "}
+            can quietly <span className="text-red-400 font-medium">disrupt sleep</span> while limiting{" "}
+            <span className="text-emerald-400 font-medium">recovery</span>,{" "}
+            <span className="text-emerald-400 font-medium">repair</span>, and{" "}
+            <span className="text-emerald-400 font-medium">mental clarity</span>.
           </p>
         </FadeIn>
 
@@ -107,18 +111,58 @@ export default function PainPointsSection() {
           </div>
         </FadeIn>
 
-        {/* Footer text */}
-        <FadeIn
-          delay={400}
-          className="text-center mt-10 md:mt-12 max-w-2xl mx-auto"
-        >
-          <p className="text-brand-300/70 text-sm md:text-base italic">
-            These aren&apos;t voluntary habits — they&apos;re
-            physiological bottlenecks.
-          </p>
-          <p className="text-brand-300 font-medium text-sm md:text-base mt-1">
-            And they can be corrected.
-          </p>
+        {/* Footer text - clickable handoff to next section */}
+        <FadeIn delay={400} className="mt-12 md:mt-16">
+          <button
+            onClick={() => {
+              const section = document.getElementById("learn-more");
+              const nextSection =
+                section?.nextElementSibling as HTMLElement | null;
+              if (nextSection) {
+                const yOffset = -20; // Small offset for better alignment
+                const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: "smooth" });
+              }
+            }}
+            className="w-full text-center cursor-pointer group"
+            aria-label="Scroll to next section"
+          >
+            <p className="text-lg md:text-xl lg:text-2xl font-medium text-brand-200/80 mb-6 group-hover:text-brand-200 transition-colors">
+              These aren&apos;t voluntary habits —<br className="hidden md:block" />
+              <span className="text-white/90">
+                they&apos;re physiological bottlenecks.
+              </span>
+            </p>
+            <p className="text-2xl md:text-3xl lg:text-4xl font-display font-semibold text-brand-200/90 group-hover:text-white transition-colors">
+              They can be{" "}
+              <span className="relative inline-block">
+                <span className="relative z-10 text-emerald-400 group-hover:text-emerald-300 transition-colors">
+                  corrected
+                </span>
+                <span
+                  className="absolute inset-x-0 bottom-1 h-2 md:h-3 bg-gradient-to-r from-emerald-500/15 via-emerald-400/20 to-emerald-500/15 -skew-x-3 rounded-sm group-hover:from-emerald-500/25 group-hover:via-emerald-400/30 group-hover:to-emerald-500/25 transition-all"
+                  aria-hidden="true"
+                />
+              </span>
+              .
+            </p>
+            {/* Animated arrow pointing down */}
+            <div className="mt-6 flex justify-center">
+              <svg
+                className="w-7 h-7 text-emerald-400/50 animate-bounce group-hover:text-emerald-400 transition-colors"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                />
+              </svg>
+            </div>
+          </button>
         </FadeIn>
       </div>
     </section>
