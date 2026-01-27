@@ -124,7 +124,7 @@ export default function EngineeredSection({
                           />
                         </svg>
                       </div>
-                      <span className="text-brand-200/90 text-sm leading-relaxed">
+                      <span className="text-brand-100 text-base leading-relaxed">
                         {item}
                       </span>
                     </li>
@@ -172,7 +172,7 @@ export default function EngineeredSection({
                           />
                         </svg>
                       </div>
-                      <span className="text-brand-200/90 text-sm leading-relaxed">
+                      <span className="text-brand-100 text-base leading-relaxed">
                         {item}
                       </span>
                     </li>

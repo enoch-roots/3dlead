@@ -19,7 +19,7 @@ export default function BottomCTASection() {
               Your Sleep?
             </span>
           </h2>
-          <p className="text-brand-300/80">
+          <p className="text-brand-200 text-lg font-medium">
             Thousands are discovering the future of restorative rest.
           </p>
         </div>
