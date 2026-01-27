@@ -8,11 +8,12 @@ interface PricingCardProps {
 
 export default function PricingCard({ onOpenModal }: PricingCardProps) {
   return (
-    <FadeIn className="max-w-2xl mx-auto mt-16">
+    <div id="pricing-section" className="bg-brand-900 px-4">
+      <FadeIn className="max-w-2xl mx-auto">
       <div
-        className="relative rounded-3xl overflow-hidden
-        bg-gradient-to-b from-brand-800/80 to-brand-900/70
-        border border-brand-400/20
+        className="relative overflow-hidden
+        bg-gradient-to-b from-brand-800 to-brand-900
+        border-x border-b border-brand-400/20
         shadow-[0_8px_60px_rgba(0,0,0,0.4),0_0_80px_rgba(99,99,216,0.15)]
         p-8 md:p-10 text-center"
       >
@@ -28,10 +29,10 @@ export default function PricingCard({ onOpenModal }: PricingCardProps) {
         {/* Stylish divider */}
         <div className="w-full h-px bg-gradient-to-r from-transparent via-brand-400/40 to-transparent mb-5" />
 
-        <p className="text-brand-200 font-display font-semibold text-lg mb-1">
+        <p className="text-white font-display font-bold text-xl md:text-2xl mb-2">
           Kickstarter Founder Pricing
         </p>
-        <p className="text-brand-300/60 text-xs uppercase tracking-[0.2em] mb-6">
+        <p className="text-brand-200 text-sm uppercase tracking-[0.2em] font-semibold mb-6">
           Limited Early Bird Quantity
         </p>
 
@@ -71,12 +72,17 @@ export default function PricingCard({ onOpenModal }: PricingCardProps) {
           </svg>
         </button>
 
-        <div className="mt-5 text-sm text-brand-300/70">
-          <p>Early backer tiers will sell out quickly.</p>
-          <p>Save up to $500 by backing early.</p>
+        <div className="mt-6">
+          <p className="text-base text-brand-200 font-medium mb-2">Early backer tiers will sell out quickly.</p>
+          <p className="text-xl font-bold">
+            <span className="text-white">Save up to </span>
+            <span className="text-emerald-400 text-2xl">$500</span>
+            <span className="text-white"> by backing early</span>
+          </p>
         </div>
       </div>
     </FadeIn>
+    </div>
   );
 }
 

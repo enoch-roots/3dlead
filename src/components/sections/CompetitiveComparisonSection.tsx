@@ -1,15 +1,8 @@
 "use client";
 
 import FadeIn from "@/components/FadeIn";
-import { trackCTAClicked } from "@/lib/analytics";
 
-interface CompetitiveComparisonSectionProps {
-  onOpenModal: () => void;
-}
-
-export default function CompetitiveComparisonSection({
-  onOpenModal,
-}: CompetitiveComparisonSectionProps) {
+export default function CompetitiveComparisonSection() {
   const comparisonItems = [
     {
       device: "Sound Beds",
@@ -53,7 +46,10 @@ export default function CompetitiveComparisonSection({
   ];
 
   return (
-    <section className="py-16 md:py-24 px-4 relative overflow-hidden">
+    <section
+      id="competitive-comparison-section"
+      className="py-16 md:py-24 px-4 relative overflow-hidden"
+    >
       {/* Background with diagonal pattern */}
       <div className="absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-900/50 to-brand-950 pointer-events-none" />
       <div
@@ -207,7 +203,7 @@ export default function CompetitiveComparisonSection({
                     One System.
                   </span>
                 </h3>
-                <p className="text-brand-200/70 text-sm max-w-md">
+                <p className="text-brand-200 text-base max-w-md">
                   The first wellness technology to integrate six core regulatory
                   inputs into a single, elegant system.
                 </p>
@@ -230,39 +226,53 @@ export default function CompetitiveComparisonSection({
           </div>
         </FadeIn>
 
-        {/* CTA Button */}
-        <FadeIn delay={400} className="flex justify-center mt-10">
+        {/* Section Handoff - entire block is clickable */}
+        <FadeIn delay={400} className="mt-16 md:mt-20">
           <button
             onClick={() => {
-              trackCTAClicked("competitive_comparison", "Join the Waitlist");
-              onOpenModal();
+              const section = document.getElementById(
+                "competitive-comparison-section",
+              );
+              const nextSection =
+                section?.nextElementSibling as HTMLElement | null;
+              if (nextSection) {
+                const yOffset = -20; // Small offset for better alignment
+                const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: "smooth" });
+              }
             }}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base
-              bg-gradient-to-r from-brand-600 to-brand-400 text-white
-              shadow-[0_4px_30px_rgba(99,99,216,0.5)]
-              hover:shadow-[0_4px_50px_rgba(99,99,216,0.7)]
-              hover:scale-[1.03] active:scale-[0.98]
-              transition-all duration-300
-              relative overflow-hidden group"
+            className="w-full text-center cursor-pointer group"
+            aria-label="Scroll to next section"
           >
-            <span
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent 
-              -translate-x-full group-hover:translate-x-full transition-transform duration-700"
-            />
-            <span className="relative z-10">Join the Waitlist</span>
-            <svg
-              className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7l5 5m0 0l-5 5m5-5H6"
-              />
-            </svg>
+            <p className="inline-block text-xl md:text-2xl lg:text-3xl font-display font-medium text-brand-200/80 leading-relaxed group-hover:text-brand-200 transition-colors">
+              Most people use these as{" "}
+              <span className="relative inline-block">
+                <span className="relative z-10 text-white font-semibold group-hover:text-brand-100 transition-colors">
+                  separate products
+                </span>
+                <span
+                  className="absolute inset-x-0 bottom-1 h-3 bg-gradient-to-r from-brand-500/40 via-brand-400/50 to-brand-500/40 -skew-x-3 rounded-sm group-hover:from-brand-500/60 group-hover:via-brand-400/70 group-hover:to-brand-500/60 transition-all"
+                  aria-hidden="true"
+                />
+              </span>
+              .
+            </p>
+            {/* Animated arrow pointing down */}
+            <div className="mt-6 flex justify-center">
+              <svg
+                className="w-6 h-6 text-brand-400/60 animate-bounce group-hover:text-brand-400 transition-colors"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                />
+              </svg>
+            </div>
           </button>
         </FadeIn>
       </div>

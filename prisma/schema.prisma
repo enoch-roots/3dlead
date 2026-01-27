@@ -172,6 +172,11 @@ model Contact {
   firstName     String?   @map("first_name")
   lastName      String?   @map("last_name")
   ghlContactId  String?   @map("ghl_contact_id")
+  
+  // Lifecycle tracking
+  lifecycleStage          String?   @map("lifecycle_stage")
+  lifecycleStageUpdatedAt DateTime? @map("lifecycle_stage_updated_at")
+  
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
@@ -181,6 +186,7 @@ model Contact {
   @@index([ghlContactId])
   @@index([email])
   @@index([phone])
+  @@index([lifecycleStage])
   @@map("contacts")
 }
 

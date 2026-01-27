@@ -81,6 +81,157 @@ export const EXPERIENCE_VALUES = ['not_tried', 'demo_short', 'full_session', 're
 export type ExperienceValue = (typeof EXPERIENCE_VALUES)[number];
 
 // =============================================================================
+// LIFECYCLE STAGES (mutually exclusive - forward-only movement)
+// =============================================================================
+
+/**
+ * Lifecycle stages represent macro intent, not micro behavior.
+ * - Exactly one lifecycle state at a time
+ * - Monotonic forward movement (mostly)
+ * - Backward moves only for: inactive, manual admin fix
+ * 
+ * Tags = facts (what happened)
+ * Lifecycle = truth (where they are in the journey)
+ */
+
+export const LIFECYCLE_STAGES = [
+  'anonymous',           // App-only, optional - unknown visitor
+  'lead',                // Captured contact info
+  'vip',                 // High-intent (survey completed, etc.)
+  'booked_demo',         // Scheduled a demo session
+  'attended_demo',       // Showed up and experienced it
+  'post_demo_followup',  // In active followup after demo
+  'kickstarter_backer',  // Converted to backer
+  'inactive',            // Churned or disengaged
+] as const;
+
+export type LifecycleStage = (typeof LIFECYCLE_STAGES)[number];
+
+/**
+ * Lifecycle stage order for forward-only validation.
+ * Lower index = earlier in journey.
+ */
+export const LIFECYCLE_STAGE_ORDER: Record<LifecycleStage, number> = {
+  anonymous: 0,
+  lead: 1,
+  vip: 2,
+  booked_demo: 3,
+  attended_demo: 4,
+  post_demo_followup: 5,
+  kickstarter_backer: 6,
+  inactive: 99, // Special: can be set from any stage
+} as const;
+
+/**
+ * Check if a lifecycle transition is valid (forward-only).
+ * 
+ * Rules:
+ * - Can always move forward (higher order)
+ * - Can always move to 'inactive' (special case)
+ * - Cannot move backward (except admin override)
+ */
+export function isValidLifecycleTransition(
+  currentStage: LifecycleStage | null,
+  newStage: LifecycleStage,
+  options?: { allowBackward?: boolean }
+): boolean {
+  // No current stage = any transition is valid
+  if (!currentStage) return true;
+  
+  // Moving to inactive is always allowed
+  if (newStage === 'inactive') return true;
+  
+  // Admin override allows backward movement
+  if (options?.allowBackward) return true;
+  
+  const currentOrder = LIFECYCLE_STAGE_ORDER[currentStage];
+  const newOrder = LIFECYCLE_STAGE_ORDER[newStage];
+  
+  // Forward movement only
+  return newOrder > currentOrder;
+}
+
+/**
+ * Get the next valid lifecycle stages from current stage.
+ */
+export function getValidNextStages(currentStage: LifecycleStage | null): LifecycleStage[] {
+  if (!currentStage) return [...LIFECYCLE_STAGES];
+  
+  const currentOrder = LIFECYCLE_STAGE_ORDER[currentStage];
+  
+  return LIFECYCLE_STAGES.filter((stage) => {
+    if (stage === 'inactive') return true; // Always valid
+    return LIFECYCLE_STAGE_ORDER[stage] > currentOrder;
+  });
+}
+
+// =============================================================================
+// LIFECYCLE TRANSITION MAP - Source of Truth
+// =============================================================================
+/**
+ * This defines WHEN and HOW contacts move between lifecycle stages.
+ * All tags, workflows, and analytics hang off this core state machine.
+ * 
+ * RULES:
+ * - Forward movement only (except admin override)
+ * - 'inactive' can be reached from any stage
+ * - 'kickstarter_backer' can be reached from any stage (special conversion)
+ */
+export const LIFECYCLE_TRANSITIONS = [
+  {
+    trigger: 'Email capture',
+    from: 'anonymous',
+    to: 'lead',
+    description: 'Contact provides email via form, modal, or landing page',
+    automated: true,
+  },
+  {
+    trigger: 'VIP form / Survey',
+    from: 'lead',
+    to: 'vip',
+    description: 'Contact completes VIP survey or high-intent action',
+    automated: true,
+  },
+  {
+    trigger: 'Calendar booked',
+    from: 'vip',
+    to: 'booked_demo',
+    description: 'Contact books a demo session via calendar',
+    automated: true,
+  },
+  {
+    trigger: 'Calendar attended',
+    from: 'booked_demo',
+    to: 'attended_demo',
+    description: 'Contact shows up to scheduled demo (manual or webhook)',
+    automated: false,
+  },
+  {
+    trigger: 'Demo outcome recorded',
+    from: 'attended_demo',
+    to: 'post_demo_followup',
+    description: 'Staff records outcome with followup needs',
+    automated: true,
+  },
+  {
+    trigger: 'Kickstarter pledge',
+    from: 'any',
+    to: 'kickstarter_backer',
+    description: 'Contact converts to backer (can come from any stage)',
+    automated: true,
+  },
+  {
+    trigger: '30-60 days no activity',
+    from: 'any',
+    to: 'inactive',
+    description: 'Contact disengages or churns (manual or automated)',
+    automated: false,
+  },
+] as const;
+
+export type LifecycleTransition = (typeof LIFECYCLE_TRANSITIONS)[number];
+
+// =============================================================================
 // GHL CUSTOM FIELD KEYS (used in ghl_schema_map.field_key)
 // =============================================================================
 
@@ -98,11 +249,30 @@ export const GHL_FIELD_KEYS = {
   // Experience tracking
   last_experience: 'last_experience',
   last_experience_at: 'last_experience_at',
+  
+  // Lifecycle tracking
+  lifecycle_stage: 'lifecycle_stage',
+  lifecycle_stage_updated_at: 'lifecycle_stage_updated_at',
 } as const;
 
 export type GhlFieldKey = (typeof GHL_FIELD_KEYS)[keyof typeof GHL_FIELD_KEYS];
 
 export const ALL_GHL_FIELD_KEYS = Object.values(GHL_FIELD_KEYS);
+
+// =============================================================================
+// GHL FOLDERS (for organizing custom fields)
+// =============================================================================
+
+/**
+ * Folders to create in GHL for organizing custom fields.
+ * Source of truth for folder names.
+ */
+export const GHL_FOLDERS = {
+  lifecycle: 'Lifecycle',
+  demo_context: 'Demo Context',
+} as const;
+
+export type GhlFolderKey = keyof typeof GHL_FOLDERS;
 
 // =============================================================================
 // FIELD DEFINITIONS (for GHL custom field creation reference)
@@ -111,32 +281,53 @@ export const ALL_GHL_FIELD_KEYS = Object.values(GHL_FIELD_KEYS);
 /**
  * Reference for creating custom fields in GHL.
  * Use this when setting up a new GHL location.
+ * 
+ * Each field specifies which folder it belongs to (source of truth).
  */
 export const GHL_FIELD_DEFINITIONS = {
+  // Demo context fields (in "Demo Context" folder)
   last_event_env: {
     name: 'Last Event Environment',
     dataType: 'dropdown',
     options: EVENT_ENV_VALUES,
+    folder: 'demo_context' as GhlFolderKey,
   },
   last_event_format: {
     name: 'Last Event Format',
     dataType: 'dropdown',
     options: EVENT_FORMAT_VALUES,
+    folder: 'demo_context' as GhlFolderKey,
   },
   last_event_intimacy: {
     name: 'Last Event Intimacy',
     dataType: 'dropdown',
     options: EVENT_INTIMACY_VALUES,
+    folder: 'demo_context' as GhlFolderKey,
   },
   last_experience: {
     name: 'Last Experience Level',
     dataType: 'dropdown',
     options: EXPERIENCE_VALUES,
+    folder: 'demo_context' as GhlFolderKey,
   },
   last_experience_at: {
     name: 'Last Experience Date',
     dataType: 'date',
     options: null,
+    folder: 'demo_context' as GhlFolderKey,
+  },
+  // Lifecycle tracking fields (in "Lifecycle" folder)
+  lifecycle_stage: {
+    name: 'Lifecycle Stage',
+    dataType: 'dropdown',
+    options: LIFECYCLE_STAGES,
+    folder: 'lifecycle' as GhlFolderKey,
+  },
+  lifecycle_stage_updated_at: {
+    name: 'Lifecycle Stage Updated At',
+    dataType: 'datetime',
+    options: null,
+    folder: 'lifecycle' as GhlFolderKey,
   },
 } as const;
 

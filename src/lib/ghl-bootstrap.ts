@@ -7,19 +7,22 @@
 
 import { prisma } from '@/lib/prisma';
 import { getGoHighLevelClient, GoHighLevelCustomField } from '@/lib/gohighlevel';
-import { GHL_FIELD_KEYS, GHL_FIELD_DEFINITIONS } from '@/lib/ghl-schema';
+import { GHL_FIELD_KEYS, GHL_FIELD_DEFINITIONS, GHL_FOLDERS } from '@/lib/ghl-schema';
 
 // Map our field definitions to GHL data types
 const DATA_TYPE_MAP: Record<string, 'TEXT' | 'SINGLE_OPTIONS' | 'DATE'> = {
   dropdown: 'SINGLE_OPTIONS',
   text: 'TEXT',
   date: 'DATE',
+  datetime: 'DATE', // GHL uses DATE for both date and datetime
 };
 
 export interface BootstrapResult {
   success: boolean;
   locationId: string;
   summary: {
+    foldersCreated: string[];
+    foldersExisting: string[];
     created: string[];
     existing: string[];
     errors: Array<{ fieldKey: string; error: string }>;
@@ -44,8 +47,9 @@ function findExistingField(
  * Bootstrap GHL custom fields for a location.
  * 
  * This is idempotent:
+ * - Creates folders if they don't exist
  * - If a field exists (matched by name), we store its ID
- * - If a field doesn't exist, we create it then store its ID
+ * - If a field doesn't exist, we create it in the appropriate folder
  * - Never creates duplicates
  * 
  * @param locationId - GHL location/sub-account ID (optional, uses env var if not provided)
@@ -60,6 +64,8 @@ export async function bootstrapGhlSchema(
     success: true,
     locationId: effectiveLocationId,
     summary: {
+      foldersCreated: [],
+      foldersExisting: [],
       created: [],
       existing: [],
       errors: [],
@@ -67,12 +73,38 @@ export async function bootstrapGhlSchema(
     totalFields: Object.keys(GHL_FIELD_DEFINITIONS).length,
   };
 
+  // Map to store folder IDs for field creation
+  const folderIds: Record<string, string> = {};
+
   try {
     // Step 1: Fetch all existing custom fields from GHL
     const existingFields = await ghlClient.getCustomFields();
     console.log(`[GHL Bootstrap] Found ${existingFields.length} existing custom fields`);
 
-    // Step 2: Process each required field
+    // Step 2: Create or find folders
+    for (const [folderKey, folderName] of Object.entries(GHL_FOLDERS)) {
+      try {
+        const existingFolder = findExistingField(existingFields, folderName);
+        
+        if (existingFolder) {
+          folderIds[folderKey] = existingFolder.id;
+          result.summary.foldersExisting.push(folderName);
+          console.log(`[GHL Bootstrap] Folder "${folderName}" already exists (id: ${existingFolder.id})`);
+        } else {
+          // Create the folder
+          const newFolder = await ghlClient.createCustomFieldFolder({ name: folderName });
+          folderIds[folderKey] = newFolder.id;
+          result.summary.foldersCreated.push(folderName);
+          console.log(`[GHL Bootstrap] Created folder "${folderName}" (id: ${newFolder.id})`);
+        }
+      } catch (folderError) {
+        const errorMessage = folderError instanceof Error ? folderError.message : 'Unknown error';
+        console.error(`[GHL Bootstrap] Error creating folder "${folderName}":`, errorMessage);
+        // Continue without the folder - fields will go to root
+      }
+    }
+
+    // Step 3: Process each required field
     for (const [fieldKey, fieldDef] of Object.entries(GHL_FIELD_DEFINITIONS)) {
       try {
         // Check if field already exists in GHL (by name)
@@ -90,16 +122,20 @@ export async function bootstrapGhlSchema(
             throw new Error(`Unknown data type: ${fieldDef.dataType}`);
           }
 
+          // Get the parent folder ID if specified
+          const parentId = fieldDef.folder ? folderIds[fieldDef.folder] : undefined;
+          
           const newField = await ghlClient.createCustomField({
             name: fieldDef.name,
             dataType: ghlDataType,
             options: fieldDef.options ? [...fieldDef.options] : undefined,
+            parentId,
           });
 
           // Store mapping
           await upsertSchemaMapping(effectiveLocationId, fieldKey, newField.id);
           result.summary.created.push(fieldKey);
-          console.log(`[GHL Bootstrap] Created field "${fieldKey}" (id: ${newField.id})`);
+          console.log(`[GHL Bootstrap] Created field "${fieldKey}" in folder "${fieldDef.folder || 'root'}" (id: ${newField.id})`);
         }
       } catch (fieldError) {
         const errorMessage = fieldError instanceof Error ? fieldError.message : 'Unknown error';

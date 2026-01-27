@@ -19,6 +19,8 @@ interface BootstrapResult {
   success: boolean;
   locationId: string;
   summary: {
+    foldersCreated?: string[];
+    foldersExisting?: string[];
     created: string[];
     existing: string[];
     errors: Array<{ fieldKey: string; error: string }>;
@@ -276,10 +278,42 @@ export default function AdminSettingsPage() {
               </h3>
 
               <div className="space-y-3 text-sm">
+                {/* Folders */}
+                {(lastResult.summary.foldersCreated?.length || 0) > 0 && (
+                  <div>
+                    <span className="text-cyan-400 font-medium">
+                      Folders Created ({lastResult.summary.foldersCreated?.length}):
+                    </span>
+                    <ul className="mt-1 space-y-0.5">
+                      {lastResult.summary.foldersCreated?.map((name) => (
+                        <li key={name} className="text-cyan-300/80 pl-4">
+                          📁 {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {(lastResult.summary.foldersExisting?.length || 0) > 0 && (
+                  <div>
+                    <span className="text-brand-300 font-medium">
+                      Folders Already Existed ({lastResult.summary.foldersExisting?.length}):
+                    </span>
+                    <ul className="mt-1 space-y-0.5">
+                      {lastResult.summary.foldersExisting?.map((name) => (
+                        <li key={name} className="text-brand-400 pl-4">
+                          📁 {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Fields */}
                 {lastResult.summary.created.length > 0 && (
                   <div>
                     <span className="text-emerald-400 font-medium">
-                      Created ({lastResult.summary.created.length}):
+                      Fields Created ({lastResult.summary.created.length}):
                     </span>
                     <ul className="mt-1 space-y-0.5">
                       {lastResult.summary.created.map((key) => (
@@ -294,7 +328,7 @@ export default function AdminSettingsPage() {
                 {lastResult.summary.existing.length > 0 && (
                   <div>
                     <span className="text-brand-300 font-medium">
-                      Already Existed ({lastResult.summary.existing.length}):
+                      Fields Already Existed ({lastResult.summary.existing.length}):
                     </span>
                     <ul className="mt-1 space-y-0.5">
                       {lastResult.summary.existing.map((key) => (
