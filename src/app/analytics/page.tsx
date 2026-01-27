@@ -2,46 +2,10 @@
 
 import { useState, useEffect, useCallback } from "react";
 
-// Events reference for quick copy-paste into PostHog
-const CANONICAL_EVENTS = [
-  {
-    name: "email_submitted",
-    description: "Top-of-funnel signal",
-    properties: "source",
-  },
-  {
-    name: "vip_survey_started",
-    description: "Engagement intent",
-    properties: "email",
-  },
-  {
-    name: "vip_survey_completed",
-    description: "High-intent user",
-    properties: "email, firstName, interestLevel, budget, backingLikelihood",
-  },
-  {
-    name: "cta_primary_clicked",
-    description: "CTA performance",
-    properties: "cta_location, cta_text",
-  },
-];
-
-const FUNNEL_STEPS = [
-  "email_submitted",
-  "vip_survey_started",
-  "vip_survey_completed",
-];
-
-const BREAKDOWN_PROPERTIES = [
-  "utm_source",
-  "utm_campaign",
-  "utm_medium",
-  "acquisition_source",
-];
-
 interface Contact {
   id: string;
   email?: string;
+  phone?: string;
   firstName?: string;
   lastName?: string;
   dateAdded?: string;
@@ -51,6 +15,40 @@ interface Contact {
 }
 
 interface FunnelData {
+  // Engagement funnel (full funnel)
+  engagementFunnel: {
+    pageViews: number;
+    sawHero: number;
+    ctaVisible: number;
+    ctaClicked: number;
+    emailSubmitted: number;
+    surveyStarted: number;
+    surveyCompleted: number;
+  };
+  // Section scroll depth
+  sectionScrollDepth: Array<{
+    section: string;
+    index: number;
+    count: number;
+  }>;
+  // CTA performance
+  ctaPerformance: Array<{
+    location: string;
+    visible: number;
+    clicked: number;
+    clickRate: number;
+  }>;
+  // Source breakdown
+  sourceBreakdown: Array<{
+    source: string;
+    pageViews: number;
+    ctaVisible: number;
+    ctaClicked: number;
+    emailSubmitted: number;
+    surveyStarted: number;
+    surveyCompleted: number;
+  }>;
+  // Original survey funnel
   funnel: {
     surveyStarted: number;
     surveyCompleted: number;
@@ -67,8 +65,12 @@ interface FunnelData {
   }>;
   journeys: Array<{
     email: string;
+    distinctId?: string;
+    source?: string;
     hasSurveyStarted: boolean;
     hasSurveyCompleted: boolean;
+    sectionsViewed?: string[];
+    maxSectionIndex?: number;
     surveyStartedAt?: string;
     surveyCompletedAt?: string;
   }>;
@@ -457,6 +459,17 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-brand-950 p-6">
       <div className="max-w-4xl mx-auto">
+        {/* Back Button */}
+        <a
+          href="/admin"
+          className="inline-flex items-center gap-2 text-brand-400 hover:text-brand-300 transition-colors mb-6"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          <span className="text-sm font-medium">Back to Admin Dashboard</span>
+        </a>
+
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-bold text-white">Analytics Reference</h1>
@@ -467,167 +480,6 @@ export default function AnalyticsPage() {
             Logout
           </button>
         </div>
-
-        {/* Quick Links */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4">Quick Links</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <a
-              href="https://us.posthog.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 rounded-xl bg-brand-900/50 border border-brand-800 hover:border-brand-600 transition-colors"
-            >
-              <span className="text-2xl">📊</span>
-              <div>
-                <p className="text-white font-medium">PostHog Dashboard</p>
-                <p className="text-brand-400 text-sm">View all analytics</p>
-              </div>
-            </a>
-            <a
-              href="https://us.posthog.com/insights/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 rounded-xl bg-brand-900/50 border border-brand-800 hover:border-brand-600 transition-colors"
-            >
-              <span className="text-2xl">🔬</span>
-              <div>
-                <p className="text-white font-medium">New Insight</p>
-                <p className="text-brand-400 text-sm">Create funnel or trend</p>
-              </div>
-            </a>
-          </div>
-        </section>
-
-        {/* Canonical Events */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            Canonical Events
-          </h2>
-          <div className="bg-brand-900/50 border border-brand-800 rounded-xl overflow-hidden">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-brand-800">
-                  <th className="text-left p-4 text-brand-300 font-medium">
-                    Event
-                  </th>
-                  <th className="text-left p-4 text-brand-300 font-medium">
-                    Purpose
-                  </th>
-                  <th className="text-left p-4 text-brand-300 font-medium">
-                    Properties
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {CANONICAL_EVENTS.map((event) => (
-                  <tr
-                    key={event.name}
-                    className="border-b border-brand-800/50 last:border-0"
-                  >
-                    <td className="p-4">
-                      <code className="text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded text-sm">
-                        {event.name}
-                      </code>
-                    </td>
-                    <td className="p-4 text-brand-200">{event.description}</td>
-                    <td className="p-4 text-brand-400 text-sm font-mono">
-                      {event.properties}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* Funnel Setup */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            Primary Funnel
-          </h2>
-          <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-            <div className="flex items-center gap-2 flex-wrap">
-              {FUNNEL_STEPS.map((step, i) => (
-                <div key={step} className="flex items-center gap-2">
-                  <code className="text-emerald-400 bg-emerald-400/10 px-3 py-1.5 rounded text-sm">
-                    {step}
-                  </code>
-                  {i < FUNNEL_STEPS.length - 1 && (
-                    <span className="text-brand-500">→</span>
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="text-brand-400 text-sm mt-3">
-              Break down by:{" "}
-              {BREAKDOWN_PROPERTIES.map((p) => (
-                <code key={p} className="text-brand-300 mx-1">
-                  {p}
-                </code>
-              ))}
-            </p>
-          </div>
-        </section>
-
-        {/* Key Insights to Build */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            Key Insights to Build
-          </h2>
-          <div className="space-y-3">
-            <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-              <p className="text-white font-medium">1. Conversion Funnel</p>
-              <p className="text-brand-400 text-sm mt-1">
-                email_submitted → vip_survey_started → vip_survey_completed
-              </p>
-            </div>
-            <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-              <p className="text-white font-medium">2. Funnel by Source</p>
-              <p className="text-brand-400 text-sm mt-1">
-                Same funnel, broken down by utm_source or utm_campaign
-              </p>
-            </div>
-            <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-              <p className="text-white font-medium">3. Time to Convert</p>
-              <p className="text-brand-400 text-sm mt-1">
-                Measure time from email_submitted → vip_survey_completed
-              </p>
-            </div>
-            <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-              <p className="text-white font-medium">4. CTA Performance</p>
-              <p className="text-brand-400 text-sm mt-1">
-                cta_primary_clicked broken down by cta_location
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* User Properties */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            User Properties (after survey)
-          </h2>
-          <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {[
-                "vip_status",
-                "interest_level",
-                "wellness_budget",
-                "backing_likelihood",
-                "heard_about_us",
-                "acquisition_source",
-              ].map((prop) => (
-                <code
-                  key={prop}
-                  className="text-brand-300 bg-brand-800/50 px-2 py-1 rounded text-sm"
-                >
-                  {prop}
-                </code>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* GHL Contacts */}
         <section>
@@ -690,6 +542,115 @@ export default function AnalyticsPage() {
             </div>
           </div>
         </section>
+
+        {/* Topline Summary */}
+        {contacts.length > 0 && (
+          <section className="mt-6">
+            {(() => {
+              // Calculate key metrics
+              const vipComplete = contacts.filter((c) =>
+                (c.tags || []).some((t) => t.toLowerCase() === "vip-survey-complete")
+              ).length;
+              const coldCount = contacts.length - vipComplete;
+
+              // Backing breakdown
+              const definiteCount = contacts.filter((c) =>
+                (c.tags || []).some((t) =>
+                  ["backing:definite", "backing:definitely", "launch-day-buyer"].includes(t.toLowerCase())
+                )
+              ).length;
+              const likelyCount = contacts.filter((c) =>
+                (c.tags || []).some((t) => t.toLowerCase() === "backing:likely")
+              ).length;
+              const maybeCount = contacts.filter((c) =>
+                (c.tags || []).some((t) =>
+                  ["backing:maybe", "fence-sitter"].includes(t.toLowerCase())
+                )
+              ).length;
+
+              // Budget field ID
+              const BUDGET_FIELD_ID = "sFHIAXD1FMc4n7gbTaCI";
+              const getBudget = (c: Contact) =>
+                c.customFields?.find((f) => f.id === BUDGET_FIELD_ID)?.value as string | undefined;
+
+              const withBudget = contacts.filter((c) => getBudget(c)).length;
+              const highValueBudgets = ["$750–$999", "$750-$999", "$1000–$1499", "$1000-$1499", "$1000+", "$1500+"];
+              const highValueCount = contacts.filter((c) => {
+                const b = getBudget(c);
+                return b && highValueBudgets.includes(b);
+              }).length;
+
+              // Phone collected
+              const withPhone = contacts.filter((c) => c.phone).length;
+
+              return (
+                <div className="bg-gradient-to-r from-brand-900/80 to-brand-900/50 border border-brand-700 rounded-2xl p-6">
+                  <h2 className="text-lg font-bold text-white mb-4">📊 Topline Summary</h2>
+                  
+                  {/* Main metrics row */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+                    <div className="text-center p-3 rounded-xl bg-brand-800/50">
+                      <p className="text-3xl font-bold text-white">{contacts.length}</p>
+                      <p className="text-xs text-brand-400 mt-1">Total Contacts</p>
+                    </div>
+                    <div className="text-center p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                      <p className="text-3xl font-bold text-emerald-400">{vipComplete}</p>
+                      <p className="text-xs text-brand-400 mt-1">VIP Survey Done</p>
+                    </div>
+                    <div className="text-center p-3 rounded-xl bg-gray-500/10 border border-gray-500/30">
+                      <p className="text-3xl font-bold text-gray-400">{coldCount}</p>
+                      <p className="text-xs text-brand-400 mt-1">Cold (No Survey)</p>
+                    </div>
+                    <div className="text-center p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                      <p className="text-3xl font-bold text-amber-400">{withBudget}</p>
+                      <p className="text-xs text-brand-400 mt-1">Budget Reported</p>
+                    </div>
+                    <div className="text-center p-3 rounded-xl bg-purple-500/10 border border-purple-500/30">
+                      <p className="text-3xl font-bold text-purple-400">{highValueCount}</p>
+                      <p className="text-xs text-brand-400 mt-1">High-Value ($750+)</p>
+                    </div>
+                    <div className="text-center p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+                      <p className="text-3xl font-bold text-cyan-400">{withPhone}</p>
+                      <p className="text-xs text-brand-400 mt-1">Phone Collected</p>
+                    </div>
+                  </div>
+
+                  {/* Backing intent breakdown */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-sm text-emerald-300">🎯 Definitely</span>
+                      <span className="text-xl font-bold text-emerald-400">{definiteCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-lime-500/10 border border-lime-500/20">
+                      <span className="text-sm text-lime-300">👍 Probably</span>
+                      <span className="text-xl font-bold text-lime-400">{likelyCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                      <span className="text-sm text-amber-300">🤔 Maybe</span>
+                      <span className="text-xl font-bold text-amber-400">{maybeCount}</span>
+                    </div>
+                  </div>
+
+                  {/* Conversion rate callout */}
+                  <div className="mt-4 p-3 rounded-xl bg-brand-800/30 border border-brand-700">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-brand-300">Survey Completion Rate</span>
+                      <span className="font-bold text-white">
+                        {contacts.length > 0 ? Math.round((vipComplete / contacts.length) * 100) : 0}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 bg-brand-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-lime-500 rounded-full"
+                        style={{ width: `${contacts.length > 0 ? (vipComplete / contacts.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
+        )}
 
         {/* Two-Layer Segments */}
         {segmentLayers && (
@@ -1381,16 +1342,16 @@ export default function AnalyticsPage() {
               // Note: $500-$749 and $750-$999 use en-dash (–) not hyphen (-)
               const BUDGET_RANGES = [
                 {
-                  values: ["<$499", "<$299"],
-                  label: "<$499",
-                  color: "gray",
-                  tier: "low",
+                  values: ["$1500+"],
+                  label: "$1500+",
+                  color: "emerald",
+                  tier: "whale",
                 },
                 {
-                  values: ["$500–$749", "$500-$749"],
-                  label: "$500–$749",
-                  color: "blue",
-                  tier: "mid",
+                  values: ["$1000–$1499", "$1000-$1499", "$1000+"],
+                  label: "$1000–$1499",
+                  color: "amber",
+                  tier: "premium",
                 },
                 {
                   values: ["$750–$999", "$750-$999"],
@@ -1399,10 +1360,16 @@ export default function AnalyticsPage() {
                   tier: "high",
                 },
                 {
-                  values: ["$1000+"],
-                  label: "$1000+",
-                  color: "amber",
-                  tier: "whale",
+                  values: ["$500–$749", "$500-$749"],
+                  label: "$500–$749",
+                  color: "blue",
+                  tier: "mid",
+                },
+                {
+                  values: ["<$499", "<$299", "$300-$499", "$300–$499", "Under $300"],
+                  label: "<$499",
+                  color: "gray",
+                  tier: "low",
                 },
               ];
 
@@ -1435,22 +1402,115 @@ export default function AnalyticsPage() {
               );
               const maxCount = Math.max(...budgetData.map((b) => b.count), 1);
 
-              // Calculate high-value totals
+              // Calculate high-value totals ($750+)
               const highValueContacts = budgetData
-                .filter((b) => b.tier === "high" || b.tier === "whale")
+                .filter((b) => b.tier === "high" || b.tier === "premium" || b.tier === "whale")
                 .reduce((acc, b) => acc + b.count, 0);
 
-              const highValueRevenuePotential = budgetData
-                .filter((b) => b.tier === "high" || b.tier === "whale")
-                .reduce((acc, b) => {
-                  const avgValue = b.tier === "whale" ? 1250 : 875;
-                  return acc + b.count * avgValue;
-                }, 0);
+              // ============================================
+              // ENHANCED REVENUE MODEL
+              // ============================================
+              
+              // Product pricing tiers
+              const PRODUCT_PRICES = {
+                superEarlyBird: 499,
+                earlyBird: 699,
+                retail: 999,
+              };
+
+              // Conversion rates by backing intent
+              // Based on typical crowdfunding/pre-order conversion patterns
+              const CONVERSION_RATES = {
+                definitely: { conservative: 0.50, expected: 0.70, optimistic: 0.85 },
+                likely: { conservative: 0.25, expected: 0.40, optimistic: 0.55 },
+                maybe: { conservative: 0.08, expected: 0.15, optimistic: 0.25 },
+                none: { conservative: 0.02, expected: 0.05, optimistic: 0.10 },
+              };
+
+              // Map budget tier to product price they'd likely purchase
+              const BUDGET_TO_PRICE: Record<string, { price: number; label: string }> = {
+                whale: { price: PRODUCT_PRICES.retail, label: "Retail ($999)" },
+                premium: { price: PRODUCT_PRICES.retail, label: "Retail ($999)" },
+                high: { price: PRODUCT_PRICES.earlyBird, label: "Early Bird ($699)" },
+                mid: { price: PRODUCT_PRICES.earlyBird, label: "Early Bird ($699)" },
+                low: { price: PRODUCT_PRICES.superEarlyBird, label: "Super Early ($499)" },
+              };
+
+              // Helper to determine backing intent from tags
+              const getBackingIntent = (contact: Contact): "definitely" | "likely" | "maybe" | "none" => {
+                const tags = (contact.tags || []).map(t => t.toLowerCase());
+                if (tags.some(t => ["backing:definite", "backing:definitely", "launch-day-buyer"].includes(t))) {
+                  return "definitely";
+                }
+                if (tags.some(t => t === "backing:likely")) {
+                  return "likely";
+                }
+                if (tags.some(t => ["backing:maybe", "fence-sitter"].includes(t))) {
+                  return "maybe";
+                }
+                return "none";
+              };
+
+              // Build detailed revenue data per contact with budget
+              const revenueDetails = budgetData.flatMap(range => 
+                range.contacts.map(contact => {
+                  const intent = getBackingIntent(contact);
+                  const priceInfo = BUDGET_TO_PRICE[range.tier] || BUDGET_TO_PRICE.low;
+                  const rates = CONVERSION_RATES[intent];
+                  
+                  return {
+                    contact,
+                    budgetTier: range.tier,
+                    budgetLabel: range.label,
+                    intent,
+                    price: priceInfo.price,
+                    priceLabel: priceInfo.label,
+                    conservative: priceInfo.price * rates.conservative,
+                    expected: priceInfo.price * rates.expected,
+                    optimistic: priceInfo.price * rates.optimistic,
+                    conversionRates: rates,
+                  };
+                })
+              );
+
+              // Calculate totals by scenario
+              const revenueTotals = {
+                conservative: revenueDetails.reduce((sum, r) => sum + r.conservative, 0),
+                expected: revenueDetails.reduce((sum, r) => sum + r.expected, 0),
+                optimistic: revenueDetails.reduce((sum, r) => sum + r.optimistic, 0),
+              };
+
+              // Breakdown by intent
+              const revenueByIntent = (["definitely", "likely", "maybe", "none"] as const).map(intent => {
+                const filtered = revenueDetails.filter(r => r.intent === intent);
+                return {
+                  intent,
+                  count: filtered.length,
+                  conservative: filtered.reduce((sum, r) => sum + r.conservative, 0),
+                  expected: filtered.reduce((sum, r) => sum + r.expected, 0),
+                  optimistic: filtered.reduce((sum, r) => sum + r.optimistic, 0),
+                };
+              });
+
+              // Breakdown by budget tier
+              const revenueByBudget = (["whale", "premium", "high", "mid", "low"] as const).map(tier => {
+                const filtered = revenueDetails.filter(r => r.budgetTier === tier);
+                const rangeInfo = budgetData.find(b => b.tier === tier);
+                return {
+                  tier,
+                  label: rangeInfo?.label || tier,
+                  count: filtered.length,
+                  priceLabel: BUDGET_TO_PRICE[tier]?.label || "N/A",
+                  conservative: filtered.reduce((sum, r) => sum + r.conservative, 0),
+                  expected: filtered.reduce((sum, r) => sum + r.expected, 0),
+                  optimistic: filtered.reduce((sum, r) => sum + r.optimistic, 0),
+                };
+              });
 
               return (
                 <div className="space-y-4">
                   {/* Summary Stats */}
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="bg-brand-900/50 border border-amber-500/30 rounded-xl p-4 text-center">
                       <p className="text-3xl font-bold text-amber-400">
                         {totalWithBudget}
@@ -1467,12 +1527,20 @@ export default function AnalyticsPage() {
                         High-Value ($750+)
                       </p>
                     </div>
-                    <div className="bg-brand-900/50 border border-emerald-500/30 rounded-xl p-4 text-center">
-                      <p className="text-3xl font-bold text-emerald-400">
-                        ${highValueRevenuePotential.toLocaleString()}
+                    <div className="bg-brand-900/50 border border-blue-500/30 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-blue-400">
+                        ${Math.round(revenueTotals.expected).toLocaleString()}
                       </p>
                       <p className="text-xs text-brand-400 mt-1">
-                        Potential Revenue
+                        Expected Revenue
+                      </p>
+                    </div>
+                    <div className="bg-brand-900/50 border border-emerald-500/30 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-emerald-400">
+                        ${Math.round(revenueTotals.optimistic).toLocaleString()}
+                      </p>
+                      <p className="text-xs text-brand-400 mt-1">
+                        Optimistic Revenue
                       </p>
                     </div>
                   </div>
@@ -1630,23 +1698,249 @@ export default function AnalyticsPage() {
                       </div>
                     ))}
 
-                  {/* Insight */}
-                  {totalWithBudget > 0 && (
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                      <p className="text-sm text-amber-200">
-                        💡{" "}
-                        <span className="font-semibold">
-                          {Math.round(
-                            (highValueContacts / totalWithBudget) * 100
-                          )}
-                          % of respondents
-                        </span>{" "}
-                        are high-value prospects ($750+), representing{" "}
-                        <span className="font-semibold">
-                          ${highValueRevenuePotential.toLocaleString()}
-                        </span>{" "}
-                        in potential revenue.
+                  {/* Revenue Model Explanation */}
+                  <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-xl p-5">
+                    <h3 className="text-lg font-bold text-white mb-4">📊 Revenue Projection Model</h3>
+                    
+                    {/* Three Scenarios */}
+                    <div className="grid grid-cols-3 gap-3 mb-6">
+                      <div className="bg-gray-800/50 rounded-lg p-3 text-center border border-gray-600/30">
+                        <p className="text-2xl font-bold text-gray-300">${Math.round(revenueTotals.conservative).toLocaleString()}</p>
+                        <p className="text-xs text-gray-500 mt-1">Conservative</p>
+                      </div>
+                      <div className="bg-blue-800/50 rounded-lg p-3 text-center border border-blue-500/50">
+                        <p className="text-2xl font-bold text-blue-300">${Math.round(revenueTotals.expected).toLocaleString()}</p>
+                        <p className="text-xs text-blue-400 mt-1">Expected</p>
+                      </div>
+                      <div className="bg-emerald-800/50 rounded-lg p-3 text-center border border-emerald-500/50">
+                        <p className="text-2xl font-bold text-emerald-300">${Math.round(revenueTotals.optimistic).toLocaleString()}</p>
+                        <p className="text-xs text-emerald-400 mt-1">Optimistic</p>
+                      </div>
+                    </div>
+
+                    {/* Formula Explanation */}
+                    <div className="bg-black/30 rounded-lg p-4 mb-4">
+                      <p className="text-sm text-brand-200 font-mono mb-2">
+                        <span className="text-purple-400">Revenue</span> = Σ (<span className="text-amber-400">Product Price</span> × <span className="text-emerald-400">Conversion Rate</span>)
                       </p>
+                      <p className="text-xs text-brand-400">
+                        For each contact: their budget determines which price tier they can afford, 
+                        and their backing intent determines their conversion probability.
+                      </p>
+                    </div>
+
+                    {/* Conversion Rates Table */}
+                    <div className="mb-4">
+                      <h4 className="text-sm font-semibold text-brand-200 mb-2">Conversion Rates by Backing Intent</h4>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="bg-black/20">
+                              <th className="text-left p-2 text-brand-400">Intent</th>
+                              <th className="text-center p-2 text-gray-400">Conservative</th>
+                              <th className="text-center p-2 text-blue-400">Expected</th>
+                              <th className="text-center p-2 text-emerald-400">Optimistic</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-emerald-300 font-medium">🎯 Definitely</td>
+                              <td className="p-2 text-center text-gray-300">50%</td>
+                              <td className="p-2 text-center text-blue-300 font-semibold">70%</td>
+                              <td className="p-2 text-center text-emerald-300">85%</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-lime-300 font-medium">👍 Likely</td>
+                              <td className="p-2 text-center text-gray-300">25%</td>
+                              <td className="p-2 text-center text-blue-300 font-semibold">40%</td>
+                              <td className="p-2 text-center text-emerald-300">55%</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-amber-300 font-medium">🤔 Maybe</td>
+                              <td className="p-2 text-center text-gray-300">8%</td>
+                              <td className="p-2 text-center text-blue-300 font-semibold">15%</td>
+                              <td className="p-2 text-center text-emerald-300">25%</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-gray-400 font-medium">❓ No Intent Tag</td>
+                              <td className="p-2 text-center text-gray-300">2%</td>
+                              <td className="p-2 text-center text-blue-300 font-semibold">5%</td>
+                              <td className="p-2 text-center text-emerald-300">10%</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Budget → Price Mapping */}
+                    <div className="mb-4">
+                      <h4 className="text-sm font-semibold text-brand-200 mb-2">Budget Tier → Assumed Purchase Price</h4>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="bg-black/20">
+                              <th className="text-left p-2 text-brand-400">Budget Reported</th>
+                              <th className="text-left p-2 text-brand-400">Can Afford</th>
+                              <th className="text-right p-2 text-brand-400">Price Used</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-emerald-300">$1,500+</td>
+                              <td className="p-2 text-brand-200">Retail + Accessories</td>
+                              <td className="p-2 text-right text-white font-mono">$999</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-amber-300">$1,000–$1,499</td>
+                              <td className="p-2 text-brand-200">Retail</td>
+                              <td className="p-2 text-right text-white font-mono">$999</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-purple-300">$750–$999</td>
+                              <td className="p-2 text-brand-200">Early Bird</td>
+                              <td className="p-2 text-right text-white font-mono">$699</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-blue-300">$500–$749</td>
+                              <td className="p-2 text-brand-200">Early Bird (stretch)</td>
+                              <td className="p-2 text-right text-white font-mono">$699</td>
+                            </tr>
+                            <tr className="border-t border-white/5">
+                              <td className="p-2 text-gray-400">&lt;$499</td>
+                              <td className="p-2 text-brand-200">Super Early Bird only</td>
+                              <td className="p-2 text-right text-white font-mono">$499</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Revenue Breakdown by Intent */}
+                  <div className="bg-brand-900/50 border border-emerald-500/30 rounded-xl p-4">
+                    <h3 className="text-sm font-semibold text-emerald-400 mb-4">💰 Revenue Breakdown by Backing Intent</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-black/20">
+                            <th className="text-left p-2 text-brand-400 text-xs">Intent</th>
+                            <th className="text-center p-2 text-brand-400 text-xs"># Contacts</th>
+                            <th className="text-right p-2 text-gray-400 text-xs">Conservative</th>
+                            <th className="text-right p-2 text-blue-400 text-xs">Expected</th>
+                            <th className="text-right p-2 text-emerald-400 text-xs">Optimistic</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {revenueByIntent.filter(r => r.count > 0).map(row => (
+                            <tr key={row.intent} className="border-t border-white/5">
+                              <td className="p-2 font-medium">
+                                {row.intent === "definitely" && <span className="text-emerald-300">🎯 Definitely</span>}
+                                {row.intent === "likely" && <span className="text-lime-300">👍 Likely</span>}
+                                {row.intent === "maybe" && <span className="text-amber-300">🤔 Maybe</span>}
+                                {row.intent === "none" && <span className="text-gray-400">❓ No Intent</span>}
+                              </td>
+                              <td className="p-2 text-center text-white">{row.count}</td>
+                              <td className="p-2 text-right text-gray-300 font-mono">${Math.round(row.conservative).toLocaleString()}</td>
+                              <td className="p-2 text-right text-blue-300 font-mono font-semibold">${Math.round(row.expected).toLocaleString()}</td>
+                              <td className="p-2 text-right text-emerald-300 font-mono">${Math.round(row.optimistic).toLocaleString()}</td>
+                            </tr>
+                          ))}
+                          <tr className="border-t-2 border-white/20 bg-black/20">
+                            <td className="p-2 font-bold text-white">TOTAL</td>
+                            <td className="p-2 text-center text-white font-bold">{revenueDetails.length}</td>
+                            <td className="p-2 text-right text-gray-200 font-mono font-bold">${Math.round(revenueTotals.conservative).toLocaleString()}</td>
+                            <td className="p-2 text-right text-blue-200 font-mono font-bold">${Math.round(revenueTotals.expected).toLocaleString()}</td>
+                            <td className="p-2 text-right text-emerald-200 font-mono font-bold">${Math.round(revenueTotals.optimistic).toLocaleString()}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    
+                    {/* Math explanation */}
+                    <div className="mt-3 p-3 bg-black/20 rounded-lg">
+                      <p className="text-xs text-brand-400">
+                        <span className="text-brand-200 font-semibold">Calculation:</span> Each row = (# contacts) × (avg price for their budget tier) × (conversion rate for their intent)
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Revenue Breakdown by Budget Tier */}
+                  <div className="bg-brand-900/50 border border-amber-500/30 rounded-xl p-4">
+                    <h3 className="text-sm font-semibold text-amber-400 mb-4">📈 Revenue Breakdown by Budget Tier</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-black/20">
+                            <th className="text-left p-2 text-brand-400 text-xs">Budget Tier</th>
+                            <th className="text-left p-2 text-brand-400 text-xs">Price Tier</th>
+                            <th className="text-center p-2 text-brand-400 text-xs">#</th>
+                            <th className="text-right p-2 text-gray-400 text-xs">Conservative</th>
+                            <th className="text-right p-2 text-blue-400 text-xs">Expected</th>
+                            <th className="text-right p-2 text-emerald-400 text-xs">Optimistic</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {revenueByBudget.filter(r => r.count > 0).map(row => {
+                            const tierColors: Record<string, string> = {
+                              whale: "text-emerald-300",
+                              premium: "text-amber-300",
+                              high: "text-purple-300",
+                              mid: "text-blue-300",
+                              low: "text-gray-400",
+                            };
+                            return (
+                              <tr key={row.tier} className="border-t border-white/5">
+                                <td className={`p-2 font-medium ${tierColors[row.tier] || "text-white"}`}>{row.label}</td>
+                                <td className="p-2 text-brand-300 text-xs">{row.priceLabel}</td>
+                                <td className="p-2 text-center text-white">{row.count}</td>
+                                <td className="p-2 text-right text-gray-300 font-mono">${Math.round(row.conservative).toLocaleString()}</td>
+                                <td className="p-2 text-right text-blue-300 font-mono font-semibold">${Math.round(row.expected).toLocaleString()}</td>
+                                <td className="p-2 text-right text-emerald-300 font-mono">${Math.round(row.optimistic).toLocaleString()}</td>
+                              </tr>
+                            );
+                          })}
+                          <tr className="border-t-2 border-white/20 bg-black/20">
+                            <td className="p-2 font-bold text-white" colSpan={2}>TOTAL</td>
+                            <td className="p-2 text-center text-white font-bold">{revenueDetails.length}</td>
+                            <td className="p-2 text-right text-gray-200 font-mono font-bold">${Math.round(revenueTotals.conservative).toLocaleString()}</td>
+                            <td className="p-2 text-right text-blue-200 font-mono font-bold">${Math.round(revenueTotals.expected).toLocaleString()}</td>
+                            <td className="p-2 text-right text-emerald-200 font-mono font-bold">${Math.round(revenueTotals.optimistic).toLocaleString()}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Key Insights */}
+                  {totalWithBudget > 0 && (
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-xl bg-gradient-to-r from-blue-500/10 to-emerald-500/10 border border-blue-500/30">
+                        <h4 className="text-sm font-bold text-white mb-2">📊 Key Insights</h4>
+                        <div className="space-y-2 text-sm">
+                          <p className="text-brand-200">
+                            • <span className="font-semibold text-purple-300">{highValueContacts}</span> contacts ({Math.round((highValueContacts / totalWithBudget) * 100)}%) reported budgets of <span className="text-purple-300">$750+</span>
+                          </p>
+                          <p className="text-brand-200">
+                            • <span className="font-semibold text-emerald-300">{revenueByIntent.find(r => r.intent === "definitely")?.count || 0}</span> contacts with budget are tagged as <span className="text-emerald-300">&quot;Definitely Backing&quot;</span>
+                          </p>
+                          <p className="text-brand-200">
+                            • Expected revenue from contacts with budgets: <span className="font-bold text-blue-300">${Math.round(revenueTotals.expected).toLocaleString()}</span>
+                          </p>
+                          <p className="text-brand-200">
+                            • Range: <span className="text-gray-400">${Math.round(revenueTotals.conservative).toLocaleString()}</span> → <span className="text-emerald-400">${Math.round(revenueTotals.optimistic).toLocaleString()}</span>
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {/* Note about contacts without budget */}
+                      {contacts.length - totalWithBudget > 0 && (
+                        <div className="p-3 rounded-lg bg-gray-800/30 border border-gray-700/30">
+                          <p className="text-xs text-gray-400">
+                            ⚠️ <span className="font-semibold">{contacts.length - totalWithBudget}</span> contacts have not reported a budget. 
+                            These are excluded from revenue projections. Consider sending them the VIP survey.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1982,6 +2276,55 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
 
+                  {/* Channel Efficiency Ranking */}
+                  {(() => {
+                    // Filter channels with at least 5 leads for meaningful efficiency data
+                    const qualifiedChannels = channelData.filter(c => c.count >= 5);
+                    const efficiencyRanked = [...qualifiedChannels]
+                      .map(c => ({
+                        ...c,
+                        efficiencyRate: c.count > 0 ? Math.round((c.highIntentCount / c.count) * 100) : 0,
+                      }))
+                      .sort((a, b) => b.efficiencyRate - a.efficiencyRate);
+
+                    if (efficiencyRanked.length === 0) return null;
+
+                    return (
+                      <div className="bg-gradient-to-r from-emerald-900/20 to-cyan-900/20 border border-emerald-500/30 rounded-xl p-4">
+                        <h3 className="text-sm font-semibold text-emerald-400 mb-3">
+                          🏆 Channel Efficiency (by high-intent rate)
+                        </h3>
+                        <p className="text-xs text-brand-500 mb-3">Minimum 5 leads required</p>
+                        <div className="space-y-2">
+                          {efficiencyRanked.map((channel, idx) => (
+                            <div key={channel.value} className="flex items-center justify-between p-2 rounded-lg bg-brand-800/30">
+                              <div className="flex items-center gap-3">
+                                <span
+                                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                                    idx === 0
+                                      ? "bg-yellow-500 text-black"
+                                      : idx === 1
+                                      ? "bg-gray-400 text-black"
+                                      : idx === 2
+                                      ? "bg-amber-700 text-white"
+                                      : "bg-brand-700 text-white"
+                                  }`}
+                                >
+                                  {idx + 1}
+                                </span>
+                                <span className="text-white font-medium">{channel.icon} {channel.label}</span>
+                              </div>
+                              <div className="flex items-center gap-4">
+                                <span className="text-brand-400 text-xs">{channel.count} leads</span>
+                                <span className="text-emerald-400 font-bold">{channel.efficiencyRate}%</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   {/* Insight */}
                   {totalAttributed > 0 &&
                     topChannel &&
@@ -2061,6 +2404,258 @@ export default function AnalyticsPage() {
 
           {funnelData && (
             <div className="space-y-4">
+              {/* Engagement Funnel - Full Funnel View */}
+              <div className="bg-gradient-to-r from-purple-900/30 to-cyan-900/30 border border-purple-500/30 rounded-xl p-5">
+                <h3 className="text-lg font-bold text-white mb-2">
+                  📊 Engagement Funnel (Last 30 Days)
+                </h3>
+                <p className="text-sm text-brand-400 mb-4">
+                  Full journey: Page View → Email → Survey Start → Survey Complete
+                </p>
+                
+                {/* Core Funnel Steps (reliable data) */}
+                <div className="flex flex-wrap items-center gap-2 mb-6">
+                  {[
+                    { label: "Page Views", value: funnelData.engagementFunnel.pageViews, color: "text-gray-300" },
+                    { label: "Email Submitted", value: funnelData.engagementFunnel.emailSubmitted, color: "text-lime-300" },
+                    { label: "Survey Started", value: funnelData.engagementFunnel.surveyStarted, color: "text-cyan-300" },
+                    { label: "Survey Complete", value: funnelData.engagementFunnel.surveyCompleted, color: "text-emerald-300" },
+                  ].map((step, i, arr) => (
+                    <div key={step.label} className="flex items-center gap-2">
+                      <div className="text-center p-3 rounded-lg bg-brand-800/50 min-w-[90px]">
+                        <p className={`text-2xl font-bold ${step.color}`}>{step.value}</p>
+                        <p className="text-[10px] text-brand-400 mt-1 leading-tight">{step.label}</p>
+                      </div>
+                      {i < arr.length - 1 && (
+                        <div className="flex flex-col items-center text-brand-500">
+                          <span className="text-sm">→</span>
+                          {arr[i + 1].value > 0 && step.value > 0 && (
+                            <span className="text-[10px] text-brand-500">
+                              {Math.round((arr[i + 1].value / step.value) * 100)}%
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Key Conversion Rates with Benchmarks */}
+                {(() => {
+                  // Calculate rates
+                  const pageToEmail = funnelData.engagementFunnel.pageViews > 0 
+                    ? (funnelData.engagementFunnel.emailSubmitted / funnelData.engagementFunnel.pageViews) * 100
+                    : 0;
+                  const emailToSurvey = funnelData.engagementFunnel.emailSubmitted > 0 
+                    ? (funnelData.engagementFunnel.surveyStarted / funnelData.engagementFunnel.emailSubmitted) * 100
+                    : 0;
+                  const surveyToComplete = funnelData.engagementFunnel.surveyStarted > 0 
+                    ? (funnelData.engagementFunnel.surveyCompleted / funnelData.engagementFunnel.surveyStarted) * 100
+                    : 0;
+                  const overall = funnelData.engagementFunnel.pageViews > 0 
+                    ? (funnelData.engagementFunnel.surveyCompleted / funnelData.engagementFunnel.pageViews) * 100
+                    : 0;
+
+                  // Benchmarks: { average, good, excellent }
+                  const benchmarks = {
+                    pageToEmail: { avg: 3.5, good: 10, excellent: 15, label: "Page → Email" },
+                    emailToSurvey: { avg: 50, good: 65, excellent: 80, label: "Email → Survey" },
+                    surveyToComplete: { avg: 60, good: 70, excellent: 85, label: "Survey → Complete" },
+                    overall: { avg: 2, good: 5, excellent: 8, label: "Overall" },
+                  };
+
+                  // Get performance tier and multiplier
+                  const getPerformance = (rate: number, bench: typeof benchmarks.pageToEmail) => {
+                    const multiplier = bench.avg > 0 ? rate / bench.avg : 0;
+                    if (rate >= bench.excellent) return { tier: "exceptional", color: "text-emerald-400", bg: "bg-emerald-500/20", border: "border-emerald-500/40", icon: "🔥", multiplier };
+                    if (rate >= bench.good) return { tier: "above average", color: "text-lime-400", bg: "bg-lime-500/20", border: "border-lime-500/40", icon: "✅", multiplier };
+                    if (rate >= bench.avg) return { tier: "average", color: "text-amber-400", bg: "bg-amber-500/20", border: "border-amber-500/40", icon: "📊", multiplier };
+                    return { tier: "below average", color: "text-red-400", bg: "bg-red-500/20", border: "border-red-500/40", icon: "⚠️", multiplier };
+                  };
+
+                  const metrics = [
+                    { key: "pageToEmail", rate: pageToEmail, bench: benchmarks.pageToEmail },
+                    { key: "emailToSurvey", rate: emailToSurvey, bench: benchmarks.emailToSurvey },
+                    { key: "surveyToComplete", rate: surveyToComplete, bench: benchmarks.surveyToComplete },
+                    { key: "overall", rate: overall, bench: benchmarks.overall },
+                  ];
+
+                  // Find weakest step for improvement suggestion
+                  const weakest = metrics.reduce((min, m) => {
+                    const mPerf = getPerformance(m.rate, m.bench);
+                    const minPerf = getPerformance(min.rate, min.bench);
+                    return mPerf.multiplier < minPerf.multiplier ? m : min;
+                  });
+
+                  return (
+                    <div className="space-y-4">
+                      <p className="text-sm text-white font-semibold uppercase tracking-wider">
+                        Conversion Rate Benchmarks
+                      </p>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        {metrics.map((m) => {
+                          const perf = getPerformance(m.rate, m.bench);
+                          return (
+                            <div key={m.key} className={`${perf.bg} border ${perf.border} rounded-xl p-4`}>
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm text-white font-medium">{m.bench.label}</span>
+                                <span className="text-lg">{perf.icon}</span>
+                              </div>
+                              <p className={`text-3xl font-bold ${perf.color}`}>
+                                {m.rate.toFixed(1)}%
+                              </p>
+                              <div className="flex items-center justify-between mt-2">
+                                <span className="text-xs text-brand-200">
+                                  avg: {m.bench.avg}%
+                                </span>
+                                <span className={`text-sm font-bold ${perf.color}`}>
+                                  {perf.multiplier.toFixed(1)}x
+                                </span>
+                              </div>
+                              <p className="text-xs text-brand-200 mt-2 capitalize font-medium">{perf.tier}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Improvement suggestion */}
+                      {weakest && (
+                        <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                          <p className="text-base text-amber-200">
+                            💡 <span className="font-bold text-amber-100">Focus area:</span> {weakest.bench.label} is your weakest step at{" "}
+                            <span className="font-bold">{getPerformance(weakest.rate, weakest.bench).multiplier.toFixed(1)}x</span> average.
+                            {weakest.key === "pageToEmail" && " Consider improving CTA visibility or copy."}
+                            {weakest.key === "emailToSurvey" && " Try sending a follow-up reminder email."}
+                            {weakest.key === "surveyToComplete" && " Survey may be too long or complex."}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Section Scroll Depth */}
+              {funnelData.sectionScrollDepth && funnelData.sectionScrollDepth.length > 0 && (
+                <div className="bg-brand-900/50 border border-cyan-500/30 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold text-cyan-400 mb-4">
+                    📜 Section Scroll Depth
+                  </h3>
+                  <div className="space-y-2">
+                    {funnelData.sectionScrollDepth.sort((a, b) => a.index - b.index).map((section) => {
+                      const maxCount = Math.max(...funnelData.sectionScrollDepth.map(s => s.count));
+                      const pct = maxCount > 0 ? Math.round((section.count / maxCount) * 100) : 0;
+                      return (
+                        <div key={section.section} className="flex items-center gap-3">
+                          <span className="text-brand-400 text-xs w-32 truncate capitalize">
+                            {section.section.replace(/_/g, " ")}
+                          </span>
+                          <div className="flex-1 h-4 bg-brand-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="text-white font-medium text-sm w-12 text-right">
+                            {section.count}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* CTA Performance */}
+              {funnelData.ctaPerformance && funnelData.ctaPerformance.length > 0 && (
+                <div className="bg-brand-900/50 border border-purple-500/30 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold text-purple-400 mb-4">
+                    🎯 CTA Performance
+                  </h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-black/20">
+                          <th className="text-left p-2 text-brand-400 text-xs">Location</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Visible</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Clicked</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Click Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {funnelData.ctaPerformance.map((cta) => (
+                          <tr key={cta.location} className="border-t border-white/5">
+                            <td className="p-2 text-brand-200 capitalize">{cta.location.replace(/_/g, " ")}</td>
+                            <td className="p-2 text-center text-white">{cta.visible}</td>
+                            <td className="p-2 text-center text-white">{cta.clicked}</td>
+                            <td className="p-2 text-center">
+                              <span className={`font-bold ${
+                                cta.clickRate >= 20 ? "text-emerald-400" :
+                                cta.clickRate >= 10 ? "text-amber-400" :
+                                "text-red-400"
+                              }`}>
+                                {cta.clickRate}%
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Source Breakdown */}
+              {funnelData.sourceBreakdown && funnelData.sourceBreakdown.length > 0 && (
+                <div className="bg-brand-900/50 border border-indigo-500/30 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold text-indigo-400 mb-4">
+                    📈 Engagement Funnel by Source
+                  </h3>
+                  <p className="text-xs text-brand-500 mb-3">Compare conversion rates across acquisition channels</p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-black/20">
+                          <th className="text-left p-2 text-brand-400 text-xs">Source</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Views</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">CTA</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Email</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Survey</th>
+                          <th className="text-center p-2 text-brand-400 text-xs">Complete</th>
+                          <th className="text-center p-2 text-emerald-400 text-xs">Conv %</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {funnelData.sourceBreakdown.slice(0, 10).map((source) => {
+                          const convRate = source.pageViews > 0 
+                            ? Math.round((source.surveyCompleted / source.pageViews) * 100)
+                            : 0;
+                          return (
+                            <tr key={source.source} className="border-t border-white/5">
+                              <td className="p-2 text-brand-200 font-medium">{source.source}</td>
+                              <td className="p-2 text-center text-white">{source.pageViews}</td>
+                              <td className="p-2 text-center text-purple-300">{source.ctaClicked}</td>
+                              <td className="p-2 text-center text-lime-300">{source.emailSubmitted}</td>
+                              <td className="p-2 text-center text-cyan-300">{source.surveyStarted}</td>
+                              <td className="p-2 text-center text-emerald-300">{source.surveyCompleted}</td>
+                              <td className="p-2 text-center">
+                                <span className={`font-bold ${
+                                  convRate >= 5 ? "text-emerald-400" :
+                                  convRate >= 2 ? "text-amber-400" :
+                                  "text-gray-400"
+                                }`}>
+                                  {convRate}%
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
               {/* Overall Funnel */}
               <div className="bg-brand-900/50 border border-cyan-500/30 rounded-xl p-4">
                 <h3 className="text-sm font-semibold text-cyan-400 mb-4">
@@ -2190,9 +2785,11 @@ export default function AnalyticsPage() {
 
                 {segmentLayers &&
                   (() => {
-                    // Create a map of email -> journey data
+                    // Create a map of email -> journey data (filter out journeys without email)
                     const journeyMap = new Map(
-                      funnelData.journeys.map((j) => [j.email.toLowerCase(), j])
+                      funnelData.journeys
+                        .filter((j) => j.email)
+                        .map((j) => [j.email!.toLowerCase(), j])
                     );
 
                     // Calculate funnel metrics for each persona

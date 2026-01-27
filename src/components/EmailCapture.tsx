@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
-import { trackEmailSubmitted, identifyUser } from "@/lib/analytics";
+import { trackEmailSubmitted, identifyUser, observeCTAVisibility } from "@/lib/analytics";
 
 // Meta Pixel fbq type declaration
 declare global {
@@ -47,9 +47,15 @@ export default function EmailCapture({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const ctaRef = useRef<HTMLButtonElement>(null);
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const isValidEmail = emailRegex.test(email);
+
+  // Track when CTA becomes visible
+  useEffect(() => {
+    return observeCTAVisibility(ctaRef.current, analyticsSource, "Get Launch Updates");
+  }, [analyticsSource]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,6 +230,7 @@ export default function EmailCapture({
 
             {/* Submit button */}
             <button
+              ref={ctaRef}
               type="submit"
               disabled={submitting || !isValidEmail}
               className={`w-full py-3.5 px-6 rounded-xl font-extrabold text-[15px] transition-all duration-300 relative overflow-hidden group
