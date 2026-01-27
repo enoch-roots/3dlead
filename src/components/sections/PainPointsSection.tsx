@@ -140,7 +140,7 @@ export default function PainPointsSection() {
                   corrected
                 </span>
                 <span
-                  className="absolute inset-x-0 bottom-1 h-2 md:h-3 bg-gradient-to-r from-emerald-500/15 via-emerald-400/20 to-emerald-500/15 -skew-x-3 rounded-sm group-hover:from-emerald-500/25 group-hover:via-emerald-400/30 group-hover:to-emerald-500/25 transition-all"
+                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-emerald-400/20 blur-xl rounded-full group-hover:bg-emerald-400/30 transition-all"
                   aria-hidden="true"
                 />
               </span>

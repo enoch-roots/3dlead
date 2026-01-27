@@ -52,7 +52,9 @@ export type CanonicalEvent =
   | "email_submitted"
   | "vip_survey_started"
   | "vip_survey_completed"
-  | "cta_primary_clicked";
+  | "cta_primary_clicked"
+  | "cta_visible"
+  | "section_viewed";
 
 interface EmailSubmittedProperties {
   source: "hero" | "bottom_cta" | "modal" | "nav" | "private_demo";
@@ -78,11 +80,23 @@ interface CTAClickedProperties {
   cta_text: string;
 }
 
+interface CTAVisibleProperties {
+  cta_location: string;
+  cta_text: string;
+}
+
+interface SectionViewedProperties {
+  section_name: string;
+  section_index: number;
+}
+
 type EventProperties = {
   email_submitted: EmailSubmittedProperties;
   vip_survey_started: SurveyStartedProperties;
   vip_survey_completed: SurveyCompletedProperties;
   cta_primary_clicked: CTAClickedProperties;
+  cta_visible: CTAVisibleProperties;
+  section_viewed: SectionViewedProperties;
 };
 
 // ============================================================================
@@ -425,4 +439,105 @@ export function trackCTAClicked(location: string, text: string): void {
     cta_location: location,
     cta_text: text,
   });
+}
+
+// ============================================================================
+// ENGAGEMENT FUNNEL TRACKING
+// ============================================================================
+
+// Track which CTAs have already been marked as visible (prevent duplicates)
+const visibleCTAs = new Set<string>();
+
+/**
+ * Track when a CTA becomes visible in the viewport.
+ * Uses a Set to prevent duplicate tracking within the same session.
+ */
+export function trackCTAVisible(location: string, text: string): void {
+  const key = `${location}:${text}`;
+  if (visibleCTAs.has(key)) return;
+  
+  visibleCTAs.add(key);
+  trackEvent("cta_visible", {
+    cta_location: location,
+    cta_text: text,
+  });
+}
+
+// Track which sections have already been viewed (prevent duplicates)
+const viewedSections = new Set<string>();
+
+/**
+ * Track when a section becomes visible in the viewport.
+ * Uses a Set to prevent duplicate tracking within the same session.
+ */
+export function trackSectionViewed(sectionName: string, sectionIndex: number): void {
+  if (viewedSections.has(sectionName)) return;
+  
+  viewedSections.add(sectionName);
+  trackEvent("section_viewed", {
+    section_name: sectionName,
+    section_index: sectionIndex,
+  });
+}
+
+/**
+ * Create an IntersectionObserver callback for tracking CTA visibility.
+ * Usage: 
+ *   const ref = useRef<HTMLButtonElement>(null);
+ *   useEffect(() => {
+ *     return observeCTAVisibility(ref.current, "hero", "Join Waitlist");
+ *   }, []);
+ */
+export function observeCTAVisibility(
+  element: HTMLElement | null,
+  location: string,
+  text: string
+): (() => void) | undefined {
+  if (!element || typeof IntersectionObserver === "undefined") return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          trackCTAVisible(location, text);
+          observer.disconnect(); // Only track once
+        }
+      });
+    },
+    { threshold: 0.5 } // 50% visible
+  );
+
+  observer.observe(element);
+  return () => observer.disconnect();
+}
+
+/**
+ * Create an IntersectionObserver callback for tracking section visibility.
+ * Usage:
+ *   const ref = useRef<HTMLElement>(null);
+ *   useEffect(() => {
+ *     return observeSectionVisibility(ref.current, "hero", 0);
+ *   }, []);
+ */
+export function observeSectionVisibility(
+  element: HTMLElement | null,
+  sectionName: string,
+  sectionIndex: number
+): (() => void) | undefined {
+  if (!element || typeof IntersectionObserver === "undefined") return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          trackSectionViewed(sectionName, sectionIndex);
+          observer.disconnect(); // Only track once
+        }
+      });
+    },
+    { threshold: 0.3 } // 30% visible (sections are larger)
+  );
+
+  observer.observe(element);
+  return () => observer.disconnect();
 }

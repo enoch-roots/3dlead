@@ -1,6 +1,7 @@
 "use client";
 
 import FadeIn from "@/components/FadeIn";
+import { trackCTAClicked } from "@/lib/analytics";
 
 interface PricingCardProps {
   onOpenModal: () => void;
@@ -43,7 +44,10 @@ export default function PricingCard({ onOpenModal }: PricingCardProps) {
         </div>
 
         <button
-          onClick={onOpenModal}
+          onClick={() => {
+            trackCTAClicked("pricing_card", "Join The Waitlist");
+            onOpenModal();
+          }}
           className="inline-flex items-center gap-2 px-10 py-4 rounded-xl font-bold text-lg
             bg-gradient-to-r from-brand-600 to-brand-400 text-white
             shadow-[0_4px_30px_rgba(99,99,216,0.5)]

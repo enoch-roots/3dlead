@@ -1,0 +1,36 @@
+---
+description: CRITICAL - Never run git commands without explicit permission
+alwaysApply: true
+---
+
+# No Git Commands
+
+**NEVER run git commands.** This is a hard rule with no exceptions.
+
+## Forbidden Actions
+
+- `git checkout` - DESTROYS uncommitted work
+- `git reset` - DESTROYS uncommitted work  
+- `git clean` - DESTROYS files
+- `git stash` - Can lose work
+- `git rebase` - Can rewrite history
+- `git commit` - Only user commits
+- `git push` - Only user pushes
+- `git pull` - Only user pulls
+- `git merge` - Only user merges
+- ANY git command
+
+## Why This Rule Exists
+
+A destructive `git checkout HEAD --` command was run that reverted a file to its last committed state, erasing hours of uncommitted improvements. This caused significant data loss and frustration.
+
+## What To Do Instead
+
+1. **Need to see git status?** Ask the user to run it
+2. **Need to commit?** Ask the user to commit
+3. **Need to revert?** Ask the user what they want to revert
+4. **Need any git operation?** Ask the user to do it themselves
+
+## No Exceptions
+
+Even if the user asks you to run a git command, remind them of this rule and ask them to run it themselves. The risk of data loss is too high.

@@ -273,20 +273,18 @@ const ProductInspector = forwardRef<ProductInspectorRef>(function ProductInspect
         {hotspots.map((hotspot) => {
           // Color themes matching the bullet points in EngineeredSection
           // Green = Multi-Layer Sleep System (#7dd3a8), Purple = All-Natural Materials (brand-500)
-          const pillColors: Record<string, { bg: string; border: string; hoverBg: string; hoverBorder: string; glow: string }> = {
+          const pillColors: Record<string, { bg: string; border: string; hoverBg: string; hoverBorder: string }> = {
             green: {
-              bg: "bg-black/30 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
+              bg: "bg-black/40 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
               border: "border-[#4ade80]/50",
-              hoverBg: "group-hover:bg-black/40",
+              hoverBg: "group-hover:bg-black/50",
               hoverBorder: "group-hover:border-[#4ade80]/80",
-              glow: "group-hover:shadow-[0_0_25px_rgba(74,222,128,0.5),0_6px_20px_rgba(0,0,0,0.5)]",
             },
             purple: {
-              bg: "bg-black/30 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
+              bg: "bg-black/40 shadow-[0_4px_12px_rgba(0,0,0,0.4)]",
               border: "border-brand-400/50",
-              hoverBg: "group-hover:bg-black/40",
+              hoverBg: "group-hover:bg-black/50",
               hoverBorder: "group-hover:border-brand-400/80",
-              glow: "group-hover:shadow-[0_0_20px_rgba(99,99,216,0.5),0_6px_20px_rgba(0,0,0,0.5)]",
             },
           };
           const colors = pillColors[hotspot.pillColor || "green"];
@@ -295,7 +293,7 @@ const ProductInspector = forwardRef<ProductInspectorRef>(function ProductInspect
             <button
               key={hotspot.id}
               onClick={() => handleHotspotClick(hotspot)}
-              className="absolute group cursor-pointer"
+              className="absolute group cursor-pointer outline-none focus:outline-none"
               style={{
                 left: `${hotspot.x}%`,
                 top: `${hotspot.y}%`,
@@ -325,15 +323,14 @@ const ProductInspector = forwardRef<ProductInspectorRef>(function ProductInspect
                   transition-all duration-300"
                 />
               </div>
-              {/* Label pill - always visible, glows on hover */}
+              {/* Label pill - always visible */}
               <span
                 className={`absolute left-1/2 -translate-x-1/2 -top-3 
                 px-3 py-1.5 rounded-full backdrop-blur-md 
                 text-sm text-white font-bold whitespace-nowrap
-                shadow-[0_2px_10px_rgba(0,0,0,0.2)]
-                group-hover:text-white group-hover:scale-105
+                group-hover:scale-105
                 transition-all duration-300
-                ${colors.bg} ${colors.border} ${colors.hoverBg} ${colors.hoverBorder} ${colors.glow}`}
+                ${colors.bg} ${colors.border} ${colors.hoverBg} ${colors.hoverBorder}`}
               >
                 {hotspot.title}
               </span>
