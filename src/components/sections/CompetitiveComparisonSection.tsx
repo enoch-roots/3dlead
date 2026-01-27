@@ -229,29 +229,35 @@ export default function CompetitiveComparisonSection() {
         {/* Section Handoff - entire block is clickable */}
         <FadeIn delay={400} className="mt-16 md:mt-20">
           <button
-            onClick={() => {
-              const section = document.getElementById(
-                "competitive-comparison-section",
-              );
-              const nextSection =
-                section?.nextElementSibling as HTMLElement | null;
+            onClick={(e) => {
+              e.preventDefault();
+              const nextSection = document.getElementById("comparison-table-section");
               if (nextSection) {
-                const yOffset = -20; // Small offset for better alignment
+                const yOffset = -20;
                 const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
                 window.scrollTo({ top: y, behavior: "smooth" });
               }
             }}
-            className="w-full text-center cursor-pointer group"
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              const nextSection = document.getElementById("comparison-table-section");
+              if (nextSection) {
+                const yOffset = -20;
+                const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: "smooth" });
+              }
+            }}
+            className="w-full text-center cursor-pointer touch-manipulation"
             aria-label="Scroll to next section"
           >
-            <p className="inline-block text-xl md:text-2xl lg:text-3xl font-display font-medium text-brand-200/80 leading-relaxed group-hover:text-brand-200 transition-colors">
+            <p className="inline-block text-xl md:text-2xl lg:text-3xl font-display font-medium text-brand-100 leading-relaxed">
               Most people use these as{" "}
               <span className="relative inline-block">
-                <span className="relative z-10 text-white font-semibold group-hover:text-brand-100 transition-colors">
+                <span className="relative z-10 text-white font-semibold">
                   separate products
                 </span>
                 <span
-                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-brand-400/25 blur-xl rounded-full group-hover:bg-brand-400/35 transition-all"
+                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-brand-400/30 blur-xl rounded-full"
                   aria-hidden="true"
                 />
               </span>
@@ -260,7 +266,7 @@ export default function CompetitiveComparisonSection() {
             {/* Animated arrow pointing down */}
             <div className="mt-6 flex justify-center">
               <svg
-                className="w-6 h-6 text-brand-400/60 animate-bounce group-hover:text-brand-400 transition-colors"
+                className="w-6 h-6 text-brand-400 animate-bounce"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

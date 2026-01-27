@@ -114,33 +114,41 @@ export default function PainPointsSection() {
         {/* Footer text - clickable handoff to next section */}
         <FadeIn delay={400} className="mt-12 md:mt-16">
           <button
-            onClick={() => {
-              const section = document.getElementById("learn-more");
-              const nextSection =
-                section?.nextElementSibling as HTMLElement | null;
+            onClick={(e) => {
+              e.preventDefault();
+              const nextSection = document.getElementById("three-tech");
               if (nextSection) {
-                const yOffset = -20; // Small offset for better alignment
+                const yOffset = -20;
                 const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
                 window.scrollTo({ top: y, behavior: "smooth" });
               }
             }}
-            className="w-full text-center cursor-pointer group"
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              const nextSection = document.getElementById("three-tech");
+              if (nextSection) {
+                const yOffset = -20;
+                const y = nextSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: "smooth" });
+              }
+            }}
+            className="w-full text-center cursor-pointer touch-manipulation"
             aria-label="Scroll to next section"
           >
-            <p className="text-lg md:text-xl lg:text-2xl font-medium text-brand-200/80 mb-6 group-hover:text-brand-200 transition-colors">
+            <p className="text-lg md:text-xl lg:text-2xl font-medium text-brand-100 mb-6">
               These aren&apos;t voluntary habits —<br className="hidden md:block" />
-              <span className="text-white/90">
+              <span className="text-white">
                 they&apos;re physiological bottlenecks.
               </span>
             </p>
-            <p className="text-2xl md:text-3xl lg:text-4xl font-display font-semibold text-brand-200/90 group-hover:text-white transition-colors">
+            <p className="text-2xl md:text-3xl lg:text-4xl font-display font-semibold text-white">
               They can be{" "}
               <span className="relative inline-block">
-                <span className="relative z-10 text-emerald-400 group-hover:text-emerald-300 transition-colors">
+                <span className="relative z-10 text-emerald-400">
                   corrected
                 </span>
                 <span
-                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-emerald-400/20 blur-xl rounded-full group-hover:bg-emerald-400/30 transition-all"
+                  className="absolute inset-x-[-8px] -bottom-1 top-1/2 bg-emerald-400/25 blur-xl rounded-full"
                   aria-hidden="true"
                 />
               </span>
@@ -149,7 +157,7 @@ export default function PainPointsSection() {
             {/* Animated arrow pointing down */}
             <div className="mt-6 flex justify-center">
               <svg
-                className="w-7 h-7 text-emerald-400/50 animate-bounce group-hover:text-emerald-400 transition-colors"
+                className="w-7 h-7 text-emerald-400 animate-bounce"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
