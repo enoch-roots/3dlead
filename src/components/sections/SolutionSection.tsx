@@ -87,7 +87,7 @@ export default function SolutionSection() {
             delay={200}
             className="relative flex items-center justify-center mt-8 lg:mt-0"
           >
-            <div className="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px] lg:w-[580px] lg:h-[580px]">
+            <div className="relative w-[92vw] h-[92vw] max-w-[420px] max-h-[420px] sm:w-[420px] sm:h-[420px] md:w-[500px] md:h-[500px] lg:w-[580px] lg:h-[580px]">
               {/* Outer glow ring - blurs outward from edge */}
               <div
                 className="absolute inset-0 rounded-full
