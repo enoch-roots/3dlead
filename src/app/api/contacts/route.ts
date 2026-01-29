@@ -1,6 +1,27 @@
 import { NextResponse } from "next/server";
 import axios from "axios";
 
+interface GHLContact {
+  id: string;
+  email?: string;
+  phone?: string;
+  firstName?: string;
+  lastName?: string;
+  dateAdded?: string;
+  tags?: string[];
+  customFields?: Array<{ id: string; value?: string; field_value?: string }>;
+}
+
+interface GHLSearchResponse {
+  contacts: GHLContact[];
+  total?: number;
+  meta?: {
+    total?: number;
+    nextPageUrl?: string;
+    startAfterId?: string;
+  };
+}
+
 export async function GET() {
   const apiKey = process.env.GOHIGHLEVEL_API_KEY;
   const locationId = process.env.GOHIGHLEVEL_LOCATION_ID;
@@ -13,28 +34,49 @@ export async function GET() {
   }
 
   try {
-    // Use LeadConnector v2 API for searching contacts
-    const response = await axios.post(
-      `https://services.leadconnectorhq.com/contacts/search`,
-      {
-        locationId,
-        // Get all contacts, sorted by most recent
-        pageLimit: 100,
-        sort: [{ field: "dateAdded", direction: "desc" }],
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          Version: "2021-07-28",
+    const allContacts: GHLContact[] = [];
+    let pageNum = 1;
+    const maxPages = 30; // Safety limit (up to 3000 contacts)
+    let hasMore = true;
+
+    // Paginate through all contacts using page number
+    while (hasMore && pageNum <= maxPages) {
+      const response = await axios.post<GHLSearchResponse>(
+        `https://services.leadconnectorhq.com/contacts/search`,
+        {
+          locationId,
+          page: pageNum,
+          pageLimit: 100,
+          sort: [{ field: "dateAdded", direction: "desc" }],
         },
-        timeout: 15000,
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            Version: "2021-07-28",
+          },
+          timeout: 15000,
+        }
+      );
+
+      const contacts = response.data.contacts || [];
+      allContacts.push(...contacts);
+
+      console.log(`[Contacts API] Fetched page ${pageNum}: ${contacts.length} contacts (total so far: ${allContacts.length})`);
+
+      // Check if there are more pages
+      if (contacts.length < 100) {
+        hasMore = false;
+      } else {
+        pageNum++;
       }
-    );
+    }
+
+    console.log(`[Contacts API] Total contacts fetched: ${allContacts.length} in ${pageNum} pages`);
 
     return NextResponse.json({
-      contacts: response.data.contacts || [],
-      total: response.data.total || 0,
+      contacts: allContacts,
+      total: allContacts.length,
     });
   } catch (error) {
     if (axios.isAxiosError(error)) {

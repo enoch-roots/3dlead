@@ -466,32 +466,36 @@ export class GoHighLevelClient {
   }
 
   /**
-   * List all contacts with pagination
+   * List contacts with pagination (single page)
    */
   async listContacts(options: {
     limit?: number;
     offset?: number;
+    startAfterId?: string;
     query?: string;
-  } = {}): Promise<{ contacts: GoHighLevelContact[]; total: number }> {
-    const { limit = 100, offset = 0, query } = options;
+  } = {}): Promise<{ contacts: GoHighLevelContact[]; total: number; nextPageUrl?: string; startAfterId?: string }> {
+    const { limit = 100, offset = 0, startAfterId, query } = options;
     
     try {
       if (this.isV2) {
         // v2 API: GET /contacts/ with locationId as query param
+        // v2 uses cursor-based pagination with startAfterId
         const response = await this.client.get<{
           contacts: GoHighLevelContact[];
-          meta?: { total?: number };
+          meta?: { total?: number; nextPageUrl?: string; startAfterId?: string };
         }>(`/contacts/`, {
           params: {
             locationId: this.locationId,
             limit,
-            startAfterId: offset > 0 ? undefined : undefined, // v2 uses cursor, not offset
+            ...(startAfterId && { startAfterId }),
             ...(query && { query }),
           },
         });
         return {
           contacts: response.data.contacts || [],
           total: response.data.meta?.total || response.data.contacts?.length || 0,
+          nextPageUrl: response.data.meta?.nextPageUrl,
+          startAfterId: response.data.meta?.startAfterId,
         };
       } else {
         // v1 API uses GET /contacts/
@@ -520,6 +524,71 @@ export class GoHighLevelClient {
       }
       throw error;
     }
+  }
+
+  /**
+   * Fetch ALL contacts with automatic pagination
+   * This handles both v1 (offset-based) and v2 (cursor-based) pagination
+   */
+  async listAllContacts(options: {
+    query?: string;
+    maxPages?: number; // Safety limit, default 20 (2000 contacts)
+  } = {}): Promise<{ contacts: GoHighLevelContact[]; total: number }> {
+    const { query, maxPages = 20 } = options;
+    const allContacts: GoHighLevelContact[] = [];
+    let pageCount = 0;
+    let total = 0;
+
+    if (this.isV2) {
+      // v2: cursor-based pagination
+      let startAfterId: string | undefined;
+      
+      while (pageCount < maxPages) {
+        const result = await this.listContacts({
+          limit: 100,
+          startAfterId,
+          query,
+        });
+        
+        allContacts.push(...result.contacts);
+        total = result.total || allContacts.length;
+        pageCount++;
+        
+        console.log(`[GHL] Fetched page ${pageCount}: ${result.contacts.length} contacts (total so far: ${allContacts.length})`);
+        
+        // Check if there are more pages
+        if (!result.startAfterId || result.contacts.length < 100) {
+          break;
+        }
+        startAfterId = result.startAfterId;
+      }
+    } else {
+      // v1: offset-based pagination
+      let offset = 0;
+      
+      while (pageCount < maxPages) {
+        const result = await this.listContacts({
+          limit: 100,
+          offset,
+          query,
+        });
+        
+        allContacts.push(...result.contacts);
+        total = result.total || allContacts.length;
+        pageCount++;
+        
+        console.log(`[GHL] Fetched page ${pageCount}: ${result.contacts.length} contacts (total so far: ${allContacts.length})`);
+        
+        // Check if there are more pages
+        if (result.contacts.length < 100 || allContacts.length >= total) {
+          break;
+        }
+        offset += 100;
+      }
+    }
+
+    console.log(`[GHL] Total contacts fetched: ${allContacts.length} in ${pageCount} pages`);
+    return { contacts: allContacts, total };
   }
 }
 

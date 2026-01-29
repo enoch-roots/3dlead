@@ -52,34 +52,12 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Fetch all contacts from GHL (up to 1000)
-    let allGhlContacts: Array<{
-      id: string;
-      email?: string;
-      phone?: string;
-      firstName?: string;
-      lastName?: string;
-      customField?: Record<string, unknown>;
-      tags?: string[];
-    }> = [];
-    
-    let offset = 0;
-    const batchSize = 100;
-    const maxContacts = 1000;
-    let hasMore = true;
+    // Fetch ALL contacts from GHL with proper pagination
+    const { contacts: allGhlContacts, total } = await ghlClient.listAllContacts({
+      maxPages: 30, // Up to 3000 contacts
+    });
 
-    while (hasMore && allGhlContacts.length < maxContacts) {
-      const { contacts, total } = await ghlClient.listContacts({
-        limit: batchSize,
-        offset,
-      });
-      
-      allGhlContacts = allGhlContacts.concat(contacts);
-      offset += contacts.length;
-      hasMore = offset < total && contacts.length === batchSize;
-    }
-
-    console.log(`[Backfill] Fetched ${allGhlContacts.length} contacts from GHL`);
+    console.log(`[Backfill] Fetched ${allGhlContacts.length} contacts from GHL (total: ${total})`);
 
     // Filter to only unset if requested
     let contactsToProcess = allGhlContacts;

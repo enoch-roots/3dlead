@@ -115,27 +115,12 @@ async function getLifecycleStatsFromGhl(
   ghlClient: ReturnType<typeof getGoHighLevelClient>,
   lifecycleFieldId: string | null
 ) {
-  // Fetch all contacts (paginated) to count stages
-  // Note: This could be slow for large contact lists. Consider caching.
-  type GhlContact = Awaited<ReturnType<typeof ghlClient.listContacts>>['contacts'][number];
-  let allContacts: GhlContact[] = [];
-  let offset = 0;
-  const batchSize = 100;
-  let hasMore = true;
+  // Fetch ALL contacts using the new pagination helper
+  const { contacts: allContacts, total } = await ghlClient.listAllContacts({
+    maxPages: 30, // Up to 3000 contacts
+  });
 
-  // Limit to first 1000 contacts for performance
-  const maxContacts = 1000;
-
-  while (hasMore && allContacts.length < maxContacts) {
-    const { contacts, total } = await ghlClient.listContacts({
-      limit: batchSize,
-      offset,
-    });
-    
-    allContacts = allContacts.concat(contacts);
-    offset += contacts.length;
-    hasMore = offset < total && contacts.length === batchSize;
-  }
+  console.log(`[Lifecycle Stats] Processing ${allContacts.length} contacts (reported total: ${total})`);
 
   // Count stages and tags
   const stageCounts: Record<string, number> = {};
@@ -180,8 +165,5 @@ async function getLifecycleStatsFromGhl(
     total: allContacts.length,
     withStage,
     withoutStage,
-    note: allContacts.length >= maxContacts 
-      ? `Stats based on first ${maxContacts} contacts` 
-      : undefined,
   };
 }
