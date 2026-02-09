@@ -71,11 +71,87 @@ const filterTestContacts = (contacts: Contact[]): Contact[] => {
   return contacts.filter(c => !isTestEmail(c.email));
 };
 
+// Mock data for demo mode
+const MOCK_CONTACTS: Contact[] = [
+  // Campaign A - Good performer
+  { id: "1", email: "alice@example.com", firstName: "Alice", dateAdded: "2024-01-15", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "video_testimonial_a" }
+  ]},
+  { id: "2", email: "bob@example.com", firstName: "Bob", dateAdded: "2024-01-16", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "video_testimonial_a" }
+  ]},
+  { id: "3", email: "carol@example.com", firstName: "Carol", dateAdded: "2024-01-17", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "video_testimonial_a" }
+  ]},
+  { id: "4", email: "dave@example.com", firstName: "Dave", dateAdded: "2024-01-18", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "video_testimonial_a" }
+  ]},
+  { id: "5", email: "eve@example.com", firstName: "Eve", dateAdded: "2024-01-19", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "video_testimonial_a" }
+  ]},
+  // Campaign B - Medium performer
+  { id: "6", email: "frank@example.com", firstName: "Frank", dateAdded: "2024-01-20", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "carousel_benefits" }
+  ]},
+  { id: "7", email: "grace@example.com", firstName: "Grace", dateAdded: "2024-01-21", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "carousel_benefits" }
+  ]},
+  { id: "8", email: "henry@example.com", firstName: "Henry", dateAdded: "2024-01-22", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "carousel_benefits" }
+  ]},
+  { id: "9", email: "iris@example.com", firstName: "Iris", dateAdded: "2024-01-23", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "meta" }, { id: FIELD_IDS.utm_campaign, value: "sleep_awareness_q1" }, { id: FIELD_IDS.utm_content, value: "carousel_benefits" }
+  ]},
+  // Campaign C - Lower performer (different campaign)
+  { id: "10", email: "jack@example.com", firstName: "Jack", dateAdded: "2024-01-24", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "google" }, { id: FIELD_IDS.utm_campaign, value: "brand_search" }, { id: FIELD_IDS.utm_content, value: "text_ad_1" }
+  ]},
+  { id: "11", email: "kate@example.com", firstName: "Kate", dateAdded: "2024-01-25", tags: ["vip", "survey_complete"], customFields: [
+    { id: FIELD_IDS.utm_source, value: "google" }, { id: FIELD_IDS.utm_campaign, value: "brand_search" }, { id: FIELD_IDS.utm_content, value: "text_ad_1" }
+  ]},
+  { id: "12", email: "leo@example.com", firstName: "Leo", dateAdded: "2024-01-26", tags: [], customFields: [
+    { id: FIELD_IDS.utm_source, value: "google" }, { id: FIELD_IDS.utm_campaign, value: "brand_search" }, { id: FIELD_IDS.utm_content, value: "text_ad_1" }
+  ]},
+  // Organic/direct traffic
+  { id: "13", email: "mia@example.com", firstName: "Mia", dateAdded: "2024-01-27", tags: ["vip", "survey_complete"], customFields: [] },
+  { id: "14", email: "noah@example.com", firstName: "Noah", dateAdded: "2024-01-28", tags: ["vip", "survey_complete"], customFields: [] },
+  { id: "15", email: "olivia@example.com", firstName: "Olivia", dateAdded: "2024-01-29", tags: [], customFields: [] },
+];
+
+const MOCK_POSTHOG_STATS = {
+  pageviews: 2847,
+  emailSubmits: 15,
+  vipCompletes: 8,
+  dateRange: { from: "2024-01-01", to: "2024-01-30", days: 30 },
+  source: "posthog" as const,
+};
+
+const MOCK_SPEND_DATA: Record<string, number> = {
+  // By utm_content (creative level)
+  "utm_content:video_testimonial_a": 25.00,
+  "utm_content:carousel_benefits": 18.50,
+  "utm_content:text_ad_1": 12.00,
+  "utm_content:(not set)": 0,
+  // By utm_campaign
+  "utm_campaign:sleep_awareness_q1": 43.50,
+  "utm_campaign:brand_search": 12.00,
+  "utm_campaign:(not set)": 0,
+  // By utm_term (audience)
+  "utm_term:(not set)": 55.50,
+  // Platform level
+  "platform:meta": 43.50,
+  "platform:google": 12.00,
+  "platform:(direct)": 0,
+};
+
 export default function AdsPerformancePage() {
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(true);
+
+  // Mock mode state
+  const [mockMode, setMockMode] = useState(false);
 
   // Data state
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -239,6 +315,29 @@ export default function AdsPerformancePage() {
       setContactsLoading(false);
     }
   }, []);
+
+  // Load mock data
+  const loadMockData = useCallback(() => {
+    setContacts([...MOCK_CONTACTS]);
+    setPosthogStats({ ...MOCK_POSTHOG_STATS });
+    setPageviewCount(MOCK_POSTHOG_STATS.pageviews);
+    setSpendInputs({ ...MOCK_SPEND_DATA });
+    setTotalPeriodSpend(55.50); // Sum of mock spend
+    setContactsLoading(false);
+    setPosthogLoading(false);
+  }, []);
+
+  // Toggle mock mode effect
+  useEffect(() => {
+    if (mockMode) {
+      loadMockData();
+    }
+  }, [mockMode, loadMockData]);
+
+  // Reset mock data
+  const resetMockData = useCallback(() => {
+    loadMockData();
+  }, [loadMockData]);
 
   // Helper to get UTM value from contact using mapped GHL field IDs
   const getUtmValue = (contact: Contact, field: string): string | undefined => {
@@ -441,11 +540,37 @@ export default function AdsPerformancePage() {
             <p className="text-brand-400 text-sm mt-1">CPL / CPV / Email→VIP Analysis</p>
           </div>
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setMockMode(!mockMode)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                mockMode
+                  ? "bg-amber-500/20 text-amber-300 border border-amber-400/30"
+                  : "bg-brand-800/50 text-brand-400 border border-brand-700/50 hover:text-brand-300"
+              }`}
+            >
+              {mockMode ? "🧪 Mock Mode" : "Mock Mode"}
+            </button>
             <a href="/analytics" className="text-brand-400 hover:text-white text-sm">Main Analytics →</a>
-            <a href="/utm" className="text-brand-400 hover:text-white text-sm">UTM Analytics →</a>
+            <a href="/admin/lifecycle" className="text-brand-400 hover:text-white text-sm">Lifecycle →</a>
             <button onClick={handleLogout} className="text-brand-400 hover:text-white text-sm">Logout</button>
           </div>
         </div>
+
+        {/* Mock Mode Banner */}
+        {mockMode && (
+          <div className="mb-6 p-3 rounded-lg bg-amber-500/10 border border-amber-400/20">
+            <p className="text-xs text-amber-300">
+              <span className="font-semibold">Mock Mode Active:</span> Using sample data for demonstration.
+              Spend inputs and data changes won&apos;t affect real analytics.
+              <button
+                onClick={resetMockData}
+                className="ml-2 underline hover:no-underline"
+              >
+                Reset mock data
+              </button>
+            </p>
+          </div>
+        )}
 
         {/* Targets Reference */}
         <div className="bg-brand-900/50 border border-brand-800 rounded-xl p-4 mb-6">
@@ -460,11 +585,15 @@ export default function AdsPerformancePage() {
         {/* Controls */}
         <div className="flex items-center gap-4 mb-6">
           <button
-            onClick={fetchContacts}
+            onClick={mockMode ? resetMockData : fetchContacts}
             disabled={contactsLoading}
-            className="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 disabled:opacity-50 transition-colors"
+            className={`px-6 py-3 rounded-xl font-semibold transition-colors disabled:opacity-50 ${
+              mockMode 
+                ? "bg-amber-600 text-white hover:bg-amber-500" 
+                : "bg-indigo-600 text-white hover:bg-indigo-500"
+            }`}
           >
-            {contactsLoading ? "Loading..." : "Fetch Data"}
+            {contactsLoading ? "Loading..." : mockMode ? "Reset Mock Data" : "Fetch Data"}
           </button>
 
           <div className="flex items-center gap-2">
@@ -1531,11 +1660,13 @@ export default function AdsPerformancePage() {
                               <option value={90}>Last 90 days</option>
                             </select>
                             <button
-                              onClick={() => fetchPosthogStats(funnelDays)}
-                              disabled={posthogLoading}
-                              className="px-4 py-2 rounded bg-rose-600 text-white text-sm font-medium hover:bg-rose-500 transition-colors disabled:opacity-50"
+                              onClick={() => mockMode ? resetMockData() : fetchPosthogStats(funnelDays)}
+                              disabled={posthogLoading || mockMode}
+                              className={`px-4 py-2 rounded text-white text-sm font-medium transition-colors disabled:opacity-50 ${
+                                mockMode ? "bg-amber-600/50 cursor-not-allowed" : "bg-rose-600 hover:bg-rose-500"
+                              }`}
                             >
-                              {posthogLoading ? "Loading..." : "Fetch Stats"}
+                              {posthogLoading ? "Loading..." : mockMode ? "Using Mock Data" : "Fetch Stats"}
                             </button>
                           </div>
                         </div>

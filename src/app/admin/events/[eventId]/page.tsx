@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
 interface Contact {
   id: string;
@@ -32,13 +33,9 @@ interface Event {
   };
 }
 
-export default function EventDetailPage({
-  params,
-}: {
-  params: Promise<{ eventId: string }>;
-}) {
-  const resolvedParams = use(params);
-  const eventId = resolvedParams.eventId;
+export default function EventDetailPage() {
+  const params = useParams();
+  const eventId = params.eventId as string;
 
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);

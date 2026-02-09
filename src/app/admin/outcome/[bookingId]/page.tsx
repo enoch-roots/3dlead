@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import {
   type ReactionTagKey,
   type FollowupTagKey,
@@ -96,13 +96,9 @@ const FOLLOWUP_CONFIG: { key: FollowupTagKey; label: string; emoji: string }[] =
 // COMPONENT
 // =============================================================================
 
-export default function OutcomeCapturePage({
-  params,
-}: {
-  params: Promise<{ bookingId: string }>;
-}) {
-  const resolvedParams = use(params);
-  const bookingId = resolvedParams.bookingId;
+export default function OutcomeCapturePage() {
+  const params = useParams();
+  const bookingId = params.bookingId as string;
   const router = useRouter();
 
   const [booking, setBooking] = useState<Booking | null>(null);
