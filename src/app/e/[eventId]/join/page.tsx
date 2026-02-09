@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, use, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams, useParams } from "next/navigation";
 import { getAttribution } from "@/lib/utm-tracking";
 
 interface EventInfo {
@@ -411,12 +411,9 @@ function JoinEventContent({ eventId }: { eventId: string }) {
   );
 }
 
-export default function JoinEventPage({
-  params,
-}: {
-  params: Promise<{ eventId: string }>;
-}) {
-  const resolvedParams = use(params);
+export default function JoinEventPage() {
+  const params = useParams();
+  const eventId = params.eventId as string;
   
   return (
     <Suspense
@@ -426,7 +423,7 @@ export default function JoinEventPage({
         </div>
       }
     >
-      <JoinEventContent eventId={resolvedParams.eventId} />
+      <JoinEventContent eventId={eventId} />
     </Suspense>
   );
 }

@@ -527,68 +527,50 @@ export class GoHighLevelClient {
   }
 
   /**
-   * Fetch ALL contacts with automatic pagination
-   * This handles both v1 (offset-based) and v2 (cursor-based) pagination
+   * Fetch ALL contacts with automatic pagination using the search endpoint
+   * This uses POST /contacts/search which works reliably with v2 API
    */
   async listAllContacts(options: {
     query?: string;
     maxPages?: number; // Safety limit, default 20 (2000 contacts)
   } = {}): Promise<{ contacts: GoHighLevelContact[]; total: number }> {
-    const { query, maxPages = 20 } = options;
+    const { maxPages = 20 } = options;
     const allContacts: GoHighLevelContact[] = [];
-    let pageCount = 0;
-    let total = 0;
+    let pageNum = 1;
 
-    if (this.isV2) {
-      // v2: cursor-based pagination
-      let startAfterId: string | undefined;
-      
-      while (pageCount < maxPages) {
-        const result = await this.listContacts({
-          limit: 100,
-          startAfterId,
-          query,
+    while (pageNum <= maxPages) {
+      try {
+        const response = await this.client.post<{
+          contacts: GoHighLevelContact[];
+          total?: number;
+        }>('/contacts/search', {
+          locationId: this.locationId,
+          page: pageNum,
+          pageLimit: 100,
+          sort: [{ field: 'dateAdded', direction: 'desc' }],
         });
-        
-        allContacts.push(...result.contacts);
-        total = result.total || allContacts.length;
-        pageCount++;
-        
-        console.log(`[GHL] Fetched page ${pageCount}: ${result.contacts.length} contacts (total so far: ${allContacts.length})`);
-        
+
+        const contacts = response.data.contacts || [];
+        allContacts.push(...contacts);
+
+        console.log(`[GHL] listAllContacts page ${pageNum}: ${contacts.length} contacts (total so far: ${allContacts.length})`);
+
         // Check if there are more pages
-        if (!result.startAfterId || result.contacts.length < 100) {
+        if (contacts.length < 100) {
           break;
         }
-        startAfterId = result.startAfterId;
-      }
-    } else {
-      // v1: offset-based pagination
-      let offset = 0;
-      
-      while (pageCount < maxPages) {
-        const result = await this.listContacts({
-          limit: 100,
-          offset,
-          query,
-        });
-        
-        allContacts.push(...result.contacts);
-        total = result.total || allContacts.length;
-        pageCount++;
-        
-        console.log(`[GHL] Fetched page ${pageCount}: ${result.contacts.length} contacts (total so far: ${allContacts.length})`);
-        
-        // Check if there are more pages
-        if (result.contacts.length < 100 || allContacts.length >= total) {
-          break;
+        pageNum++;
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          const message = error.response?.data?.message || error.message;
+          console.error(`[GHL] listAllContacts failed on page ${pageNum}:`, message);
         }
-        offset += 100;
+        throw error;
       }
     }
 
-    console.log(`[GHL] Total contacts fetched: ${allContacts.length} in ${pageCount} pages`);
-    return { contacts: allContacts, total };
+    console.log(`[GHL] Total contacts fetched: ${allContacts.length} in ${pageNum} pages`);
+    return { contacts: allContacts, total: allContacts.length };
   }
 }
 
